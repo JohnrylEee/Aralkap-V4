@@ -2949,7 +2949,7 @@ Motivation banner DASHBOARD
   align-items: center;
   gap: 60px;
   background-color: var(--background);
-  background-image: url("Icons/bg.jpg");
+  background-image: url("../Icons/bg.jpg");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -3151,15 +3151,15 @@ Motivation banner DASHBOARD
 }
 
 .baon-visual {
-  background-image: url("Icons/baon.jpg");
+  background-image: url("../Icons/baon.jpg");
 }
 
 .tasks-visual {
-  background-image: url("Icons/tasks.jpg");
+  background-image: url("../Icons/tasks.jpg");
 }
 
 .assistant-visual {
-  background-image: url("Icons/acassistant.gif");
+  background-image: url("../Icons/acassistant.gif");
   background-size: contain;
   background-position: right;
   background-repeat: no-repeat;
@@ -3405,7 +3405,7 @@ Motivation banner DASHBOARD
   text-align: center;
   background:
     linear-gradient(rgba(14, 54, 124, 0.78), rgba(14, 54, 124, 0.88)),
-    url("Icons/bg.jpg") center / cover no-repeat;
+    url("../Icons/bg.jpg") center / cover no-repeat;
 }
 
 .about-hero-content {

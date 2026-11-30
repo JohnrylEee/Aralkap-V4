@@ -1,5 +1,5 @@
 import { auth, db, geminiApiKey, geminiModel } from "../../firebase-config.js";
-import { hasCompleteStudentInformation } from "../student-information.js";
+import { hasCompleteStudentInformation } from "../student/student-information.js";
 import {
   onAuthStateChanged,
   signOut,

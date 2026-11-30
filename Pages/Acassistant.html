@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acasisstant | AralKap</title>
-    <link rel="stylesheet" href="../design.css">
+    <link rel="stylesheet" href="../css/design.css">
 </head>
 <body class="app-page">
 
@@ -204,11 +204,11 @@
 </div>
 
 <script src="../javascript.js"></script>
-<script type="module" src="../user-streak.js"></script>
+<script type="module" src="../modules/dashboard/user-streak.js"></script>
 
 <script type="module">
     import { auth, db, geminiApiKey, geminiModel } from "../firebase-config.js";
-    import { hasCompleteStudentInformation } from "../student-information.js";
+    import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
         collection,

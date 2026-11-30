@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AralKap | Sign Up</title>
-    <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="css/design.css">
 </head>
 <body class="auth-split-page">
 
@@ -270,7 +270,7 @@
 
     <script type="module">
         import { auth, db } from "./firebase-config.js";
-        import { getStudentInformationStatus, normalizeYearLevel } from "./student-information.js";
+        import { getStudentInformationStatus, normalizeYearLevel } from "./modules/student/student-information.js";
         import { browserLocalPersistence, createUserWithEmailAndPassword, deleteUser, onAuthStateChanged, reload, sendEmailVerification, setPersistence } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
         import { doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 

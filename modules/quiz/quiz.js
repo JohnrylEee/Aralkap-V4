@@ -1,6 +1,6 @@
 import { auth, db, geminiApiKey, geminiModel } from "../../firebase-config.js";
-import { hasCompleteStudentInformation } from "../student-information.js";
-import { recordDailyActivity } from "../user-streak.js";
+import { hasCompleteStudentInformation } from "../student/student-information.js";
+import { recordDailyActivity } from "../dashboard/user-streak.js";
 import {
   onAuthStateChanged,
   signOut,
