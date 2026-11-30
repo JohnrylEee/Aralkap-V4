@@ -7,7 +7,7 @@
     <title>My Profile | AralKap</title>
     <link rel="stylesheet" href="../design.css">
 </head>
-<body>
+<body class="app-page">
 
 <div class="dashboard-container">
 
@@ -21,7 +21,7 @@
         <div class="brand">
             <a href="../index.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -80,25 +80,51 @@
         <!-- HEADER -->
         <header class="dashboard-header">
 
-            <label for="sidebar-toggle" class="mobile-menu-button" aria-label="Open navigation"> ☰ </label>
-
-            <div class="header-title">
-                <h1>My profile</h1>
-                <p>Manage your personal information and account</p>
+            <div class="header-leading">
+                <div class="menu-anchor">
+                    <button class="menu-trigger" id="nav-menu-button" type="button"
+                        aria-label="Open navigation" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="app-nav-menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <nav class="floating-menu nav-popover" id="app-nav-menu"
+                        aria-label="Main navigation" hidden>
+                        <a class="floating-menu-link" href="../dashboard.html"><span>⌂</span>Dashboard</a>
+                        <a class="floating-menu-link" href="tasks.html"><span>✓</span>My Tasks</a>
+                        <a class="floating-menu-link" href="quiz.html"><span>▣</span>Quiz Studio</a>
+                        <a class="floating-menu-link" href="reviewer.html"><span>✦</span>Reviewers</a>
+                        <a class="floating-menu-link" href="baon-tracker.html"><span>₱</span>Baon Tracker</a>
+                        <a class="floating-menu-link" href="Acassistant.html"><span>✦</span>Acassistant</a>
+                    </nav>
+                </div>
+                <div class="header-title">
+                    <h1>My profile</h1>
+                    <p>Manage your personal information and account</p>
+                </div>
             </div>
 
             <div class="header-actions">
 
-                <button class="header-theme-button"  aria-label="Toggle theme">
-                    <span class="toggle-circle">
-                        <img src="../Icons/sun.png" class="sun-icon" alt="">
-                        <img src="../Icons/moon.png" class="moon-icon" alt="">
-                    </span>
-                </button>
-
-                 <a href="profile.html" class="profile-button">
-                    <img src="../Icons/user.png" alt="Profile">
-                </a>
+                <div class="account-menu-anchor">
+                    <button class="profile-button" id="account-menu-button" type="button"
+                        aria-label="Open account menu" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="account-popover">
+                        <img src="../Icons/user.png" alt="">
+                    </button>
+                    <div class="floating-menu account-popover" id="account-popover" hidden>
+                        <div class="account-menu-summary">
+                            <strong>Your AralKap account</strong>
+                            <small>Profile and preferences</small>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
+                        <a class="floating-menu-link" href="profile.html#settings"><span>⚙</span>Settings</a>
+                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
+                        <div class="menu-divider"></div>
+                        <button class="floating-menu-link signout-link" type="button"
+                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
+                    </div>
+                </div>
             </div>
 
         </header>
@@ -156,7 +182,7 @@
                     </div>
 
                     <div class="ap-information-item">
-                        <span>Birthday</span>
+                        <span>Age</span>
                         <strong>Not provided</strong>
                     </div>
 
@@ -179,22 +205,17 @@
                 <div class="ap-information-list">
 
                     <div class="ap-information-item">
-                        <span>School</span>
+                        <span>College</span>
                         <strong>Not provided</strong>
                     </div>
 
                     <div class="ap-information-item">
-                        <span>Course / Strand</span>
+                        <span>Course</span>
                         <strong>Not provided</strong>
                     </div>
 
                     <div class="ap-information-item">
                         <span>Year Level</span>
-                        <strong>Not provided</strong>
-                    </div>
-
-                    <div class="ap-information-item">
-                        <span>Section</span>
                         <strong>Not provided</strong>
                     </div>
 
@@ -206,6 +227,27 @@
 
         </div>
 
+        <section class="ap-card ap-settings-card" id="settings">
+            <div class="ap-card-heading">
+                <div>
+                    <h2>Settings</h2>
+                    <p>Choose how AralKap looks on your account.</p>
+                </div>
+            </div>
+            <div class="ap-settings-row">
+                <div>
+                    <strong>Dark mode</strong>
+                    <p>Use the Deep Navy color theme across your app.</p>
+                </div>
+                <button class="settings-theme-button" type="button" aria-label="Toggle dark mode">
+                    <span class="toggle-circle">
+                        <img src="../Icons/sun.png" class="sun-icon" alt="">
+                        <img src="../Icons/moon.png" class="moon-icon" alt="">
+                    </span>
+                </button>
+            </div>
+        </section>
+
         <footer class="ap-footer">
             <p>AralKap © 2026 · Your student companion.</p>
         </footer>
@@ -215,9 +257,11 @@
 </div>
 
 <script src="../javascript.js"></script>
+<script type="module" src="../user-streak.js"></script>
 
     <script type="module">
     import { auth, db } from "../firebase-config.js";
+    import { hasCompleteStudentInformation } from "../student-information.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
@@ -235,12 +279,24 @@
             window.location.href = "../login.html";
             return;
         }
+        try {
+            if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
+                window.location.href = "../signup.html?signup=verify";
+                return;
+            }
+        } catch (error) {
+            console.error("Error verifying student information:", error);
+            if (identitySub) {
+                identitySub.textContent = "Unable to verify your student information. Please refresh to try again.";
+            }
+            return;
+        }
         currentUser = user;
         await loadProfile();
     });
 
     // 2. LOGOUT HANDLER
-    const logoutBtn = document.querySelector(".logout-button");
+    const logoutBtn = document.querySelector("[data-account-signout]");
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
             await signOut(auth);
@@ -256,11 +312,12 @@
 
         const fallbackName = currentUser.email.split("@")[0];
         const displayName = currentProfile.fullName || fallbackName;
+        const academicProgram = currentProfile.course || currentProfile.strand;
 
         if (identityName) identityName.textContent = displayName;
         if (identitySub) {
-            identitySub.textContent = currentProfile.course
-                ? `${currentProfile.course}${currentProfile.yearLevel ? " · " + currentProfile.yearLevel : ""}`
+            identitySub.textContent = academicProgram
+                ? `${academicProgram}${currentProfile.yearLevel ? " · " + currentProfile.yearLevel : ""}`
                 : currentUser.email;
         }
 
@@ -268,13 +325,19 @@
         if (infoValues[0]) infoValues[0].textContent = currentProfile.fullName || "Not provided";
         if (infoValues[1]) infoValues[1].textContent = currentUser.email || "Not provided";
         if (infoValues[2]) infoValues[2].textContent = currentProfile.gender || "Not provided";
-        if (infoValues[3]) infoValues[3].textContent = currentProfile.birthday || "Not provided";
+        if (infoValues[3]) infoValues[3].textContent = currentProfile.age || "Not provided";
 
-        // Student Information (indices 4-7)
-        if (infoValues[4]) infoValues[4].textContent = currentProfile.school || "Not provided";
-        if (infoValues[5]) infoValues[5].textContent = currentProfile.course || "Not provided";
-        if (infoValues[6]) infoValues[6].textContent = currentProfile.yearLevel || "Not provided";
-        if (infoValues[7]) infoValues[7].textContent = currentProfile.section || "Not provided";
+        // Student Information is located by its labels to keep the display resilient to layout changes.
+        document.querySelectorAll(".ap-card")[1]?.querySelectorAll(".ap-information-item").forEach((item) => {
+            const label = item.querySelector("span")?.textContent.trim();
+            const value = item.querySelector("strong");
+            const profileValues = {
+                "College": currentProfile.college,
+                "Course": currentProfile.course,
+                "Year Level": currentProfile.yearLevel
+            };
+            if (value && label in profileValues) value.textContent = profileValues[label] || "Not provided";
+        });
     }
 
     // 4. INJECT & HANDLE EDIT PROFILE MODAL
@@ -293,40 +356,41 @@
             <form id="profile-edit-form" style="display:flex; flex-direction:column; gap:0.85rem;">
                 <div>
                     <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Full Name</label>
-                    <input type="text" id="edit-fullName" placeholder="e.g. Johnryl Lee" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
+                    <input type="text" id="edit-fullName" placeholder="e.g. Johnryl Lee" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
                     <div>
                         <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Gender</label>
-                        <select id="edit-gender" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                            <option value="">Select</option>
+                        <select id="edit-gender" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
+                            <option value="" disabled>Select</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
+                            <option value="Non-binary">Non-binary</option>
                             <option value="Prefer not to say">Prefer not to say</option>
                         </select>
                     </div>
                     <div>
-                        <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Birthday</label>
-                        <input type="date" id="edit-birthday" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
+                        <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Age</label>
+                        <input type="number" id="edit-age" min="1" max="120" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
                     </div>
                 </div>
                 <div>
-                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">School / University</label>
-                    <input type="text" id="edit-school" placeholder="e.g. Rizal Technological University" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
+                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">College</label>
+                    <input type="text" id="edit-college" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
                 </div>
                 <div>
-                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Course / Strand</label>
-                    <input type="text" id="edit-course" placeholder="e.g. BS Information Technology" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
+                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Course</label>
+                    <input type="text" id="edit-course" placeholder="e.g. BS Information Technology" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
-                    <div>
-                        <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Year Level</label>
-                        <input type="text" id="edit-yearLevel" placeholder="e.g. 3rd Year" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                    </div>
-                    <div>
-                        <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Section</label>
-                        <input type="text" id="edit-section" placeholder="e.g. IT-3A" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                    </div>
+                <div>
+                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Year Level</label>
+                    <select id="edit-yearLevel" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
+                        <option value="" disabled>Select your year level</option>
+                        <option>1st Year</option>
+                        <option>2nd Year</option>
+                        <option>3rd Year</option>
+                        <option>4th Year</option>
+                    </select>
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:0.5rem;">
                     <button type="button" id="cancel-profile-modal" style="padding:0.6rem 1rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35); background:none; cursor:pointer; color:inherit;">Cancel</button>
@@ -346,11 +410,10 @@
         editBtn.addEventListener("click", () => {
             document.getElementById("edit-fullName").value = currentProfile.fullName || "";
             document.getElementById("edit-gender").value = currentProfile.gender || "";
-            document.getElementById("edit-birthday").value = currentProfile.birthday || "";
-            document.getElementById("edit-school").value = currentProfile.school || "";
+            document.getElementById("edit-age").value = currentProfile.age || "";
+            document.getElementById("edit-college").value = currentProfile.college || "";
             document.getElementById("edit-course").value = currentProfile.course || "";
             document.getElementById("edit-yearLevel").value = currentProfile.yearLevel || "";
-            document.getElementById("edit-section").value = currentProfile.section || "";
 
             modal.hidden = false;
             modal.style.display = "flex";
@@ -367,11 +430,10 @@
         const updatedData = {
             fullName: document.getElementById("edit-fullName").value.trim(),
             gender: document.getElementById("edit-gender").value,
-            birthday: document.getElementById("edit-birthday").value,
-            school: document.getElementById("edit-school").value.trim(),
+            age: Number(document.getElementById("edit-age").value) || "",
+            college: document.getElementById("edit-college").value.trim(),
             course: document.getElementById("edit-course").value.trim(),
-            yearLevel: document.getElementById("edit-yearLevel").value.trim(),
-            section: document.getElementById("edit-section").value.trim()
+            yearLevel: document.getElementById("edit-yearLevel").value
         };
 
         try {

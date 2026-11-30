@@ -8,29 +8,36 @@
     <title>About Us | AralKap</title>
 
     <link rel="stylesheet" href="design.css">
+    <link rel="stylesheet" href="landing-page.css">
 </head>
-<body>
+<body class="ak-landing-page">
 
     <!-- NAVIGATION BAR -->
-    <header class="landing-navbar">
-        <a href="landingpage.html" class="landing-brand">
-            <img src="Icons/blue.svg" alt="AralKap Logo">
-            <h2>AralKap</h2>
-        </a>
+    <header class="ak-navbar">
+        <div class="ak-container ak-navbar-inner">
+            <a href="index.html" class="ak-brand" aria-label="AralKap home">
+                <img src="Icons/blue.svg" alt="" width="34" height="34">
+                <span>AralKap</span>
+            </a>
 
-        <nav class="landing-nav-links" id="landing-nav-links">
-            <a href="landingpage.html" >Home</a>
-            <a href="aboutus.html" >About Us</a>
-            <a href="login.html" class="landing-login">Log In</a>
-            <a href="signup.html" class="landing-signup">Get Started</a>
-        </nav>
+            <nav class="ak-nav-links" id="landing-nav-links" aria-label="Main navigation">
+                <a href="index.html#features">Features</a>
+                <a href="index.html#how-it-works">How it works</a>
+                <a href="aboutus.html">About</a>
+                <a href="login.html" class="ak-login-link">Log in</a>
+                <a href="signup.html" class="ak-nav-cta">Get started <span aria-hidden="true">↗</span></a>
+            </nav>
 
-        <button class="landing-menu-toggle"
+            <button
+                class="ak-menu-toggle"
                 id="landing-menu-toggle"
+                type="button"
                 aria-label="Toggle navigation"
-                aria-expanded="false">
-            ☰
-        </button>
+                aria-expanded="false"
+                aria-controls="landing-nav-links">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </header>
 
 
@@ -149,46 +156,157 @@
                 </p>
             </div>
 
+
+           
+            
             <div class="about-team-grid">
+                
 
-                <!-- DEVELOPER 1 -->
+                 <!-- DEVELOPER 1 -->
                 <article class="about-team-card">
-                    <div class="about-team-image">
-                        <img src="Icons/hey.png" alt="Developer 1">
+
+                    <div class="about-team-image" tabindex="0"
+                        aria-label="Show alternate photo">
+
+                        <!-- Actual developer photo -->
+                        <img
+                            src="members\nakapikit d.jpg"
+                            alt=""
+                            class="developer-photo">
+
+                        <!-- Alternate photo revealed on hover or keyboard focus -->
+                        <img
+                            src="members\d4vid.jpg"
+                            alt=""
+                            class="developer-cover">
+
                     </div>
-                    <h3>Developer Name</h3>
-                    <p>Project Leader</p>
+
+                    <h3>D4vid </h3>
+                    <p>Drug-LORD</p>
+
                 </article>
 
-                <!-- DEVELOPER 2 -->
-                <article class="about-team-card">
-                    <div class="about-team-image">
-                        <img src="Icons/huy.jpg" alt="Developer 2">
-                    </div>
-                    <h3>Developer Name</h3>
-                    <p>Frontend Developer</p>
-                </article>
 
-                <!-- DEVELOPER 3 -->
+            <!-- DEVELOPER 2 -->
                 <article class="about-team-card">
-                    <div class="about-team-image">
-                        <img src="Icons/dev3.png" alt="Developer 3">
+
+                    <div class="about-team-image" tabindex="0"
+                        aria-label="Show alternate photo">
+
+                        <!-- Actual developer photo -->
+                        <img
+                            src="members\me.jpg"
+                            alt=""
+                            class="developer-photo">
+
+                        <!-- Alternate photo revealed on hover or keyboard focus -->
+                        <img
+                            src="members\john.jpg"
+                            alt=""
+                            class="developer-cover">
+
                     </div>
-                    <h3>Developer Name</h3>
-                    <p>Backend Developer</p>
+
+                    <h3>Lutenant</h3>
+                    <p>Drug Distributor</p>
+
+                </article>
+                
+            <!-- DEVELOPER 3 -->
+                <article class="about-team-card">
+
+                    <div class="about-team-image" tabindex="0"
+                        aria-label="Show alternate photo">
+
+                        <!-- Actual developer photo -->
+                        <img
+                            src="members\moni.jpg"
+                            alt=""
+                            class="developer-photo">
+
+                        <!-- Alternate photo revealed on hover or keyboard focus -->
+                        <img
+                            src="members\monilords.jpg"
+                            alt=""
+                            class="developer-cover">
+
+                    </div>
+
+                    <h3>Street Dealer</h3>
+                    <p>Drug Pusher</p>
+
                 </article>
 
                 <!-- DEVELOPER 4 -->
                 <article class="about-team-card">
-                    <div class="about-team-image">
-                        <img src="Icons/dev4.png" alt="Developer 4">
+
+                    <div class="about-team-image" tabindex="0"
+                        aria-label="Show alternate photo">
+
+                        <!-- Actual developer photo -->
+                        <img
+                            src="members\bolan.jpg"
+                            alt=""
+                            class="developer-photo">
+
+                        <!-- Alternate photo revealed on hover or keyboard focus -->
+                        <img
+                            src="members\bolanlord.jpg"
+                            alt=""
+                            class="developer-cover">
+
                     </div>
-                    <h3>Developer Name</h3>
-                    <p>Documentation Specialist</p>
+
+                    <h3>Pawn</h3>
+                    <p>Drug Mule</p>
+
                 </article>
 
+
+
+
+                <!--
+
+                
+                <article class="about-team-card">
+                    <div class="about-team-image">
+                        <img src="C:\Users\My_Desktop\Documents\AralKap files\members\d4vid.jpg" alt="Developer 1">
+                    </div>
+                    <h3>Kingpin</h3>
+                    <p>Drug Lord</p>
+                </article>
+
+                
+                <article class="about-team-card">
+                    <div class="about-team-image">
+                        <img src="C:\Users\My_Desktop\Documents\AralKap files\members\me.jpg" alt="Developer 2">
+                    </div>
+                    <h3>Lieutenant </h3>
+                    <p>Drug Distributor</p>
+                </article>
+
+                
+                <article class="about-team-card">
+                    <div class="about-team-image">
+                        <img src="C:\Users\My_Desktop\Documents\AralKap files\members\monilords.jpg" alt="Developer 3">
+                    </div>
+                    <h3>Street Dealer</h3>
+                    <p>Drug Pusher</p>
+                </article>
+
+                
+                <article class="about-team-card">
+                    <div class="about-team-image">
+                        <img src="C:\Users\My_Desktop\Documents\AralKap files\members\bolanlord.jpg" alt="Developer 4">
+                    </div>
+                    <h3>Pawn</h3>
+                    <p>Drug Mule</p>
+                </article>
+                
             </div>
 
+            -->
         </section>
 
 

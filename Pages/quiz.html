@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Studio | AralKap</title>
+    <link rel="stylesheet" href="../design.css">
+</head>
+<body class="app-page">
+    <main class="main-content feature-page">
+        <header class="dashboard-header">
+            <div class="header-leading">
+                <div class="menu-anchor">
+                    <button class="menu-trigger" id="nav-menu-button" type="button" aria-label="Open navigation" aria-haspopup="true" aria-expanded="false" aria-controls="app-nav-menu"><span></span><span></span><span></span></button>
+                    <nav class="floating-menu nav-popover" id="app-nav-menu" aria-label="Main navigation" hidden>
+                        <a class="floating-menu-link" href="../dashboard.html">Dashboard</a>
+                        <a class="floating-menu-link" href="tasks.html">My Tasks</a>
+                        <a class="floating-menu-link" href="quiz.html">Quiz Studio</a>
+                        <a class="floating-menu-link" href="reviewer.html">Reviewers</a>
+                        <a class="floating-menu-link" href="baon-tracker.html">Baon Tracker</a>
+                        <a class="floating-menu-link" href="Acassistant.html">Acassistant</a>
+                    </nav>
+                </div>
+                <div class="header-title"><h1>Quiz Studio</h1><p>Practice from your saved reviewers.</p></div>
+            </div>
+            <div class="header-actions">
+                <div class="account-menu-anchor">
+                    <button class="profile-button" id="account-menu-button" type="button" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="account-popover"><img src="../Icons/user.png" alt=""></button>
+                    <div class="floating-menu account-popover" id="account-popover" hidden>
+                        <a class="floating-menu-link" href="profile.html">My profile</a>
+                        <a class="floating-menu-link" href="profile.html#settings">Settings</a>
+                        <button class="floating-menu-link signout-link" type="button" data-account-signout data-close-menu>Sign out</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content-card feature-intro">
+            <span class="feature-eyebrow">PRACTICE YOUR WAY</span>
+            <h2>Turn a saved reviewer into a quiz.</h2>
+            <p>Choose a reviewer, set the question count and difficulty, then generate a temporary quiz. Quizzes are not saved.</p>
+        </section>
+
+        <section class="content-card feature-form-card">
+            <form id="quiz-form" class="feature-form">
+                <label>Saved reviewer<select id="quiz-reviewer" required><option value="">Loading reviewers…</option></select></label>
+                <div class="feature-form-row reviewer-options quiz-settings-row">
+                    <label>Number of questions<input id="quiz-count" type="number" min="1" max="20" value="5" required></label>
+                    <label>Study intensity<select id="quiz-intensity"><option value="standard">Standard</option><option value="intensive">Intensive</option></select></label>
+                </div>
+                <div class="feature-actions"><button class="feature-primary-button" id="generate-quiz" type="submit">Generate quiz</button><span id="quiz-status" class="feature-message" role="status"></span></div>
+            </form>
+        </section>
+
+        <section id="quiz-editor" class="ak-quiz-editor" hidden aria-live="polite">
+            <header class="ak-quiz-topbar">
+                <div class="ak-quiz-brand">AralKap<span>Study room</span></div>
+                <div class="ak-quiz-title-wrap"><span>NOW PRACTICING</span><div id="quiz-title" class="ak-quiz-title">Practice quiz</div></div>
+                <button id="new-quiz" class="ak-quiz-new-button" type="button">New quiz</button>
+            </header>
+            <div class="ak-quiz-workspace">
+                <aside class="ak-quiz-sidebar"><div class="ak-quiz-sidebar-heading"><div><span>YOUR SESSION</span><strong id="question-total">0 Questions</strong></div><span class="ak-quiz-session-dot">● LIVE</span></div><div id="question-nav" class="ak-quiz-question-nav"></div><p class="ak-quiz-temporary-note">Your quiz is temporary. Your saved reviewers stay in your library.</p></aside>
+                <div class="ak-quiz-stage">
+                    <div class="ak-quiz-heading-row"><span class="ak-quiz-peach-tag">PRACTICE MODE</span><span id="question-position" class="ak-quiz-question-position"></span></div>
+                    <div class="ak-quiz-question-card"><span class="ak-quiz-question-label">Think it through</span><h2 id="question-prompt"></h2></div>
+                    <div class="ak-quiz-control-row"><div class="ak-quiz-points"><span>POINTS</span><strong>1000</strong></div><div id="quiz-feedback" class="ak-quiz-feedback" role="status"></div></div>
+                    <div id="answer-grid" class="ak-quiz-answer-grid"></div>
+                    <div class="ak-quiz-stage-footer"><span id="quiz-score">Choose an answer to check your knowledge.</span><button id="next-question" class="feature-primary-button" type="button">Next question</button></div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="../javascript.js"></script>
+    <script type="module" src="../user-streak.js"></script>
+    <script type="module" src="quiz.js"></script>
+</body>
+</html>

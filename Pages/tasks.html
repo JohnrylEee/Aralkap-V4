@@ -7,7 +7,7 @@
     <title>AralKap | My Tasks</title>
     <link rel="stylesheet" href="../design.css">
 </head>
-<body>
+<body class="app-page">
 
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">  
 
@@ -19,7 +19,7 @@
         <div class="brand">
             <a href="../index.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -77,29 +77,50 @@
         <!-- HEADER -->
         <header class="dashboard-header">
 
-            <label for="sidebar-toggle" class="mobile-menu-button" aria-label="Open navigation"> ☰ </label>
-
-            <div class="header-title">
-                <h1>My Tasks</h1>
-                <p>Organize your schoolwork and stay on track.</p>
+            <div class="header-leading">
+                <div class="menu-anchor">
+                    <button class="menu-trigger" id="nav-menu-button" type="button"
+                        aria-label="Open navigation" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="app-nav-menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <nav class="floating-menu nav-popover" id="app-nav-menu"
+                        aria-label="Main navigation" hidden>
+                        <a class="floating-menu-link" href="../dashboard.html"><span>⌂</span>Dashboard</a>
+                        <a class="floating-menu-link" href="tasks.html"><span>✓</span>My Tasks</a>
+                        <a class="floating-menu-link" href="quiz.html"><span>▣</span>Quiz Studio</a>
+                        <a class="floating-menu-link" href="reviewer.html"><span>✦</span>Reviewers</a>
+                        <a class="floating-menu-link" href="baon-tracker.html"><span>₱</span>Baon Tracker</a>
+                        <a class="floating-menu-link" href="Acassistant.html"><span>✦</span>Acassistant</a>
+                    </nav>
+                </div>
+                <div class="header-title">
+                    <h1>My Tasks</h1>
+                    <p>Organize your schoolwork and stay on track.</p>
+                </div>
             </div>
 
             <div class="header-actions">
-                <input  type="search"
-                        id="task-search"
-                        placeholder="Search"
-                        aria-label="Search tasks">
-
-               <button class="header-theme-button"  aria-label="Toggle theme">
-                    <span class="toggle-circle">
-                        <img src="../Icons/sun.png" class="sun-icon" alt="">
-                        <img src="../Icons/moon.png" class="moon-icon" alt="">
-                    </span>
-                </button>
-
-                 <a href="profile.html" class="profile-button">
-                    <img src="../Icons/user.png" alt="Profile">
-                </a>
+                <div class="account-menu-anchor">
+                    <button class="profile-button" id="account-menu-button" type="button"
+                        aria-label="Open account menu" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="account-popover">
+                        <img src="../Icons/user.png" alt="">
+                    </button>
+                    <div class="floating-menu account-popover" id="account-popover" hidden>
+                        <div class="account-menu-summary">
+                            <strong>Your AralKap account</strong>
+                            <small>Profile and preferences</small>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
+                        <a class="floating-menu-link" href="profile.html#settings"><span>⚙</span>Settings</a>
+                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
+                        <div class="menu-divider"></div>
+                        <button class="floating-menu-link signout-link" type="button"
+                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
+                    </div>
+                </div>
             </div>
 
         </header>
@@ -291,9 +312,11 @@
 </div>
 
     <script src="../javascript.js"></script>  
+    <script type="module" src="../user-streak.js"></script>
 
     <script type="module">
     import { auth, db } from "../firebase-config.js";
+    import { hasCompleteStudentInformation } from "../student-information.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
         collection,
@@ -314,7 +337,6 @@
     const emptyStateEl = document.getElementById("task-empty-state");
     const taskForm = document.getElementById("task-form");
     const taskModal = document.getElementById("task-modal");
-    const searchInput = document.getElementById("task-search");
     const categoryFilter = document.getElementById("task-category-filter");
 
     // 1. AUTH GUARD & INITIAL LOAD
@@ -323,12 +345,25 @@
             window.location.href = "../login.html";
             return;
         }
+        try {
+            if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
+                window.location.href = "../signup.html?signup=verify";
+                return;
+            }
+        } catch (error) {
+            console.error("Error verifying student information:", error);
+            const headerMessage = document.querySelector(".header-title p");
+            if (headerMessage) {
+                headerMessage.textContent = "Unable to verify your student information. Please refresh to try again.";
+            }
+            return;
+        }
         currentUser = user;
         await loadTasks();
     });
 
     // 2. LOGOUT HANDLER
-    const logoutBtn = document.querySelector(".logout-button");
+    const logoutBtn = document.querySelector("[data-account-signout]");
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
             await signOut(auth);
@@ -365,18 +400,13 @@
 
     // 5. RENDER FILTERED TASK LIST
     function renderTasks() {
-        const keyword = searchInput.value.trim().toLowerCase();
         const selectedCategory = categoryFilter.value;
 
         const filtered = allTasks.filter((task) => {
             const status = task.status || (task.completed ? "Completed" : "To Do");
             const matchesStatus = activeStatusFilter === "all" || status === activeStatusFilter;
             const matchesCategory = !selectedCategory || task.category === selectedCategory;
-            const matchesSearch =
-                !keyword ||
-                task.title.toLowerCase().includes(keyword) ||
-                (task.description && task.description.toLowerCase().includes(keyword));
-            return matchesStatus && matchesCategory && matchesSearch;
+            return matchesStatus && matchesCategory;
         });
 
         // Clear previously rendered task cards while preserving #task-empty-state
@@ -479,7 +509,6 @@
     });
 
     categoryFilter.addEventListener("change", renderTasks);
-    searchInput.addEventListener("input", renderTasks);
     </script>   
 
 

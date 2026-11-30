@@ -7,103 +7,112 @@
     <title>AralKap | Dashboard</title>
     <link rel="stylesheet" href="design.css">
 </head>
-<body>
+<body class="dashboard-page app-page">
 
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
-
-        <label for="sidebar-toggle" class="sidebar-collapse-button"> ☰ </label>
+        <label for="sidebar-toggle" class="sidebar-collapse-button">☰</label>
 
         <div class="brand">
-            <a href="landingpage.html" class="landing-brand">
+            <a href="dashboard.html" class="landing-brand">
                 <img src="Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
                 <img src="Icons/white.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
-
         </div>
 
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label="Main navigation">
             <a href="dashboard.html" class="nav-link active">
-                
-                    <img src="Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-
+                <img src="Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="">
+                <img src="Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="">
                 <span class="nav-text">Dashboard</span>
             </a>
-
-                <a href="Pages/tasks.html" class="nav-link ">
-                    <img src="Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="Icons/todo.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text"> My Tasks</span>
+            <a href="Pages/tasks.html" class="nav-link">
+                <img src="Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="">
+                <img src="Icons/todo.webp" class="nav-icon icon-darkmode" alt="">
+                <span class="nav-text">My Tasks</span>
             </a>
-
             <a href="Pages/baon-tracker.html" class="nav-link">
-                
-                <img src="Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
+                <img src="Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="">
+                <img src="Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="">
                 <span class="nav-text">Baon Tracker</span>
             </a>
-
             <a href="Pages/Acassistant.html" class="nav-link">
-                <img src="Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
+                <img src="Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="">
+                <img src="Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="">
                 <span class="nav-text">Acassistant</span>
             </a>
         </nav>
 
-            <div class="sidebar-footer">
-                <button class="nav-link logout-button" type="button">
-
-                    <span class="nav-icon logout-icon">
-                        <img src="Icons/logout.png" alt="Logout">
-                    </span>
-
-                    <span class="nav-text">Logout</span>
-                </button>
-            </div>
-
+        <div class="sidebar-footer">
+            <button type="button" id="account-signout-button" class="nav-link logout-button">
+                <span class="nav-icon logout-icon"><img src="Icons/logout.png" alt=""></span>
+                <span class="nav-text">Logout</span>
+            </button>
+        </div>
     </aside>
-
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
-
         <label for="sidebar-toggle" class="mobile-sidebar-overlay"></label>
 
-        <!-- HEADER -->
-        <header class="dashboard-header">
+    <header class="dashboard-header">
 
-            <label for="sidebar-toggle" class="mobile-menu-button" aria-label="Open navigation"> ☰ </label>
+        <!-- LEFT: NAVIGATION AND PAGE TITLE -->
+        <div class="header-leading">
+            <div class="menu-anchor">
+                <button class="menu-trigger" id="nav-menu-button" type="button"
+                    aria-label="Open navigation" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="app-nav-menu">
+                    <span></span><span></span><span></span>
+                </button>
+                <nav class="floating-menu nav-popover" id="app-nav-menu"
+                    aria-label="Main navigation" hidden>
+                    <a class="floating-menu-link" href="dashboard.html"><span>⌂</span>Dashboard</a>
+                    <a class="floating-menu-link" href="Pages/tasks.html"><span>✓</span>My Tasks</a>
+                    <a class="floating-menu-link" href="Pages/quiz.html"><span>▣</span>Quiz Studio</a>
+                    <a class="floating-menu-link" href="Pages/reviewer.html"><span>✦</span>Reviewers</a>
+                    <a class="floating-menu-link" href="Pages/baon-tracker.html"><span>₱</span>Baon Tracker</a>
+                    <a class="floating-menu-link" href="Pages/Acassistant.html"><span>✦</span>Acassistant</a>
+                </nav>
+            </div>
 
             <div class="header-title">
                 <h1>Dashboard</h1>
                 <p>Welcome to your student hub!</p>
             </div>
 
-            <div class="header-actions">
-                <input
-                    type="search"
-                    placeholder="Search"
-                    aria-label="Search AralKap">
+        </div>
 
-                <button class="header-theme-button"  aria-label="Toggle theme">
-                    <span class="toggle-circle">
-                        <img src="Icons/sun.png" class="sun-icon" alt="">
-                        <img src="Icons/moon.png" class="moon-icon" alt="">
-                    </span>
+        <!-- RIGHT: ACTIONS AND ACCOUNT -->
+        <div class="header-actions">
+
+            <div class="account-menu-anchor">
+                <button class="profile-button" id="account-menu-button" type="button"
+                    aria-label="Open account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="account-popover">
+                    <img src="Icons/user.png" alt="">
                 </button>
-           
-                 <a href="Pages/profile.html" class="profile-button">
-                    <img src="Icons/user.png" alt="Profile">
-                </a>
+                <div class="floating-menu account-popover" id="account-popover" hidden>
+                    <div class="account-menu-summary">
+                        <strong>Your AralKap account</strong>
+                        <small>Profile and preferences</small>
+                    </div>
+                    <div class="menu-divider"></div>
+                    <a class="floating-menu-link" href="Pages/profile.html"><span>◉</span>My profile</a>
+                    <a class="floating-menu-link" href="Pages/profile.html#settings"><span>⚙</span>Settings</a>
+                    <a class="floating-menu-link" href="aboutus.html"><span>ⓘ</span>About</a>
+                    <div class="menu-divider"></div>
+                    <button class="floating-menu-link signout-link" type="button"
+                        data-account-signout data-close-menu><span>↪</span>Sign out</button>
+                </div>
             </div>
 
-        </header>
+    </div>
 
+</header>
 
         <!-- WELCOME -->
         <section class="welcome-section">
@@ -166,6 +175,25 @@
 
         </section>
 
+        <section class="content-card dashboard-streak-card" aria-label="Study streak and rewards">
+            <div class="streak-overview">
+                <div class="streak-overview-copy">
+                    <span class="streak-card-kicker">YOUR DAILY PROGRESS</span>
+                    <h2><span id="dashboard-streak-count">0</span><small> days</small></h2>
+                    <p>Log in daily to keep your streak alive.</p>
+                </div>
+                <span class="streak-card-badge" aria-hidden="true">🔥</span>
+            </div>
+            <div class="streak-stats">
+                <div class="streak-stat"><span>Longest streak</span><strong id="dashboard-streak-longest">0 days</strong></div>
+                <div class="streak-stat"><span>Active days</span><strong id="dashboard-streak-total">0</strong></div>
+            </div>
+            <div class="streak-reward-progress">
+                <div class="streak-progress-copy"><strong>Next reward</strong><span id="dashboard-streak-reward">3-day badge</span></div>
+                <div class="streak-progress-track" role="progressbar" aria-label="Progress to next streak badge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="dashboard-streak-progress"></span></div>
+            </div>
+            <div class="streak-earned-area"><span>Earned badges</span><div id="dashboard-streak-badges" class="streak-badge-list" aria-label="Earned study badges"></div></div>
+        </section>
 
        
         <section class="dashboard-grid">
@@ -254,14 +282,66 @@
 
     </main>
 
+        <script src="javascript.js"></script>
+        <script type="module" src="user-streak.js"></script>
+
         <script type="module">
         import { auth, db } from "./firebase-config.js";
-        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import { hasCompleteStudentInformation } from "./student-information.js";
+        import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
         import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        function showStreak(streak = {}) {
+            const count = document.getElementById("dashboard-streak-count");
+            const days = streak.currentStreak || 0;
+            if (count) count.textContent = String(days);
+            const longest = document.getElementById("dashboard-streak-longest");
+            if (longest) longest.textContent = `${streak.longestStreak || 0} days`;
+            const total = document.getElementById("dashboard-streak-total");
+            if (total) total.textContent = String(streak.totalActiveDays || 0);
+            const milestones = [3, 7, 30];
+            const next = milestones.find((milestone) => days < milestone);
+            const reward = document.getElementById("dashboard-streak-reward");
+            if (reward) reward.textContent = next ? `${next}-day badge · ${Math.max(0, next - days)} to go` : "All badges earned!";
+            const previous = next === 3 ? 0 : next === 7 ? 3 : 7;
+            const progressValue = next ? Math.max(0, Math.min(100, ((days - previous) / (next - previous)) * 100)) : 100;
+            const progress = document.getElementById("dashboard-streak-progress");
+            if (progress) progress.style.width = `${progressValue}%`;
+            const progressTrack = progress?.parentElement;
+            if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(Math.round(progressValue)));
+            const badgeList = document.getElementById("dashboard-streak-badges");
+            if (badgeList) {
+                badgeList.replaceChildren();
+                (streak.earnedBadges || []).forEach((badge) => {
+                    const label = document.createElement("span");
+                    label.className = "streak-earned-badge";
+                    const badgeDays = badge.replace("streak-", "");
+                    label.textContent = `🔥 ${badgeDays}-day badge`;
+                    label.setAttribute("aria-label", `${badgeDays}-day streak badge`);
+                    badgeList.append(label);
+                });
+            }
+        }
+        window.addEventListener("aralkap:streak-updated", (event) => showStreak(event.detail));
 
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 window.location.href = "login.html";
+                return;
+            }
+
+            try {
+                await reload(user);
+                if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
+                    window.location.href = "signup.html?signup=verify";
+                    return;
+                }
+            } catch (error) {
+                console.error("Error verifying student information:", error);
+                const headerMessage = document.querySelector(".header-title p");
+                if (headerMessage) {
+                    headerMessage.textContent = "Unable to verify your student information. Please refresh to try again.";
+                }
                 return;
             }
 
@@ -272,6 +352,9 @@
             }
 
             try {
+                const streakSnap = await getDoc(doc(db, "users", user.uid, "activity", "streak"));
+                if (streakSnap.exists()) showStreak(streakSnap.data());
+
                 // 1. Load User Profile & Baon Balance
                 const userRef = doc(db, "users", user.uid);
                 const userSnap = await getDoc(userRef);
@@ -354,7 +437,7 @@
         });
 
         // 3. Logout Handler
-        const logoutBtn = document.querySelector(".logout-button");
+        const logoutBtn = document.querySelector("[data-account-signout]");
         if (logoutBtn) {
             logoutBtn.addEventListener("click", async () => {
                 try {

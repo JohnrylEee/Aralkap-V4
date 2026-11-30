@@ -1,168 +1,400 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AralKap | Your Student Companion</title>
+    <meta name="description" content="AralKap helps students organize school tasks, track their allowance, and get study support in one place.">
+    <meta name="theme-color" content="#f7f9fc">
+    <title>AralKap — Your student life, in one place</title>
 
+    <!-- Keep the shared site stylesheet. The landing-page stylesheet below
+         only styles the new landing page and does not replace app-wide styles. -->
     <link rel="stylesheet" href="design.css">
-
+    <link rel="stylesheet" href="landing-page.css">
 </head>
-<body>
 
-    <!-- NAVIGATION BAR -->
-    <header class="landing-navbar">
-        <a href="landingpage.html" class="landing-brand">
-            <img src="Icons/blue.svg" alt="AralKap Logo">
-            <h2>AralKap</h2>
-        </a>
+<body class="ak-landing-page">
 
-        <nav class="landing-nav-links" id="landing-nav-links">
-            <a href="#features">Features</a>
-            <a href="aboutus.html">About</a>
-            <a href="login.html" class="landing-login">Log In</a>
-            <a href="signup.html" class="landing-signup">Get Started</a>
-        </nav>
+    <header class="ak-navbar">
+        <div class="ak-container ak-navbar-inner">
+            <a href="index.html" class="ak-brand" aria-label="AralKap home">
+                <img src="Icons/blue.svg" alt="" width="34" height="34">
+                <span>AralKap</span>
+            </a>
 
-        <button class="landing-menu-toggle"
+            <nav class="ak-nav-links" id="landing-nav-links" aria-label="Main navigation">
+                <a href="#features">Features</a>
+                <a href="#whats-new">What's New</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="aboutus.html">About</a>
+                <a href="login.html" class="ak-login-link">Log in</a>
+                <a href="signup.html" class="ak-nav-cta">Get started <span aria-hidden="true">↗</span></a>
+            </nav>
+
+            <!-- Keep this ID: javascript.js already controls the mobile menu with it. -->
+            <button
+                class="ak-menu-toggle"
                 id="landing-menu-toggle"
+                type="button"
                 aria-label="Toggle navigation"
-                aria-expanded="false">
-            ☰
-        </button>
+                aria-expanded="false"
+                aria-controls="landing-nav-links">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </header>
 
     <main>
+        <!-- HERO -->
+        <section class="ak-hero">
+            <div class="ak-container ak-hero-grid">
+                <div class="ak-hero-copy">
+                    <div class="ak-eyebrow">
+                        <span class="ak-eyebrow-dot"></span>
+                        BUILT FOR STUDENT LIFE
+                    </div>
 
-        <!-- HERO SECTION -->
-        <section class="landing-hero" id="home">
-            <div class="landing-hero-content">
-                <span class="landing-tag">YOUR STUDENT COMPANION</span>
+                    <h1>Your student life,<br><span>all in one place.</span></h1>
 
-                <h1>
-                    Your Student Life,
-                    <span>Organized.</span>
-                </h1>
+                    <p class="ak-hero-description">
+                        Keep your school tasks organized, make your baon go further,
+                        and get a little help when lessons get difficult.
+                    </p>
 
-                <p>
-                    Manage your allowance, organize your school tasks,
-                    and get help with your studies—all in one place.
-                </p>
+                    <div class="ak-hero-actions">
+                        <a href="signup.html" class="ak-button ak-button-primary">
+                            Get started <span aria-hidden="true">↗</span>
+                        </a>
+                        <a href="#features" class="ak-button ak-button-secondary">
+                            Explore AralKap <span aria-hidden="true">↓</span>
+                        </a>
+                    </div>
 
-                <div class="landing-hero-buttons">
-                    <a href="signup.html" class="landing-primary-btn">
-                        Get Started →
-                    </a>
+                    <div class="ak-hero-note">
+                        <span class="ak-note-check" aria-hidden="true">✓</span>
+                        One simple space for tasks, allowance, and study support.
+                    </div>
+                </div>
 
-                    <a href="#features" class="landing-secondary-btn">
-                        Explore Features
-                    </a>
+                <!-- Decorative product preview. These are illustrative sample values,
+                     not live Firebase data. -->
+                <div class="ak-hero-visual" aria-label="Illustrative preview of the AralKap dashboard">
+                    <div class="ak-orbit ak-orbit-one"></div>
+                    <div class="ak-orbit ak-orbit-two"></div>
+
+                    <div class="ak-preview-card">
+                        <div class="ak-preview-topbar">
+                            <div class="ak-preview-brand">
+                                <span class="ak-app-mark">A</span>
+                                <span>AralKap</span>
+                            </div>
+                            <span class="ak-preview-status"><i></i> Dashboard preview</span>
+                        </div>
+
+                        <div class="ak-preview-heading">
+                            <div>
+                                <span class="ak-preview-kicker">YOUR SPACE</span>
+                                <h2>Good morning, Student</h2>
+                                <p>A little progress goes a long way.</p>
+                            </div>
+                            <div class="ak-preview-avatar" aria-hidden="true">S</div>
+                        </div>
+
+                        <div class="ak-preview-stats">
+                            <div class="ak-preview-stat">
+                                <span class="ak-mini-icon ak-mini-blue">✓</span>
+                                <small>Tasks done</small>
+                                <strong>05 <em>/ 08</em></strong>
+                            </div>
+                            <div class="ak-preview-stat">
+                                <span class="ak-mini-icon ak-mini-green">₱</span>
+                                <small>Baon left</small>
+                                <strong>₱420</strong>
+                            </div>
+                        </div>
+
+                        <div class="ak-preview-task-head">
+                            <strong>Today's focus</strong>
+                            <span>Sample tasks</span>
+                        </div>
+
+                        <div class="ak-preview-task">
+                            <span class="ak-task-check is-done">✓</span>
+                            <span class="ak-task-label is-done">Review lecture notes</span>
+                            <small>Done</small>
+                        </div>
+                        <div class="ak-preview-task">
+                            <span class="ak-task-check"></span>
+                            <span class="ak-task-label">Finish networking activity</span>
+                            <small>Today</small>
+                        </div>
+                        <div class="ak-preview-task">
+                            <span class="ak-task-check"></span>
+                            <span class="ak-task-label">Prepare for quiz</span>
+                            <small>Tomorrow</small>
+                        </div>
+
+                        <div class="ak-preview-progress">
+                            <div class="ak-progress-label">
+                                <span>Weekly progress</span>
+                                <strong>68%</strong>
+                            </div>
+                            <div class="ak-progress-track"><span></span></div>
+                        </div>
+                    </div>
+
+                    <div class="ak-float-chip ak-chip-left">
+                        <span class="ak-chip-icon">✦</span>
+                        <span><strong>Study smarter</strong><small>One step at a time</small></span>
+                    </div>
+                    <div class="ak-float-chip ak-chip-right">
+                        <span class="ak-chip-wallet">₱</span>
+                        <span><strong>Stay in control</strong><small>Track your baon</small></span>
+                    </div>
                 </div>
             </div>
 
+            <div class="ak-container ak-hero-bottom">
+                <span>LESS CLUTTER. MORE CLARITY.</span>
+                <div class="ak-hero-bottom-line"></div>
+                <span>MADE FOR YOUR EVERYDAY ROUTINE</span>
+            </div>
         </section>
 
-
-        <!-- FEATURES SECTION -->
-        <section class="landing-features" id="features">
-
-            <div class="landing-section-heading">
-                <h2>Everything You Need to Stay on Track</h2>
-                <p>
-                    Discover tools designed to make student life easier.
-                </p>
-            </div>
-
-            <div class="landing-carousel-window">
-                <button class="carousel-arrow prev" id="carousel-prev" aria-label="Previous slide"> <img src="Icons/left.png" alt=""></button>
-
-    <div class="landing-carousel-track" id="landing-carousel-track">
-
-        <!-- BAON TRACKER -->
-        <article class="landing-feature-slide">
-            <div class="feature-visual baon-visual">
-                <div class="feature-card-content">
-                    <span class="feature-number">01 / 03</span>
-                    <h3>Baon Tracker</h3>
-                    <p>Track your allowance, monitor expenses, and manage your daily budget.</p>
-                    <a href="signup.html">
-                        Explore Baon Tracker →
-                    </a>
+        <!-- QUICK VALUE STRIP -->
+        <section class="ak-value-strip" aria-label="AralKap tools">
+            <div class="ak-container ak-value-grid">
+                <div class="ak-value-intro">
+                    <span class="ak-section-label">YOUR STUDENT TOOLKIT</span>
+                    <p>Three useful tools.<br><strong>One calmer routine.</strong></p>
+                </div>
+                <div class="ak-value-item">
+                    <span class="ak-value-symbol ak-symbol-blue">01</span>
+                    <span><strong>Organize</strong><small>Know what needs doing</small></span>
+                </div>
+                <div class="ak-value-item">
+                    <span class="ak-value-symbol ak-symbol-green">02</span>
+                    <span><strong>Manage</strong><small>Keep an eye on your baon</small></span>
+                </div>
+                <div class="ak-value-item">
+                    <span class="ak-value-symbol ak-symbol-violet">03</span>
+                    <span><strong>Learn</strong><small>Get support as you study</small></span>
                 </div>
             </div>
-        </article>
-
-        <!-- TASK MANAGEMENT -->
-        <article class="landing-feature-slide">
-            <div class="feature-visual tasks-visual">
-                <div class="feature-card-content">
-                    <span class="feature-number">02 / 03</span>
-                    <h3>Task Management</h3>
-                    <p>Organize assignments, prioritize schoolwork, and stay ahead of deadlines.</p>
-                    <a href="signup.html">
-                        Explore My Tasks →
-                    </a>
-                </div>
-            </div>
-        </article>
-
-        <!-- ACASSISTANT -->
-        <article class="landing-feature-slide">
-            <div class="feature-visual assistant-visual">
-                <div class="feature-card-content">
-                    <span class="feature-number">03 / 03</span>
-                    <h3>Acassistant</h3>
-                    <p>Get help with lessons, homework, writing, and your studies.</p>
-                    <a href="signup.html">
-                        Meet Acassistant →
-                    </a>
-                </div>
-            </div>
-        </article>
-
-    </div>
-    <button class="carousel-arrow next" id="carousel-next" aria-label="Next slide"> <img src="Icons/right.png" alt=""></button>
-
-</div>
-
-            <div class="carousel-indicators">
-                <button class="carousel-dot active" data-slide="0"
-                        aria-label="Show Baon Tracker"></button>
-                <button class="carousel-dot" data-slide="1"
-                        aria-label="Show Task Management"></button>
-                <button class="carousel-dot" data-slide="2"
-                        aria-label="Show AI Assistant"></button>
-            </div>
-
         </section>
 
+        <!-- BENTO FEATURES -->
+        <section class="ak-section ak-features" id="features">
+            <div class="ak-container">
+                <div class="ak-section-heading">
+                    <div>
+                        <span class="ak-section-label">MADE TO WORK TOGETHER</span>
+                        <h2>Everything you need.<br><span>Nothing you don't.</span></h2>
+                    </div>
+                    <p>
+                        A simple set of tools for the parts of student life
+                        that are easier when they're organized.
+                    </p>
+                </div>
 
-        <!-- CALL TO ACTION -->
-        <section class="landing-cta">
-            <h2>Ready to make student life easier?</h2>
-            <p>Start organizing your student life with AralKap.</p>
-            <a href="signup.html" class="landing-primary-btn">
-                Get Started Today →
-            </a>
+                <div class="ak-bento-grid">
+                    <!-- Baon Tracker -->
+                    <article class="ak-feature-card ak-feature-baon">
+                        <div class="ak-feature-copy">
+                            <span class="ak-feature-index">01 / MONEY</span>
+                            <h3>Make your baon<br>go further.</h3>
+                            <p>Keep track of your allowance and everyday expenses so you can make more thoughtful spending decisions.</p>
+                            <a href="signup.html" class="ak-text-link">Explore Baon Tracker <span>↗</span></a>
+                        </div>
+
+                        <div class="ak-baon-widget" aria-label="Illustrative allowance summary">
+                            <div class="ak-widget-top">
+                                <span>Allowance overview</span>
+                                <span class="ak-widget-dots">•••</span>
+                            </div>
+                            <small>REMAINING BALANCE</small>
+                            <strong class="ak-baon-amount">₱1,250.00</strong>
+                            <div class="ak-baon-meter"><span></span></div>
+                            <div class="ak-baon-legend">
+                                <span><i class="ak-dot-spent"></i> Spent <b>₱750</b></span>
+                                <span><i class="ak-dot-left"></i> Left <b>₱1,250</b></span>
+                            </div>
+                            <div class="ak-baon-bottom">
+                                <span>This month's sample activity</span>
+                                <span>View details →</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tasks -->
+                    <article class="ak-feature-card ak-feature-tasks">
+                        <div class="ak-feature-copy">
+                            <span class="ak-feature-index">02 / FOCUS</span>
+                            <h3>Stay ahead<br>of your deadlines.</h3>
+                            <p>Bring assignments, priorities, and due dates into one clear task list.</p>
+                            <a href="signup.html" class="ak-text-link">Explore My Tasks <span>↗</span></a>
+                        </div>
+
+                        <div class="ak-task-widget" aria-label="Illustrative task list">
+                            <div class="ak-task-widget-head">
+                                <strong>My tasks</strong>
+                                <span>Today <b>3</b></span>
+                            </div>
+                            <div class="ak-task-widget-row">
+                                <i class="ak-checkbox-mark checked">✓</i>
+                                <span><b>Read chapter 4</b><small>Study session</small></span>
+                                <em class="ak-priority-low">Done</em>
+                            </div>
+                            <div class="ak-task-widget-row">
+                                <i class="ak-checkbox-mark"></i>
+                                <span><b>Network diagram</b><small>ICS activity</small></span>
+                                <em class="ak-priority-high">High</em>
+                            </div>
+                            <div class="ak-task-widget-row">
+                                <i class="ak-checkbox-mark"></i>
+                                <span><b>Research outline</b><small>Group project</small></span>
+                                <em class="ak-priority-medium">Medium</em>
+                            </div>
+                            <div class="ak-task-widget-footer"><span>Keep moving forward</span><span>↗</span></div>
+                        </div>
+                    </article>
+
+                    <!-- AI assistant -->
+                    <article class="ak-feature-card ak-feature-assistant">
+                        <div class="ak-assistant-art" aria-hidden="true">
+                            <div class="ak-assistant-glow"></div>
+                            <div class="ak-assistant-orb"><span>✦</span></div>
+                            <div class="ak-assistant-spark ak-spark-one">✧</div>
+                            <div class="ak-assistant-spark ak-spark-two">✦</div>
+                        </div>
+                        <div class="ak-feature-copy">
+                            <span class="ak-feature-index">03 / STUDY SUPPORT</span>
+                            <h3>When you get stuck,<br>start with a question.</h3>
+                            <p>Acassistant can help you work through lessons, homework, writing, and study plans.</p>
+                            <a href="signup.html" class="ak-text-link">Meet Acassistant <span>↗</span></a>
+                        </div>
+                        <div class="ak-chat-preview">
+                            <span class="ak-chat-avatar">✦</span>
+                            <span>Can you explain VLANs in simple terms?</span>
+                            <b>↗</b>
+                        </div>
+                    </article>
+                </div>
+                <p class="ak-disclaimer">Illustrative interface previews. Your personal information and balances appear inside your account.</p>
+            </div>
         </section>
 
+        <!-- WHAT'S NEW -->
+        <section class="ak-section ak-whats-new" id="whats-new">
+            <div class="ak-container">
+                <div class="ak-section-heading">
+                    <h2>More ways to <span>learn and grow.</span></h2>
+                    <p>Create review notes, practice with quick quizzes, and celebrate your daily progress inside your account.</p>
+                </div>
+
+                <div class="ak-whats-new-grid">
+                    <article class="ak-whats-new-card">
+                        <span class="ak-whats-new-icon" aria-hidden="true">📚</span>
+                        <span class="ak-whats-new-status">Available in app</span>
+                        <h3>AI Reviewers</h3>
+                        <p>Turn uploaded study materials into focused review notes you can save to your account.</p>
+                    </article>
+                    <article class="ak-whats-new-card">
+                        <span class="ak-whats-new-icon" aria-hidden="true">🗂️</span>
+                        <span class="ak-whats-new-status">Available in app</span>
+                        <h3>Quiz Studio</h3>
+                        <p>Generate a temporary, interactive quiz from any saved reviewer.</p>
+                    </article>
+                    <article class="ak-whats-new-card">
+                        <span class="ak-whats-new-icon" aria-hidden="true">🏅</span>
+                        <span class="ak-whats-new-status">Available in app</span>
+                        <h3>Study Streaks &amp; Rewards</h3>
+                        <p>Build a daily study habit and celebrate the progress you make.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="ak-section ak-how" id="how-it-works">
+            <div class="ak-container">
+                <div class="ak-how-heading">
+                    <span class="ak-section-label">A SIMPLE WAY TO BEGIN</span>
+                    <h2>From scattered to <span>sorted.</span></h2>
+                    <p>Start small. Build a routine that works for you.</p>
+                </div>
+
+                <div class="ak-steps">
+                    <article class="ak-step">
+                        <span class="ak-step-number">01</span>
+                        <div class="ak-step-icon ak-step-blue">＋</div>
+                        <h3>Create your space</h3>
+                        <p>Sign up and bring your student essentials into one place.</p>
+                    </article>
+                    <div class="ak-step-connector" aria-hidden="true"></div>
+                    <article class="ak-step">
+                        <span class="ak-step-number">02</span>
+                        <div class="ak-step-icon ak-step-green">✓</div>
+                        <h3>Make a plan</h3>
+                        <p>Add tasks, track spending, and set priorities for your day.</p>
+                    </article>
+                    <div class="ak-step-connector" aria-hidden="true"></div>
+                    <article class="ak-step">
+                        <span class="ak-step-number">03</span>
+                        <div class="ak-step-icon ak-step-violet">✦</div>
+                        <h3>Keep moving</h3>
+                        <p>Check your progress and get study support when you need it.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- BRAND PROMISE / CTA -->
+        <section class="ak-final-section">
+            <div class="ak-container">
+                <div class="ak-final-card">
+                    <div class="ak-final-decoration ak-final-decoration-one"></div>
+                    <div class="ak-final-decoration ak-final-decoration-two"></div>
+                    <div class="ak-final-content">
+                        <span class="ak-final-eyebrow">YOUR NEXT STEP STARTS HERE</span>
+                        <h2>Make room for<br>what matters.</h2>
+                        <p>Less time keeping everything in your head. More time for learning, growing, and getting things done.</p>
+                        <a href="signup.html" class="ak-button ak-button-light">
+                            Get started with AralKap <span aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                    <div class="ak-final-mark" aria-hidden="true">
+                        <span>A</span>
+                        <i>✦</i>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-
-    <!-- FOOTER -->
-    <footer class="landing-footer">
-        <div class="landing-brand">
-            <span>🎓</span>
-            <h2>AralKap</h2>
+    <footer class="ak-footer">
+        <div class="ak-container">
+            <div class="ak-footer-main">
+                <a href="index.html" class="ak-brand ak-footer-brand">
+                    <img src="Icons/blue.svg" alt="" width="30" height="30">
+                    <span>AralKap</span>
+                </a>
+                <p>Your student companion.</p>
+                <nav aria-label="Footer navigation">
+                    <a href="#features">Features</a>
+                    <a href="aboutus.html">About</a>
+                    <a href="login.html">Log in</a>
+                    <a href="signup.html">Get started</a>
+                </nav>
+            </div>
+            <div class="ak-footer-bottom">
+                <span>© 2026 AralKap. All rights reserved.</span>
+                <span>Made for student life.</span>
+            </div>
         </div>
-
-        <p>Your Student Companion.</p>
-        <p>© 2026 AralKap. All rights reserved.</p>
     </footer>
 
-
+    <!-- Keep the existing shared script for the mobile nav, theme, and app behavior. -->
     <script src="javascript.js"></script>
-
 </body>
 </html>

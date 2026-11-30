@@ -7,7 +7,7 @@
     <title>AralKap | Baon Tracker</title>
     <link rel="stylesheet" href="../design.css">
 </head>
-<body>
+<body class="app-page">
 
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
 
@@ -19,7 +19,7 @@
         <div class="brand">
             <a href="../dashboard.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -78,30 +78,50 @@
         <!-- HEADER -->
         <header class="dashboard-header">
 
-            <label for="sidebar-toggle" class="mobile-menu-button" aria-label="Open navigation"> ☰ </label>
-
-            <div class="header-title">
-                <h1>Baon Tracker</h1>
-                <p>Keep track of your allowance and spending habits.</p>
+            <div class="header-leading">
+                <div class="menu-anchor">
+                    <button class="menu-trigger" id="nav-menu-button" type="button"
+                        aria-label="Open navigation" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="app-nav-menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <nav class="floating-menu nav-popover" id="app-nav-menu"
+                        aria-label="Main navigation" hidden>
+                        <a class="floating-menu-link" href="../dashboard.html"><span>⌂</span>Dashboard</a>
+                        <a class="floating-menu-link" href="tasks.html"><span>✓</span>My Tasks</a>
+                        <a class="floating-menu-link" href="quiz.html"><span>▣</span>Quiz Studio</a>
+                        <a class="floating-menu-link" href="reviewer.html"><span>✦</span>Reviewers</a>
+                        <a class="floating-menu-link" href="baon-tracker.html"><span>₱</span>Baon Tracker</a>
+                        <a class="floating-menu-link" href="Acassistant.html"><span>✦</span>Acassistant</a>
+                    </nav>
+                </div>
+                <div class="header-title">
+                    <h1>Baon Tracker</h1>
+                    <p>Keep track of your allowance and spending habits.</p>
+                </div>
             </div>
 
             <div class="header-actions">
-                <input
-                    type="search"
-                    placeholder="Search"
-                    aria-label="Search transactions"
-                >
-
-                <button class="header-theme-button"  aria-label="Toggle theme">
-                    <span class="toggle-circle">
-                        <img src="../Icons/sun.png" class="sun-icon" alt="">
-                        <img src="../Icons/moon.png" class="moon-icon" alt="">
-                    </span>
-                </button>
-
-                 <a href="profile.html" class="profile-button">
-                    <img src="../Icons/user.png" alt="Profile">
-                </a>
+                <div class="account-menu-anchor">
+                    <button class="profile-button" id="account-menu-button" type="button"
+                        aria-label="Open account menu" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="account-popover">
+                        <img src="../Icons/user.png" alt="">
+                    </button>
+                    <div class="floating-menu account-popover" id="account-popover" hidden>
+                        <div class="account-menu-summary">
+                            <strong>Your AralKap account</strong>
+                            <small>Profile and preferences</small>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
+                        <a class="floating-menu-link" href="profile.html#settings"><span>⚙</span>Settings</a>
+                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
+                        <div class="menu-divider"></div>
+                        <button class="floating-menu-link signout-link" type="button"
+                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
+                    </div>
+                </div>
             </div>
 
         </header>
@@ -123,95 +143,30 @@
 
 
         <!-- FINANCIAL SUMMARY -->
-        <section class="baon-summary">
-
-            <article class="baon-summary-card">
-                <img src="../Icons/summary-baon-blue.gif" class="baon-summary-icon allowance-icon icon-lightmode" alt="Baon">
-                <img src="../Icons/summary-baon-white.gif" class="baon-summary-icon allowance-icon icon-darkmode" alt="Baon">
-                <div>
-                    <p>Total Allowance</p>
-                    <h2>₱0.00</h2>
-                    <span>Money received</span>
-                </div>
+        <section class="baon-feature-overview">
+            <article class="content-card allowance-card">
+                <div class="allowance-card-icon" aria-hidden="true">₱</div>
+                <h2>Allowance</h2>
+                <strong id="active-allowance-value" class="allowance-total">₱0.00</strong>
+                <p id="allowance-period-label">No active allowance</p>
+                <button class="baon-primary-button" id="add-allowance-button" type="button">+ Add allowance</button>
             </article>
-
-            <article class="baon-summary-card">
-                <img src="../Icons/expense-lightmode.gif" class="baon-summary-icon allowance-icon icon-lightmode" alt="Expense">
-                <img src="../Icons/expense-darkmode.gif" class="baon-summary-icon allowance-icon icon-darkmode" alt="Expense">
-                <div>
-                    <p>Total Expenses</p>
-                    <h2>₱0.00</h2>
-                    <span>Money spent</span>
-                </div>
-            </article>
-
-            <article class="baon-summary-card">
-                <img src="../Icons/balance-lightmode.gif" class="baon-summary-icon allowance-icon icon-lightmode" alt="Balance">
-                <img src="../Icons/balance-darkmode.gif" class="baon-summary-icon allowance-icon icon-darkmode" alt="Balance">
-                <div>
-                    <p>Remaining Balance</p>
-                    <h2>₱0.00</h2>
-                    <span>Available money</span>
-                </div>
-            </article>
-
-
-        </section>
-
-
-        <!-- FINANCIAL CONTENT -->
-        <section class="baon-dashboard-grid">
-
-            <!-- SPENDING BREAKDOWN -->
             <article class="content-card spending-card">
-
                 <div class="section-heading">
-                    <div>
-                        <span class="heading-icon">◉</span>
-                        <h2>Spending Breakdown</h2>
-                    </div>
-
+                    <div><span class="heading-icon">◉</span><h2>Expenses</h2></div>
                     <span class="month-label">This Month</span>
+                    <button class="baon-primary-button" id="add-expense-button" type="button">+ Add expense</button>
                 </div>
-
                 <div class="spending-content">
-
-                    <div class="spending-chart">
-                        <div class="spending-chart-inner">
-                            <strong>₱0</strong>
-                            <span>Total Spent</span>
-                        </div>
-                    </div>
-
+                    <div class="spending-chart" id="spending-chart"><div class="spending-chart-inner"><strong id="spending-total-value">₱0.00</strong><span>Total Expenses</span></div></div>
                     <div class="spending-legend">
-
-                        <div class="legend-row">
-                            <span><i class="category-dot food-dot"></i>Food</span>
-                            <strong>₱0.00</strong>
-                        </div>
-
-                        <div class="legend-row">
-                            <span><i class="category-dot transport-dot"></i>Transportation</span>
-                            <strong>₱0.00</strong>
-                        </div>
-
-                        <div class="legend-row">
-                            <span><i class="category-dot school-dot"></i>School</span>
-                            <strong>₱0.00</strong>
-                        </div>
-
-                        <div class="legend-row">
-                            <span><i class="category-dot other-dot"></i>Others</span>
-                            <strong>₱0.00</strong>
-                        </div>
-
+                        <div class="legend-row" data-spending-category="Transportation"><span><i class="category-dot transport-dot"></i>Transportation</span><strong>₱0.00</strong></div>
+                        <div class="legend-row" data-spending-category="Food"><span><i class="category-dot food-dot"></i>Food</span><strong>₱0.00</strong></div>
+                        <div class="legend-row" data-spending-category="School"><span><i class="category-dot school-dot"></i>School</span><strong>₱0.00</strong></div>
+                        <div class="legend-row" data-spending-category="Others"><span><i class="category-dot other-dot"></i>Others</span><strong>₱0.00</strong></div>
                     </div>
-
                 </div>
-
             </article>
-
-
         </section>
 
 
@@ -224,29 +179,16 @@
                     <h2>Recent Transactions</h2>
                 </div>
 
-                <button class="baon-primary-button" type="button">
-                    + Add Transaction
-                </button>
             </div>
 
             <div class="transaction-filters">
-
-                <button class="transaction-tab active" type="button">
-                    All
-                </button>
-
-                <button class="transaction-tab" type="button">
+                <button class="transaction-tab active" type="button" data-transaction-type="Allowance">
                     Allowance
                 </button>
 
-                <button class="transaction-tab" type="button">
+                <button class="transaction-tab" type="button" data-transaction-type="Expenses">
                     Expenses
                 </button>
-
-                <button class="transaction-tab" type="button">
-                    Savings
-                </button>
-
             </div>
 
 
@@ -255,11 +197,10 @@
 
                 <div class="transaction-empty-icon">💸</div>
 
-                <h3>No transactions yet</h3>
+                <h3>No allowance entries yet</h3>
 
                 <p>
-                    Your allowance, expenses, and savings
-                    transactions will appear here.
+                    Allowance deposits will appear here.
                 </p>
 
             </div>
@@ -286,7 +227,7 @@
     </main>
 
     
-<!-- ADD TRANSACTION FORM -->
+<!-- ADD ALLOWANCE OR EXPENSE FORM -->
 <div class="baon-modal" id="baon-modal" hidden>
 
     <div class="baon-modal-overlay" data-close-modal></div>
@@ -298,8 +239,8 @@
 
         <div class="baon-modal-header">
             <div>
-                <h2 id="baon-modal-title">Add Transaction</h2>
-                <p>Record your allowance, expenses, or savings.</p>
+                <h2 id="baon-modal-title">Add Allowance</h2>
+                <p id="baon-modal-description">Record money received.</p>
             </div>
 
             <button type="button"
@@ -312,31 +253,20 @@
 
         <form id="baon-form">
 
-            <div class="baon-form-group">
-                <label for="transaction-name">Transaction Name</label>
-                <input type="text"
-                       id="transaction-name"
-                       placeholder="e.g. Daily Allowance"
-                       required>
-            </div>
-
-            <div class="baon-form-group">
-                <label for="transaction-type">Transaction Type</label>
-                <select id="transaction-type" required>
-                    <option value="" disabled selected>
-                        Select transaction type
-                    </option>
-                    <option value="Allowance">Allowance</option>
-                    <option value="Expenses">Expenses</option>
-                    <option value="Savings">Savings</option>
+            <div class="baon-form-group" id="allowance-cycle-field" hidden>
+                <label for="allowance-cycle">Allowance schedule</label>
+                <select id="allowance-cycle">
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly" selected>Monthly</option>
                 </select>
+                <small>It remains in transaction history after this period ends.</small>
             </div>
 
-            <div class="baon-form-group">
-                <label for="transaction-category">Category</label>
+            <div class="baon-form-group" id="transaction-category-field">
+                <label for="transaction-category">Transaction Type</label>
                 <select id="transaction-category" required>
                     <option value="" disabled selected>
-                        Select category
+                        Select expense type
                     </option>
                     <option value="Food">Food</option>
                     <option value="Transportation">Transportation</option>
@@ -377,7 +307,7 @@
                 </button>
 
                 <button type="submit" class="baon-save-button">
-                    Save Transaction
+                    Save Allowance
                 </button>
             </div>
 
@@ -387,9 +317,11 @@
 
 
 <script src="../javascript.js"></script>
+<script type="module" src="../user-streak.js"></script>
 
     <script type="module">
     import { auth, db } from "../firebase-config.js";
+    import { hasCompleteStudentInformation } from "../student-information.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
         collection,
@@ -404,15 +336,54 @@
 
     let currentUser = null;
     let allTransactions = [];
-    let activeTypeFilter = "All";
-
+    let activeTypeFilter = "Allowance";
+    let activeEntryType = "Allowance";
     const baonForm = document.getElementById("baon-form");
     const baonModal = document.getElementById("baon-modal");
+    const categoryField = document.getElementById("transaction-category-field");
+    const categorySelect = document.getElementById("transaction-category");
+    const allowanceCycleField = document.getElementById("allowance-cycle-field");
+    const allowanceCycleSelect = document.getElementById("allowance-cycle");
+    const modalTitle = document.getElementById("baon-modal-title");
+    const modalDescription = document.getElementById("baon-modal-description");
+    const saveButton = baonForm.querySelector('button[type="submit"]');
     const transactionCard = document.querySelector(".transaction-card");
     const emptyStateEl = document.querySelector(".transaction-empty");
-    const searchInput = document.querySelector(".header-actions input[type='search']");
     const periodSelect = document.querySelector(".baon-period select");
     const monthLabel = document.querySelector(".spending-card .month-label");
+
+    function updateEntryForm(type) {
+        activeEntryType = type;
+        const isExpense = type === "Expenses";
+        const entryName = isExpense ? "Expense" : "Allowance";
+        modalTitle.textContent = `Add ${entryName}`;
+        modalDescription.textContent = isExpense
+            ? "Record a purchase or other expense."
+            : "Record money received.";
+        saveButton.textContent = `Save ${entryName}`;
+        categoryField.hidden = !isExpense;
+        categorySelect.required = isExpense;
+        allowanceCycleField.hidden = isExpense;
+        allowanceCycleSelect.required = !isExpense;
+    }
+
+    function openEntryForm(type) {
+        baonForm.reset();
+        allowanceCycleSelect.value = "Monthly";
+        categorySelect.value = "";
+        updateEntryForm(type);
+        baonModal.hidden = false;
+    }
+
+    ["add-allowance-button"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", () => openEntryForm("Allowance"));
+    });
+    ["add-expense-button"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", () => openEntryForm("Expenses"));
+    });
+    document.querySelectorAll("[data-close-modal]").forEach((button) => {
+        button.addEventListener("click", () => { baonModal.hidden = true; });
+    });
 
     // 1. AUTH GUARD & INITIAL LOAD
     onAuthStateChanged(auth, async (user) => {
@@ -420,12 +391,25 @@
             window.location.href = "../login.html";
             return;
         }
+        try {
+            if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
+                window.location.href = "../signup.html?signup=verify";
+                return;
+            }
+        } catch (error) {
+            console.error("Error verifying student information:", error);
+            const headerMessage = document.querySelector(".header-title p");
+            if (headerMessage) {
+                headerMessage.textContent = "Unable to verify your student information. Please refresh to try again.";
+            }
+            return;
+        }
         currentUser = user;
         await loadTransactions();
     });
 
     // 2. LOGOUT HANDLER
-    const logoutBtn = document.querySelector(".logout-button");
+    const logoutBtn = document.querySelector("[data-account-signout]");
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
             await signOut(auth);
@@ -482,87 +466,86 @@
         renderGroupedHistory();
     }
 
-    // 4. CALCULATE ACTIVE PERIOD BALANCE (EXPIRED PERIODS AUTOMATICALLY RESET)
+    function isAllowanceActive(transaction, today = new Date()) {
+        if (transaction.type !== "Allowance") return false;
+        if (!transaction.cycle || !transaction.cycleEndDate) return isInCurrentPeriod(transaction.date, "This Month");
+        const start = new Date(`${transaction.date}T00:00:00`);
+        const end = new Date(`${transaction.cycleEndDate}T00:00:00`);
+        today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        return today >= start && today < end;
+    }
+
+    function localDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    // Expired weekly/monthly allowances stay in history but no longer count as active.
     async function updateActivePeriodSummary() {
         const selectedPeriod = periodSelect ? periodSelect.value : "This Month";
         if (monthLabel) monthLabel.textContent = selectedPeriod;
 
         let totalAllowance = 0;
         let totalExpenses = 0;
-        let totalSavings = 0;
+        const categories = { Food: 0, Transportation: 0, School: 0, Others: 0 };
+        const activeAllowances = allTransactions.filter((tx) => isAllowanceActive(tx));
+        activeAllowances.forEach((tx) => totalAllowance += Number(tx.amount || 0));
+        const activeAllowanceEnd = activeAllowances.reduce((latest, tx) =>
+            tx.cycleEndDate && tx.cycleEndDate > latest ? tx.cycleEndDate : latest, "");
+        const allowanceLabel = document.getElementById("allowance-period-label");
+        allowanceLabel.textContent = activeAllowances.length
+            ? `Active${activeAllowanceEnd ? ` until ${activeAllowanceEnd}` : " this month"}`
+            : "No active allowance. Add a weekly or monthly allowance.";
 
-        const categoryTotals = {
-            Food: 0,
-            Transportation: 0,
-            School: 0,
-            Others: 0
-        };
-
-        // Only count transactions inside the active week/month/year
-        const activeTransactions = allTransactions.filter((tx) =>
-            isInCurrentPeriod(tx.date, selectedPeriod)
-        );
-
-        activeTransactions.forEach((tx) => {
-            const amt = Number(tx.amount || 0);
-            if (tx.type === "Allowance") {
-                totalAllowance += amt;
-            } else if (tx.type === "Expenses") {
-                totalExpenses += amt;
-                if (categoryTotals.hasOwnProperty(tx.category)) {
-                    categoryTotals[tx.category] += amt;
-                } else {
-                    categoryTotals.Others += amt;
-                }
-            } else if (tx.type === "Savings") {
-                totalSavings += amt;
-            }
+        allTransactions.filter((tx) => tx.type === "Expenses" && isInCurrentPeriod(tx.date, selectedPeriod)).forEach((tx) => {
+            const amount = Number(tx.amount || 0);
+            totalExpenses += amount;
+            categories[tx.category in categories ? tx.category : "Others"] += amount;
         });
 
-        const remainingBalance = totalAllowance - totalExpenses - totalSavings;
-
-        // Update Top 3 Summary Cards
-        const summaryCards = document.querySelectorAll(".baon-summary-card h2");
-        if (summaryCards[0]) summaryCards[0].textContent = `₱${totalAllowance.toFixed(2)}`;
-        if (summaryCards[1]) summaryCards[1].textContent = `₱${totalExpenses.toFixed(2)}`;
-        if (summaryCards[2]) summaryCards[2].textContent = `₱${remainingBalance.toFixed(2)}`;
-
-        // Update Spending Breakdown Chart & Legend
-        const chartSpent = document.querySelector(".spending-chart-inner strong");
-        if (chartSpent) chartSpent.textContent = `₱${totalExpenses.toFixed(0)}`;
-
-        const legendValues = document.querySelectorAll(".legend-row strong");
-        if (legendValues[0]) legendValues[0].textContent = `₱${categoryTotals.Food.toFixed(2)}`;
-        if (legendValues[1]) legendValues[1].textContent = `₱${categoryTotals.Transportation.toFixed(2)}`;
-        if (legendValues[2]) legendValues[2].textContent = `₱${categoryTotals.School.toFixed(2)}`;
-        if (legendValues[3]) legendValues[3].textContent = `₱${categoryTotals.Others.toFixed(2)}`;
+        document.getElementById("active-allowance-value").textContent = `₱${totalAllowance.toFixed(2)}`;
+        document.getElementById("spending-total-value").textContent = `₱${totalExpenses.toFixed(2)}`;
+        document.querySelectorAll("[data-spending-category]").forEach((row) => {
+            row.querySelector("strong").textContent = `₱${categories[row.dataset.spendingCategory].toFixed(2)}`;
+        });
+        const colors = { Transportation: "#4389f5", Food: "#f05b91", School: "#9270f5", Others: "#d8dee9" };
+        let endAngle = 0;
+        const slices = Object.entries(categories).map(([category, amount]) => {
+            const nextAngle = totalExpenses ? endAngle + amount / totalExpenses * 100 : 0;
+            const slice = `${colors[category]} ${endAngle}% ${nextAngle}%`;
+            endAngle = nextAngle;
+            return slice;
+        });
+        document.getElementById("spending-chart").style.background = totalExpenses
+            ? `conic-gradient(${slices.join(", ")})`
+            : "#e2e8f0";
 
         // Sync current active balance to index.html Dashboard
         await updateDoc(doc(db, "users", currentUser.uid), {
             totalAllowance,
             spentAllowance: totalExpenses,
-            allowanceBalance: remainingBalance
+            allowanceBalance: Math.max(0, totalAllowance - totalExpenses)
         });
     }
 
     // 5. RENDER FULL PERMANENT HISTORY GROUPED BY ALLOWANCE / MONTH
     function renderGroupedHistory() {
-        const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
-
         const filtered = allTransactions.filter((tx) => {
-            const matchesType = activeTypeFilter === "All" || tx.type === activeTypeFilter;
-            const matchesSearch =
-                !keyword ||
-                tx.name.toLowerCase().includes(keyword) ||
-                (tx.category && tx.category.toLowerCase().includes(keyword)) ||
-                (tx.note && tx.note.toLowerCase().includes(keyword));
-            return matchesType && matchesSearch;
+            return tx.type === activeTypeFilter;
         });
 
         transactionCard.querySelectorAll(".firebase-history-group").forEach((el) => el.remove());
 
         if (filtered.length === 0) {
             emptyStateEl.style.display = "";
+            emptyStateEl.querySelector("h3").textContent =
+                `No ${activeTypeFilter.toLowerCase()} entries yet`;
+            emptyStateEl.querySelector("p").textContent =
+                activeTypeFilter === "Allowance"
+                    ? "Allowance deposits will appear here."
+                    : "Your expenses will appear here.";
             return;
         }
 
@@ -626,7 +609,7 @@
                     <div>
                         <strong style="display:block; font-size:0.95rem;">${tx.name}</strong>
                         <small style="opacity:0.75;">
-                            ${tx.type} · 📁 ${tx.category} · ${tx.date}
+                            ${tx.type} · 📁 ${tx.category} · ${tx.date}${tx.cycle ? ` · ${tx.cycle} allowance until ${tx.cycleEndDate}` : ""}
                             ${tx.note ? `· 📝 ${tx.note}` : ""}
                         </small>
                     </div>
@@ -658,12 +641,20 @@
         e.stopImmediatePropagation();
         if (!currentUser) return;
 
-        const name = document.getElementById("transaction-name").value.trim();
-        const type = document.getElementById("transaction-type").value;
-        const category = document.getElementById("transaction-category").value;
+        const type = activeEntryType;
+        const category = type === "Expenses" ? categorySelect.value : "Allowance";
         const amount = parseFloat(document.getElementById("transaction-amount").value);
         const date = document.getElementById("transaction-date").value;
         const note = document.getElementById("transaction-note").value.trim();
+        let cycleEndDate = null;
+        const cycle = type === "Allowance" ? allowanceCycleSelect.value : null;
+        const name = type === "Allowance" ? `${cycle} Allowance` : `${category} Expense`;
+        if (cycle && date) {
+            const cycleEnd = new Date(`${date}T00:00:00`);
+            if (cycle === "Weekly") cycleEnd.setDate(cycleEnd.getDate() + 7);
+            else cycleEnd.setMonth(cycleEnd.getMonth() + 1);
+            cycleEndDate = localDateString(cycleEnd);
+        }
 
         try {
             await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
@@ -673,12 +664,18 @@
                 amount,
                 date,
                 note,
+                cycle,
+                cycleEndDate,
                 periodTag: periodSelect ? periodSelect.value : "This Month",
                 createdAt: new Date()
             });
 
             baonForm.reset();
             baonModal.hidden = true;
+            activeTypeFilter = type;
+            document.querySelectorAll(".transaction-tab").forEach((tab) => {
+                tab.classList.toggle("active", tab.dataset.transactionType === type);
+            });
             await loadTransactions();
         } catch (error) {
             alert("Error saving transaction: " + error.message);
@@ -696,14 +693,13 @@
         tab.addEventListener("click", () => {
             document.querySelectorAll(".transaction-tab").forEach((t) => t.classList.remove("active"));
             tab.classList.add("active");
-            activeTypeFilter = tab.textContent.trim();
+            activeTypeFilter = tab.dataset.transactionType;
             renderGroupedHistory();
         });
     });
 
-    if (searchInput) {
-        searchInput.addEventListener("input", renderGroupedHistory);
-    }
+    updateEntryForm("Allowance");
+
 </script>
 
 

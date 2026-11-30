@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviewers | AralKap</title>
+    <link rel="stylesheet" href="../design.css">
+</head>
+<body class="app-page">
+    <main class="main-content feature-page">
+        <header class="dashboard-header">
+            <div class="header-leading">
+                <div class="menu-anchor">
+                    <button class="menu-trigger" id="nav-menu-button" type="button" aria-label="Open navigation" aria-haspopup="true" aria-expanded="false" aria-controls="app-nav-menu"><span></span><span></span><span></span></button>
+                    <nav class="floating-menu nav-popover" id="app-nav-menu" aria-label="Main navigation" hidden>
+                        <a class="floating-menu-link" href="../dashboard.html">Dashboard</a>
+                        <a class="floating-menu-link" href="tasks.html">My Tasks</a>
+                        <a class="floating-menu-link" href="quiz.html">Quiz Studio</a>
+                        <a class="floating-menu-link" href="reviewer.html">Reviewers</a>
+                        <a class="floating-menu-link" href="baon-tracker.html">Baon Tracker</a>
+                        <a class="floating-menu-link" href="Acassistant.html">Acassistant</a>
+                    </nav>
+                </div>
+                <div class="header-title"><h1>Reviewers</h1><p>Turn your class materials into clear, focused review notes.</p></div>
+            </div>
+            <div class="header-actions">
+                <div class="account-menu-anchor">
+                    <button class="profile-button" id="account-menu-button" type="button" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="account-popover"><img src="../Icons/user.png" alt=""></button>
+                    <div class="floating-menu account-popover" id="account-popover" hidden>
+                        <a class="floating-menu-link" href="profile.html">My profile</a>
+                        <a class="floating-menu-link" href="profile.html#settings">Settings</a>
+                        <button class="floating-menu-link signout-link" type="button" data-account-signout data-close-menu>Sign out</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content-card feature-intro">
+            <span class="feature-eyebrow">YOUR NOTES, MADE ACTIVE</span>
+            <h2>Upload notes. Build your reviewer.</h2>
+            <p>Text is extracted in your browser and sent to the AI service to generate review notes. Your reviewers are saved to your account; quizzes are created separately in Quiz Studio. Remove private details before generating.</p>
+        </section>
+
+        <section class="content-card feature-form-card">
+            <form id="reviewer-form" class="feature-form">
+                <label>Reviewer title<input id="reviewer-title" maxlength="100" placeholder="e.g. Cell Biology — Midterm"></label>
+                <div class="feature-form-row reviewer-options">
+                    <label>Study intensity<select id="study-intensity"><option value="standard">Standard</option><option value="intensive">Intensive</option></select></label>
+                </div>
+                <label>Choose a file <span class="field-hint">PDF, TXT, Markdown, or CSV · up to 10 MB. Scanned image-only PDFs are not supported.</span><input id="study-file" type="file" accept=".pdf,.txt,.md,.csv,application/pdf,text/plain,text/markdown,text/csv" required></label>
+                <label>Extracted study text <span class="field-hint">Review or edit the text before sending it for generation. Up to 16,000 characters.</span><textarea id="study-text" rows="9" maxlength="16000" placeholder="Extracted notes will appear here. You can edit them before generating."></textarea></label>
+                <div class="feature-actions">
+                    <button class="feature-primary-button" id="generate-reviewer" type="submit">Generate reviewer</button>
+                    <span id="reviewer-status" class="feature-message" role="status"></span>
+                </div>
+            </form>
+        </section>
+
+        <section class="feature-list-section">
+            <div class="section-heading"><h2>Your saved reviewers</h2><span id="reviewer-count" class="muted-label">0 reviewers</span></div>
+            <div id="saved-reviewers" class="saved-reviewer-list"><p class="feature-empty">Loading saved reviewers…</p></div>
+        </section>
+
+        <section id="study-output" class="study-output" hidden aria-live="polite"></section>
+    </main>
+    <script src="../javascript.js"></script>
+    <script type="module" src="../user-streak.js"></script>
+    <script type="module" src="reviewer.js"></script>
+</body>
+</html>

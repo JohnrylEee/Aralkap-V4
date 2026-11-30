@@ -7,7 +7,7 @@
     <title>Acasisstant | AralKap</title>
     <link rel="stylesheet" href="../design.css">
 </head>
-<body>
+<body class="app-page">
 
 <div class="dashboard-container">
 
@@ -21,7 +21,7 @@
       <div class="brand">
             <a href="../dashboard.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -80,111 +80,64 @@
         <!-- HEADER -->
         <header class="dashboard-header">
 
-            <label for="sidebar-toggle" class="mobile-menu-button" aria-label="Open navigation"> ☰ </label>
-            
-            <div class="header-title">
-                <h1>Acassistant</h1>
-                <p>Your partner for your studies</p>
+            <div class="header-leading">
+                <div class="menu-anchor">
+                    <button class="menu-trigger" id="nav-menu-button" type="button"
+                        aria-label="Open navigation" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="app-nav-menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <nav class="floating-menu nav-popover" id="app-nav-menu"
+                        aria-label="Main navigation" hidden>
+                        <a class="floating-menu-link" href="../dashboard.html"><span>⌂</span>Dashboard</a>
+                        <a class="floating-menu-link" href="tasks.html"><span>✓</span>My Tasks</a>
+                        <a class="floating-menu-link" href="quiz.html"><span>▣</span>Quiz Studio</a>
+                        <a class="floating-menu-link" href="reviewer.html"><span>✦</span>Reviewers</a>
+                        <a class="floating-menu-link" href="baon-tracker.html"><span>₱</span>Baon Tracker</a>
+                        <a class="floating-menu-link" href="Acassistant.html"><span>✦</span>Acassistant</a>
+                    </nav>
+                </div>
+                <div class="header-title">
+                    <h1>Acassistant</h1>
+                    <p>Your partner for your studies</p>
+                </div>
             </div>
 
             <div class="header-actions">
-                <input
-                    type="search"
-                    placeholder="Search"
-                    aria-label="Search transactions"
-                >
-
-                <button class="header-theme-button"  aria-label="Toggle theme">
-                    <span class="toggle-circle">
-                        <img src="../Icons/sun.png" class="sun-icon" alt="">
-                        <img src="../Icons/moon.png" class="moon-icon" alt="">
-                    </span>
-                </button>
-
-                 <a href="profile.html" class="profile-button">
-                    <img src="../Icons/user.png" alt="Profile">
-                </a>
+                <div class="account-menu-anchor">
+                    <button class="profile-button" id="account-menu-button" type="button"
+                        aria-label="Open account menu" aria-haspopup="true"
+                        aria-expanded="false" aria-controls="account-popover">
+                        <img src="../Icons/user.png" alt="">
+                    </button>
+                    <div class="floating-menu account-popover" id="account-popover" hidden>
+                        <div class="account-menu-summary">
+                            <strong>Your AralKap account</strong>
+                            <small>Profile and preferences</small>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
+                        <a class="floating-menu-link" href="profile.html#settings"><span>⚙</span>Settings</a>
+                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
+                        <div class="menu-divider"></div>
+                        <button class="floating-menu-link signout-link" type="button"
+                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
+                    </div>
+                </div>
             </div>
 
         </header>
 
 
-        <!-- WELCOME BANNER -->
-        <section class="aa-welcome">
-
-            <img src="../Icons/acassistant.gif"alt="Acassistant" class="welcome-gif">
-          
-            <div class="aa-welcome-text">
-                <h2>Hi! I'm Acasisstant.</h2>
-                <p>
-                    I'm here to help you study smarter, understand difficult
-                    topics, and stay organized with your schoolwork.
-                </p>
+        <!-- ASSISTANT INTRO -->
+        <section class="aa-intro-card">
+            <img src="../Icons/acassistant.gif" alt="Acassistant" class="aa-intro-image">
+            <div>
+                <span class="aa-intro-label">YOUR STUDY COMPANION</span>
+                <h2>Hi! I'm Acassistant.</h2>
+                <p>I'm here to help you study smarter, understand difficult topics, and stay organized with your schoolwork.</p>
             </div>
-
         </section>
-
-
-        <!-- SUGGESTIONS -->
-        <section class="aa-suggestions">
-
-            <div class="aa-section-heading">
-                <div>
-                    <h2>What can I help you with?</h2>
-                    <p>Choose a topic to get started.</p>
-                </div>
-            </div>
-
-            <div class="aa-suggestion-grid">
-
-                <div class="aa-suggestion-card" data-prompt="Help me understand a difficult lesson. Explain the topic in simple terms and give me examples.">
-                    <div class="aa-suggestion-icon aa-study-icon">
-                        📚
-                    </div>
-
-                    <h3>Study Help</h3>
-                    <p>Understand lessons and difficult concepts.</p>
-                    <span>Ask about a lesson →</span>
-                </div>
-
-
-                <div class="aa-suggestion-card" data-prompt="Help me with my homework. Guide me through the problem step by step.">
-                    <div class="aa-suggestion-icon aa-homework-icon">
-                        ✏️
-                    </div>
-
-                    <h3>Homework Help</h3>
-                    <p>Get guidance with your school activities.</p>
-                    <span>Get homework help →</span>
-                </div>
-
-
-                <div class="aa-suggestion-card" data-prompt="Help me improve my writing. Check my grammar, clarity, and organization.">
-                    <div class="aa-suggestion-icon aa-writing-icon">
-                        📝
-                    </div>
-
-                    <h3>Writing Assistant</h3>
-                    <p>Improve essays, reports, and written work.</p>
-                    <span>Improve my writing →</span>
-                </div>
-
-
-                <div class="aa-suggestion-card" data-prompt="Help me create a study schedule. Ask me about my subjects, deadlines, and available study time.">
-                    <div class="aa-suggestion-icon aa-planning-icon">
-                        📅
-                    </div>
-
-                    <h3>Study Planning</h3>
-                    <p>Organize your study time and school tasks.</p>
-                    <span>Plan my schedule →</span>
-                </div>
-
-            </div>
-
-        </section>
-
-
         <!-- CHAT INTERFACE -->
         <section class="aa-chat-card">
 
@@ -251,9 +204,11 @@
 </div>
 
 <script src="../javascript.js"></script>
+<script type="module" src="../user-streak.js"></script>
 
 <script type="module">
-    import { auth, db, geminiApiKey } from "../firebase-config.js";
+    import { auth, db, geminiApiKey, geminiModel } from "../firebase-config.js";
+    import { hasCompleteStudentInformation } from "../student-information.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
         collection,
@@ -264,7 +219,8 @@
         updateDoc,
         deleteDoc,
         query,
-        orderBy
+        orderBy,
+        limit
     } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     let currentUser = null;
@@ -276,7 +232,7 @@
     const chatMessagesEl = document.querySelector(".aa-chat-messages");
     const messageInput = document.getElementById("aa-message-input");
     const sendButton = document.querySelector(".aa-send-button");
-    const suggestionCards = document.querySelectorAll(".aa-suggestion-card");
+
 
     const defaultGreetingHTML = `
         <div class="aa-message">
@@ -296,9 +252,22 @@
     `;
 
     // 1. AUTH GUARD (Starts fresh conversation on every page visit)
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
         if (!user) {
             window.location.href = "../login.html";
+            return;
+        }
+        try {
+            if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
+                window.location.href = "../signup.html?signup=verify";
+                return;
+            }
+        } catch (error) {
+            console.error("Error verifying student information:", error);
+            const headerMessage = document.querySelector(".header-title p");
+            if (headerMessage) {
+                headerMessage.textContent = "Unable to verify your student information. Please refresh to try again.";
+            }
             return;
         }
         currentUser = user;
@@ -306,7 +275,7 @@
     });
 
     // 2. LOGOUT HANDLER
-    const logoutBtn = document.querySelector(".logout-button");
+    const logoutBtn = document.querySelector("[data-account-signout]");
     if (logoutBtn) {
         logoutBtn.addEventListener("click", async () => {
             await signOut(auth);
@@ -383,7 +352,7 @@
 
         try {
             const sessionsRef = collection(db, "users", currentUser.uid, "assistantSessions");
-            const q = query(sessionsRef, orderBy("updatedAt", "desc"));
+            const q = query(sessionsRef, orderBy("updatedAt", "desc"), limit(3));
             const snap = await getDocs(q);
 
             if (snap.empty) {
@@ -469,46 +438,9 @@
         return wrapper;
     }
 
-    // 8. AUTO-DETECT ENABLED MODEL & SEND MESSAGE
+    // 8. SEND MESSAGE WITH THE SHARED FAST MODEL
     async function getAvailableModels() {
-        if (cachedWorkingModel) return [cachedWorkingModel];
-
-        try {
-            const listRes = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models?key=${geminiApiKey}`
-            );
-            const listData = await listRes.json();
-
-            if (listRes.ok && Array.isArray(listData.models)) {
-                const supported = listData.models
-                    .filter((m) =>
-                        Array.isArray(m.supportedGenerationMethods) &&
-                        m.supportedGenerationMethods.includes("generateContent") &&
-                        !m.name.includes("embedding") &&
-                        !m.name.includes("vision") &&
-                        !m.name.includes("image") &&
-                        !m.name.includes("tts")
-                    )
-                    .map((m) => m.name.replace("models/", ""));
-
-                supported.sort((a, b) => {
-                    const score = (name) => {
-                        if (name.includes("lite")) return 1;
-                        if (name.includes("flash") && !name.includes("3.8")) return 2;
-                        if (name.includes("gemma")) return 3;
-                        if (name.includes("flash")) return 4;
-                        return 5;
-                    };
-                    return score(a) - score(b);
-                });
-
-                if (supported.length > 0) return supported;
-            }
-        } catch (err) {
-            console.warn("Model list lookup failed:", err);
-        }
-
-        return ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemma-3-27b-it", "gemini-3.8-flash"];
+        return [...new Set([cachedWorkingModel || geminiModel, geminiModel, "gemini-3.1-flash-lite", "gemini-3.8-flash"] )];
     }
 
     async function handleSendMessage(customText = null) {
@@ -526,7 +458,7 @@
                 throw new Error("Please add your Gemini API key inside firebase-config.js first.");
             }
 
-            const apiContents = currentMessages.map((msg) => ({
+            const apiContents = currentMessages.slice(-12).map((msg) => ({
                 role: msg.role === "user" ? "user" : "model",
                 parts: [{ text: msg.text }]
             }));
@@ -588,6 +520,7 @@
                     updatedAt: new Date()
                 });
                 currentSessionId = newDoc.id;
+                await pruneAssistantHistory(sessionsRef);
             } else {
                 await updateDoc(doc(db, "users", currentUser.uid, "assistantSessions", currentSessionId), {
                     messages: currentMessages,
@@ -598,6 +531,12 @@
             typingEl.remove();
             appendMessage("Acasisstant", `⚠️ ${error.message}`);
         }
+    }
+
+    async function pruneAssistantHistory(sessionsRef) {
+        const historyQuery = query(sessionsRef, orderBy("updatedAt", "desc"));
+        const historySnapshot = await getDocs(historyQuery);
+        await Promise.all(historySnapshot.docs.slice(3).map((session) => deleteDoc(session.ref)));
     }
 
     // 9. INPUT & SUGGESTION CARD LISTENERS
@@ -618,17 +557,6 @@
             }
         });
     }
-
-    suggestionCards.forEach((card) => {
-        card.style.cursor = "pointer";
-        card.addEventListener("click", () => {
-            const prompt = card.getAttribute("data-prompt");
-            if (prompt) {
-                messageInput.value = prompt;
-                messageInput.focus();
-            }
-        });
-    });
 </script>
 
 </body>
