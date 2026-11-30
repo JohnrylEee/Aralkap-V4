@@ -1,7 +1,16 @@
-<<<<<<< HEAD
-# AralKap
-This our work for project in system architecture
-=======
-# Aralkap-V4
-This is the version 4 of aralkap, this version having 5 features including baon tracker, acassistant, task management, reviewer, and quiz.
->>>>>>> 24c0a4d52699c4c5ca48bacf58d568e875ff8448
+# AralKap V4
+
+AralKap is a student companion web application designed to
+help students manage their academic responsibilities.
+
+## Features
+
+- Baon Tracker
+- AI Assistant
+- Task Management
+- Reviewer
+- Quiz
+
+## Development
+
+AralKap V4 is currently under development.
