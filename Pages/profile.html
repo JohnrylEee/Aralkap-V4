@@ -59,6 +59,10 @@
         </nav>
 
             <div class="sidebar-footer">
+                <a class="sidebar-profile-link" href="profile.html" aria-current="page">
+                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
+                    <span class="nav-text">My Profile</span>
+                </a>
                 <button class="nav-link logout-button" type="button">
 
                     <span class="nav-icon logout-icon">
@@ -109,7 +113,7 @@
                     <button class="profile-button" id="account-menu-button" type="button"
                         aria-label="Open account menu" aria-haspopup="true"
                         aria-expanded="false" aria-controls="account-popover">
-                        <img src="../Icons/user.png" alt="">
+                        <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                     </button>
                     <div class="floating-menu account-popover" id="account-popover" hidden>
                         <div class="account-menu-summary">
@@ -117,8 +121,8 @@
                             <small>Profile and preferences</small>
                         </div>
                         <div class="menu-divider"></div>
-                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
-                        <a class="floating-menu-link" href="profile.html#settings"><span>⚙</span>Settings</a>
+                        <a class="floating-menu-link is-current" href="profile.html" aria-current="page"><span>◉</span>My profile</a>
+                        <a class="floating-menu-link" href="settings.html"><span>⚙</span>Settings</a>
                         <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
                         <div class="menu-divider"></div>
                         <button class="floating-menu-link signout-link" type="button"
@@ -129,124 +133,69 @@
 
         </header>
 
-        <!-- PROFILE OVERVIEW -->
-        <section class="ap-profile-overview">
-
-            <a href="profile.html" class="profile-button">
-                    <img src="../Icons/user.png" alt="Profile">
-                </a>
-
+        <section class="ap-profile-overview" aria-labelledby="profile-name">
+            <div class="ap-avatar-wrap">
+                <img class="ap-avatar" data-user-avatar data-fallback-avatar="../Icons/user.png"
+                    src="../Icons/user.png" alt="Profile photo">
+            </div>
             <div class="ap-profile-identity">
-                <h2>Student Name</h2>
-                <p>Student Account</p>
+                <span class="ap-eyebrow">STUDENT PROFILE</span>
+                <h2 id="profile-name" data-profile-field="fullName">Loading profile…</h2>
+                <p data-profile-field="academicProgram">Your academic information</p>
+                <span class="ap-account-status"><span></span>Email verified</span>
             </div>
-
-            <button class="ap-edit-button" type="button">
-                ✏️ Edit Profile
-            </button>
-
+            <div class="ap-profile-actions">
+                <button class="ap-edit-button" type="button">Edit profile</button>
+                <button class="ap-photo-button" id="change-profile-photo" type="button">Change photo</button>
+                <button class="ap-photo-remove" id="remove-profile-photo" type="button" hidden>Remove photo</button>
+                <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <div class="ap-photo-preview" id="profile-photo-preview" hidden>
+                <img id="profile-photo-preview-image" alt="Preview of the selected profile photo">
+                <div class="ap-photo-preview-copy">
+                    <strong>Preview your new photo</strong>
+                    <span id="profile-photo-file-name"></span>
+                    <span>JPG, PNG, or WebP · up to 3 MB</span>
+                </div>
+                <div class="ap-photo-preview-actions">
+                    <button class="ap-secondary-button" id="cancel-profile-photo" type="button">Cancel</button>
+                    <button class="ap-primary-button" id="save-profile-photo" type="button">Save photo</button>
+                </div>
+            </div>
         </section>
 
-
-        <!-- PROFILE CONTENT -->
         <div class="ap-content-grid">
-
-            <!-- PERSONAL INFORMATION -->
             <section class="ap-card">
-
                 <div class="ap-card-heading">
                     <div>
-                        <h2>Personal Information</h2>
-                        <p>Your basic personal details.</p>
+                        <h2>Personal information</h2>
+                        <p>Your personal details and contact information.</p>
                     </div>
-                    <a href="profile.html" class="profile-button">
-                    <img src="../Icons/user.png" alt="Profile">
-                </a>
+                    <span class="ap-card-heading-icon" aria-hidden="true">◎</span>
                 </div>
-
                 <div class="ap-information-list">
-
-                    <div class="ap-information-item">
-                        <span>Full Name</span>
-                        <strong>Not provided</strong>
-                    </div>
-
-                    <div class="ap-information-item">
-                        <span>Email Address</span>
-                        <strong>Not provided</strong>
-                    </div>
-
-                    <div class="ap-information-item">
-                        <span>Gender</span>
-                        <strong>Not provided</strong>
-                    </div>
-
-                    <div class="ap-information-item">
-                        <span>Age</span>
-                        <strong>Not provided</strong>
-                    </div>
-
+                    <div class="ap-information-item"><span>Full name</span><strong data-profile-field="fullName">—</strong></div>
+                    <div class="ap-information-item"><span>Email address</span><strong data-profile-field="email">—</strong></div>
+                    <div class="ap-information-item"><span>Gender</span><strong data-profile-field="gender">—</strong></div>
+                    <div class="ap-information-item"><span>Age</span><strong data-profile-field="age">—</strong></div>
                 </div>
-
             </section>
 
-
-            <!-- STUDENT INFORMATION -->
             <section class="ap-card">
-
                 <div class="ap-card-heading">
                     <div>
-                        <h2>Student Information</h2>
-                        <p>Your academic details.</p>
+                        <h2>Student information</h2>
+                        <p>Your college and academic program.</p>
                     </div>
-                     <img src="../Icons/file.png" class="ap-card-icon" alt="Information Icon">
+                    <span class="ap-card-heading-icon" aria-hidden="true">▤</span>
                 </div>
-
                 <div class="ap-information-list">
-
-                    <div class="ap-information-item">
-                        <span>College</span>
-                        <strong>Not provided</strong>
-                    </div>
-
-                    <div class="ap-information-item">
-                        <span>Course</span>
-                        <strong>Not provided</strong>
-                    </div>
-
-                    <div class="ap-information-item">
-                        <span>Year Level</span>
-                        <strong>Not provided</strong>
-                    </div>
-
+                    <div class="ap-information-item"><span>College / university</span><strong data-profile-field="college">—</strong></div>
+                    <div class="ap-information-item"><span>Course</span><strong data-profile-field="course">—</strong></div>
+                    <div class="ap-information-item"><span>Year level</span><strong data-profile-field="yearLevel">—</strong></div>
                 </div>
-
             </section>
-
-            
-
         </div>
-
-        <section class="ap-card ap-settings-card" id="settings">
-            <div class="ap-card-heading">
-                <div>
-                    <h2>Settings</h2>
-                    <p>Choose how AralKap looks on your account.</p>
-                </div>
-            </div>
-            <div class="ap-settings-row">
-                <div>
-                    <strong>Dark mode</strong>
-                    <p>Use the Deep Navy color theme across your app.</p>
-                </div>
-                <button class="settings-theme-button" type="button" aria-label="Toggle dark mode">
-                    <span class="toggle-circle">
-                        <img src="../Icons/sun.png" class="sun-icon" alt="">
-                        <img src="../Icons/moon.png" class="moon-icon" alt="">
-                    </span>
-                </button>
-            </div>
-        </section>
 
         <footer class="ap-footer">
             <p>AralKap © 2026 · Your student companion.</p>
@@ -256,24 +205,144 @@
 
 </div>
 
+<div class="ap-modal-backdrop" id="profile-edit-modal" hidden>
+    <section class="ap-edit-modal" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+        <header class="ap-modal-heading">
+            <div>
+                <span class="ap-eyebrow">YOUR ACCOUNT</span>
+                <h2 id="profile-edit-title">Edit profile</h2>
+            </div>
+            <button class="ap-modal-close" id="close-profile-modal" type="button" aria-label="Close dialog">×</button>
+        </header>
+        <p class="ap-form-status" id="profile-edit-status" role="status" aria-live="polite"></p>
+        <form id="profile-edit-form" class="ap-edit-form">
+            <label>Full name
+                <input type="text" id="edit-fullName" autocomplete="name" maxlength="120" required>
+            </label>
+            <div class="ap-form-row">
+                <label>Gender
+                    <select id="edit-gender" required>
+                        <option value="" disabled>Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-binary">Non-binary</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </label>
+                <label>Age
+                    <input type="number" id="edit-age" min="1" max="120" required>
+                </label>
+            </div>
+            <label>College / university
+                <input type="text" id="edit-college" maxlength="160" required>
+            </label>
+            <label>Course
+                <input type="text" id="edit-course" maxlength="160" required>
+            </label>
+            <label>Year level
+                <select id="edit-yearLevel" required>
+                    <option value="" disabled>Select your year level</option>
+                    <option>1st Year</option>
+                    <option>2nd Year</option>
+                    <option>3rd Year</option>
+                    <option>4th Year</option>
+                </select>
+            </label>
+            <div class="ap-modal-actions">
+                <button class="ap-secondary-button" id="cancel-profile-modal" type="button">Cancel</button>
+                <button class="ap-primary-button" id="save-profile-changes" type="submit">Save changes</button>
+            </div>
+        </form>
+    </section>
+</div>
+
 <script src="../javascript.js"></script>
 <script type="module" src="../modules/dashboard/user-streak.js"></script>
 
-    <script type="module">
-    import { auth, db } from "../firebase-config.js";
+<script type="module">
+    import { app, auth, db } from "../firebase-config.js";
     import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import { onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-storage.js";
 
+    const MAX_PROFILE_PHOTO_SIZE = 3 * 1024 * 1024;
+    const allowedPhotoTypes = new Map([
+        [".jpg", "image/jpeg"],
+        [".jpeg", "image/jpeg"],
+        [".png", "image/png"],
+        [".webp", "image/webp"],
+    ]);
     let currentUser = null;
     let currentProfile = {};
+    let selectedPhoto = null;
+    let previewObjectURL = "";
+    const storage = getStorage(app);
 
-    const identityName = document.querySelector(".ap-profile-identity h2");
-    const identitySub = document.querySelector(".ap-profile-identity p");
-    const infoValues = document.querySelectorAll(".ap-information-item strong");
-    const editBtn = document.querySelector(".ap-edit-button");
+    const modal = document.getElementById("profile-edit-modal");
+    const editForm = document.getElementById("profile-edit-form");
+    const editStatus = document.getElementById("profile-edit-status");
+    const fileInput = document.getElementById("profile-photo-input");
+    const photoPreview = document.getElementById("profile-photo-preview");
+    const previewImage = document.getElementById("profile-photo-preview-image");
+    const savePhotoButton = document.getElementById("save-profile-photo");
+    const photoInputButton = document.getElementById("change-profile-photo");
+    const removePhotoButton = document.getElementById("remove-profile-photo");
 
-    // 1. AUTH GUARD & PROFILE LOADER
+    function showNotice(title, message, type = "info") {
+        if (window.showAppNotification) {
+            window.showAppNotification(title, message, type);
+        }
+    }
+
+    function setFormStatus(message, isError = false) {
+        editStatus.textContent = message;
+        editStatus.classList.toggle("is-error", isError);
+    }
+
+    function applyPhoto(photoURL) {
+        const fallback = "../Icons/user.png";
+        document.querySelectorAll("[data-user-avatar]").forEach((image) => {
+            image.onerror = () => {
+                image.onerror = null;
+                image.src = fallback;
+            };
+            image.src = photoURL || fallback;
+        });
+        removePhotoButton.hidden = !photoURL && !currentProfile.photoPath;
+    }
+
+    async function loadProfile() {
+        const profileSnapshot = await getDoc(doc(db, "users", currentUser.uid));
+        currentProfile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+        const displayName =
+            currentProfile.fullName || currentUser.email?.split("@")[0] || "Student";
+        const program = currentProfile.course || currentProfile.strand;
+        const academicDetails = [program, currentProfile.yearLevel]
+            .filter(Boolean)
+            .join(" · ");
+
+        document.querySelector('[data-profile-field="fullName"]').textContent = displayName;
+        document.querySelector('[data-profile-field="academicProgram"]').textContent =
+            academicDetails || currentProfile.college || "Student account";
+        document.querySelector('[data-profile-field="email"]').textContent =
+            currentUser.email || "Not provided";
+        document.querySelector('[data-profile-field="gender"]').textContent =
+            currentProfile.gender || "Not provided";
+        document.querySelector('[data-profile-field="age"]').textContent =
+            currentProfile.age ? String(currentProfile.age) : "Not provided";
+        ["fullName", "college", "course", "yearLevel"].forEach((field) => {
+            document.querySelectorAll(`[data-profile-field="${field}"]`).forEach((element) => {
+                if (field === "fullName" && element.id === "profile-name") {
+                    element.textContent = displayName;
+                } else if (element !== document.querySelector('[data-profile-field="academicProgram"]')) {
+                    element.textContent = currentProfile[field] || "Not provided";
+                }
+            });
+        });
+        applyPhoto(currentProfile.photoURL || currentUser.photoURL || "");
+    }
+
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
             window.location.href = "../login.html";
@@ -284,164 +353,227 @@
                 window.location.href = "../signup.html?signup=verify";
                 return;
             }
+            currentUser = user;
+            await loadProfile();
         } catch (error) {
-            console.error("Error verifying student information:", error);
-            if (identitySub) {
-                identitySub.textContent = "Unable to verify your student information. Please refresh to try again.";
-            }
-            return;
+            console.error("Unable to load the student profile:", error);
+            showNotice("Profile unavailable", "Your profile could not be loaded. Please try again.", "error");
         }
-        currentUser = user;
-        await loadProfile();
     });
 
-    // 2. LOGOUT HANDLER
-    const logoutBtn = document.querySelector("[data-account-signout]");
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", async () => {
+    document.querySelectorAll("[data-account-signout], .logout-button").forEach((button) => {
+        button.addEventListener("click", async () => {
+        try {
             await signOut(auth);
             window.location.href = "../login.html";
-        });
-    }
-
-    // 3. LOAD PROFILE FROM FIRESTORE
-    async function loadProfile() {
-        if (!currentUser) return;
-        const userSnap = await getDoc(doc(db, "users", currentUser.uid));
-        currentProfile = userSnap.exists() ? userSnap.data() : {};
-
-        const fallbackName = currentUser.email.split("@")[0];
-        const displayName = currentProfile.fullName || fallbackName;
-        const academicProgram = currentProfile.course || currentProfile.strand;
-
-        if (identityName) identityName.textContent = displayName;
-        if (identitySub) {
-            identitySub.textContent = academicProgram
-                ? `${academicProgram}${currentProfile.yearLevel ? " · " + currentProfile.yearLevel : ""}`
-                : currentUser.email;
+        } catch (error) {
+            console.error("Unable to sign out:", error);
+            showNotice("Sign out failed", "Please try again.", "error");
         }
-
-        // Personal Information (indices 0-3)
-        if (infoValues[0]) infoValues[0].textContent = currentProfile.fullName || "Not provided";
-        if (infoValues[1]) infoValues[1].textContent = currentUser.email || "Not provided";
-        if (infoValues[2]) infoValues[2].textContent = currentProfile.gender || "Not provided";
-        if (infoValues[3]) infoValues[3].textContent = currentProfile.age || "Not provided";
-
-        // Student Information is located by its labels to keep the display resilient to layout changes.
-        document.querySelectorAll(".ap-card")[1]?.querySelectorAll(".ap-information-item").forEach((item) => {
-            const label = item.querySelector("span")?.textContent.trim();
-            const value = item.querySelector("strong");
-            const profileValues = {
-                "College": currentProfile.college,
-                "Course": currentProfile.course,
-                "Year Level": currentProfile.yearLevel
-            };
-            if (value && label in profileValues) value.textContent = profileValues[label] || "Not provided";
         });
+    });
+
+    function openModal() {
+        document.getElementById("edit-fullName").value = currentProfile.fullName || "";
+        document.getElementById("edit-gender").value = currentProfile.gender || "";
+        document.getElementById("edit-age").value = currentProfile.age || "";
+        document.getElementById("edit-college").value = currentProfile.college || "";
+        document.getElementById("edit-course").value = currentProfile.course || "";
+        document.getElementById("edit-yearLevel").value = currentProfile.yearLevel || "";
+        setFormStatus("");
+        modal.hidden = false;
+        document.getElementById("edit-fullName").focus();
     }
-
-    // 4. INJECT & HANDLE EDIT PROFILE MODAL
-    const modal = document.createElement("div");
-    modal.id = "profile-edit-modal";
-    modal.hidden = true;
-    modal.style.cssText =
-        "position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:1000; padding:1rem;";
-
-    modal.innerHTML = `
-        <div style="background:var(--card-bg, #fff); color:inherit; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; border-radius:16px; padding:1.5rem; box-shadow:0 12px 32px rgba(0,0,0,0.2);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                <h2 style="margin:0;">Edit Profile</h2>
-                <button type="button" id="close-profile-modal" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:inherit;">×</button>
-            </div>
-            <form id="profile-edit-form" style="display:flex; flex-direction:column; gap:0.85rem;">
-                <div>
-                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Full Name</label>
-                    <input type="text" id="edit-fullName" placeholder="e.g. Johnryl Lee" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
-                    <div>
-                        <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Gender</label>
-                        <select id="edit-gender" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                            <option value="" disabled>Select</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Non-binary">Non-binary</option>
-                            <option value="Prefer not to say">Prefer not to say</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Age</label>
-                        <input type="number" id="edit-age" min="1" max="120" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                    </div>
-                </div>
-                <div>
-                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">College</label>
-                    <input type="text" id="edit-college" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                </div>
-                <div>
-                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Course</label>
-                    <input type="text" id="edit-course" placeholder="e.g. BS Information Technology" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                </div>
-                <div>
-                    <label style="display:block; font-weight:600; margin-bottom:0.25rem;">Year Level</label>
-                    <select id="edit-yearLevel" required style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35);">
-                        <option value="" disabled>Select your year level</option>
-                        <option>1st Year</option>
-                        <option>2nd Year</option>
-                        <option>3rd Year</option>
-                        <option>4th Year</option>
-                    </select>
-                </div>
-                <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:0.5rem;">
-                    <button type="button" id="cancel-profile-modal" style="padding:0.6rem 1rem; border-radius:8px; border:1px solid rgba(128,128,128,0.35); background:none; cursor:pointer; color:inherit;">Cancel</button>
-                    <button type="submit" style="padding:0.6rem 1.2rem; border-radius:8px; border:none; background:#1a73e8; color:#fff; font-weight:600; cursor:pointer;">Save Changes</button>
-                </div>
-            </form>
-        </div>
-    `;
-    document.body.appendChild(modal);
 
     function closeModal() {
-        modal.style.display = "none";
         modal.hidden = true;
+        document.querySelector(".ap-edit-button").focus();
     }
 
-    if (editBtn) {
-        editBtn.addEventListener("click", () => {
-            document.getElementById("edit-fullName").value = currentProfile.fullName || "";
-            document.getElementById("edit-gender").value = currentProfile.gender || "";
-            document.getElementById("edit-age").value = currentProfile.age || "";
-            document.getElementById("edit-college").value = currentProfile.college || "";
-            document.getElementById("edit-course").value = currentProfile.course || "";
-            document.getElementById("edit-yearLevel").value = currentProfile.yearLevel || "";
-
-            modal.hidden = false;
-            modal.style.display = "flex";
-        });
-    }
-
+    document.querySelector(".ap-edit-button").addEventListener("click", openModal);
     document.getElementById("close-profile-modal").addEventListener("click", closeModal);
     document.getElementById("cancel-profile-modal").addEventListener("click", closeModal);
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) closeModal();
+    });
 
-    document.getElementById("profile-edit-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!currentUser) return;
+    editForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!currentUser || !editForm.reportValidity()) return;
 
+        const saveButton = document.getElementById("save-profile-changes");
+        const formControls = [...editForm.elements];
         const updatedData = {
             fullName: document.getElementById("edit-fullName").value.trim(),
             gender: document.getElementById("edit-gender").value,
-            age: Number(document.getElementById("edit-age").value) || "",
+            age: Number(document.getElementById("edit-age").value),
             college: document.getElementById("edit-college").value.trim(),
             course: document.getElementById("edit-course").value.trim(),
-            yearLevel: document.getElementById("edit-yearLevel").value
+            yearLevel: document.getElementById("edit-yearLevel").value,
         };
+        if (!updatedData.fullName || !updatedData.college || !updatedData.course) {
+            setFormStatus("Name, college, and course cannot be blank.", true);
+            return;
+        }
+        formControls.forEach((control) => (control.disabled = true));
+        saveButton.textContent = "Saving…";
+        setFormStatus("");
 
         try {
             await setDoc(doc(db, "users", currentUser.uid), updatedData, { merge: true });
-            closeModal();
             await loadProfile();
+            modal.hidden = true;
+            showNotice("Profile updated", "Your student information has been saved.", "success");
         } catch (error) {
-            alert("Error saving profile: " + error.message);
+            console.error("Unable to save the student profile:", error);
+            setFormStatus("Your changes could not be saved. Please try again.", true);
+        } finally {
+            formControls.forEach((control) => (control.disabled = false));
+            saveButton.textContent = "Save changes";
+        }
+    });
+
+    photoInputButton.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+
+        const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+        const expectedType = allowedPhotoTypes.get(extension);
+        if (!expectedType || file.type !== expectedType) {
+            showNotice("Unsupported image", "Choose a JPG, PNG, or WebP image.", "error");
+            clearPhotoPreview();
+            return;
+        }
+        if (file.size === 0 || file.size > MAX_PROFILE_PHOTO_SIZE) {
+            showNotice("Invalid image size", "Choose a non-empty profile photo that is 3 MB or smaller.", "error");
+            clearPhotoPreview();
+            return;
+        }
+
+        if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
+        selectedPhoto = file;
+        previewObjectURL = URL.createObjectURL(file);
+        previewImage.src = previewObjectURL;
+        document.getElementById("profile-photo-file-name").textContent = file.name;
+        photoPreview.hidden = false;
+        savePhotoButton.focus();
+    });
+
+    function clearPhotoPreview() {
+        if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
+        previewObjectURL = "";
+        selectedPhoto = null;
+        fileInput.value = "";
+        previewImage.removeAttribute("src");
+        photoPreview.hidden = true;
+    }
+
+    document.getElementById("cancel-profile-photo").addEventListener("click", clearPhotoPreview);
+    savePhotoButton.addEventListener("click", async () => {
+        if (!currentUser || !selectedPhoto) return;
+
+        const extension = selectedPhoto.name.slice(selectedPhoto.name.lastIndexOf(".")).toLowerCase();
+        const photoId = crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const photoPath = `users/${currentUser.uid}/profile/${photoId}${extension}`;
+        savePhotoButton.disabled = true;
+        savePhotoButton.textContent = "Uploading…";
+        photoInputButton.disabled = true;
+
+        try {
+            const previousPhotoPath = currentProfile.photoPath;
+            const photoRef = ref(storage, photoPath);
+            await uploadBytes(photoRef, selectedPhoto, {
+                contentType: selectedPhoto.type,
+                cacheControl: "private, max-age=3600",
+            });
+            const photoURL = await getDownloadURL(photoRef);
+            await setDoc(doc(db, "users", currentUser.uid), { photoURL, photoPath }, { merge: true });
+            currentProfile = { ...currentProfile, photoURL, photoPath };
+            applyPhoto(photoURL);
+
+            let cleanupFailed = false;
+            if (previousPhotoPath && previousPhotoPath !== photoPath) {
+                try {
+                    await deleteObject(ref(storage, previousPhotoPath));
+                } catch (error) {
+                    cleanupFailed = true;
+                    console.error("Unable to remove the previous profile photo:", error);
+                }
+            }
+            clearPhotoPreview();
+            let authSyncFailed = false;
+            try {
+                await updateProfile(currentUser, { photoURL });
+            } catch (error) {
+                authSyncFailed = true;
+                console.error("Unable to sync the Firebase Auth profile photo:", error);
+            }
+            const photoUpdateWarning = cleanupFailed || authSyncFailed;
+            showNotice(
+                photoUpdateWarning ? "Photo updated with a warning" : "Photo updated",
+                [
+                    "Your profile photo has been updated.",
+                    cleanupFailed ? "The previous stored image could not be removed." : "",
+                    authSyncFailed ? "The Firebase account thumbnail could not be synchronized." : "",
+                ].filter(Boolean).join(" "),
+                photoUpdateWarning ? "error" : "success",
+            );
+        } catch (error) {
+            console.error("Unable to upload the profile photo:", error);
+            showNotice("Photo upload failed", "Your photo could not be saved. Please try again.", "error");
+        } finally {
+            savePhotoButton.disabled = false;
+            savePhotoButton.textContent = "Save photo";
+            photoInputButton.disabled = false;
+        }
+    });
+
+    removePhotoButton.addEventListener("click", async () => {
+        if (!currentUser || !window.confirm("Remove your current profile photo?")) return;
+        removePhotoButton.disabled = true;
+        try {
+            await setDoc(
+                doc(db, "users", currentUser.uid),
+                { photoURL: null, photoPath: null },
+                { merge: true },
+            );
+            const oldPhotoPath = currentProfile.photoPath;
+            currentProfile = { ...currentProfile, photoURL: null, photoPath: null };
+            applyPhoto("");
+            let removalWarning = "";
+
+            try {
+                await updateProfile(currentUser, { photoURL: null });
+            } catch (error) {
+                removalWarning = " The Firebase account thumbnail could not be synchronized.";
+                console.error("Unable to clear the Firebase Auth profile photo:", error);
+            }
+            if (oldPhotoPath) {
+                try {
+                    await deleteObject(ref(storage, oldPhotoPath));
+                } catch (error) {
+                    removalWarning += " The stored image could not be deleted.";
+                    console.error("Unable to delete the stored profile photo:", error);
+                }
+            }
+            showNotice(
+                removalWarning ? "Photo removed with a warning" : "Photo removed",
+                removalWarning
+                    ? `Your profile now uses the default avatar.${removalWarning}`
+                    : "Your default avatar is now in use.",
+                removalWarning ? "error" : "success",
+            );
+        } catch (error) {
+            console.error("Unable to remove the profile photo:", error);
+            showNotice("Could not remove photo", "Please try again.", "error");
+        } finally {
+            removePhotoButton.disabled = false;
         }
     });
 </script>

@@ -44,7 +44,18 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
     currentUser = user;
-    await loadSavedReviewers();
+    const savedReviewers = await loadSavedReviewers();
+    const requestedReviewerId = new URLSearchParams(window.location.search).get("reviewer");
+    if (requestedReviewerId) {
+      const requestedReviewer = savedReviewers.docs.find(
+        (reviewer) => reviewer.id === requestedReviewerId,
+      );
+      if (requestedReviewer) {
+        renderStudySet({ id: requestedReviewer.id, ...requestedReviewer.data() });
+      } else {
+        setStatus("That saved reviewer is no longer available.", true);
+      }
+    }
   } catch (error) {
     setStatus(error.message || "Could not load your reviewers.", true);
   }
@@ -268,7 +279,7 @@ async function loadSavedReviewers() {
     empty.className = "feature-empty";
     empty.textContent = "No saved reviewers yet.";
     savedList.append(empty);
-    return;
+    return snapshot;
   }
   snapshot.docs.forEach((item) => {
     const data = item.data();
@@ -281,6 +292,7 @@ async function loadSavedReviewers() {
     );
     savedList.append(button);
   });
+  return snapshot;
 }
 
 async function pruneReviewers() {

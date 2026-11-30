@@ -56,6 +56,10 @@
         </nav>
 
             <div class="sidebar-footer">
+                <a class="sidebar-profile-link" href="profile.html">
+                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
+                    <span class="nav-text">My Profile</span>
+                </a>
                 <button class="nav-link logout-button" type="button">
 
                     <span class="nav-icon logout-icon">
@@ -105,7 +109,7 @@
                     <button class="profile-button" id="account-menu-button" type="button"
                         aria-label="Open account menu" aria-haspopup="true"
                         aria-expanded="false" aria-controls="account-popover">
-                        <img src="../Icons/user.png" alt="">
+                        <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                     </button>
                     <div class="floating-menu account-popover" id="account-popover" hidden>
                         <div class="account-menu-summary">
@@ -114,7 +118,7 @@
                         </div>
                         <div class="menu-divider"></div>
                         <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
-                        <a class="floating-menu-link" href="profile.html#settings"><span>⚙</span>Settings</a>
+                        <a class="floating-menu-link" href="settings.html"><span>⚙</span>Settings</a>
                         <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
                         <div class="menu-divider"></div>
                         <button class="floating-menu-link signout-link" type="button"
@@ -129,33 +133,33 @@
         <!-- TASK OVERVIEW -->
         <section class="task-summary">
 
-            <article class="task-summary-card">
-                <img src="../Icons/summary-todo.gif" class="task-summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="../Icons/summary-todo-white.gif" class="task-summary-icon icon-darkmode" alt="Todo-Icon">
-                <div>
-                    <p>All Tasks</p>
-                    <h2 id="total-tasks">0</h2>
-                </div>
-            </article>
 
-            <article class="task-summary-card">
-                <img src="../Icons/summary-pending-blue.gif" class="task-summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="../Icons/summary-pending-white.gif" class="task-summary-icon icon-darkmode" alt="Todo-Icon">
-                <div>
-                    <p>To Do</p>
-                    <h2 id="todo-tasks">0</h2>
-                </div>
-            </article>
+        </section>
 
-            <article class="task-summary-card">
-                <img src="../Icons/summary-completed-todo-blue.gif" class="task-summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="../Icons/summary-completed-todo-white.gif" class="task-summary-icon icon-darkmode" alt="Todo-Icon">
+        <section class="task-management task-calendar-section">
+            <div class="task-page-heading task-calendar-heading">
                 <div>
-                    <p>Completed</p>
-                    <h2 id="completed-tasks">0</h2>
+                    <h2>Task TimeTable</h2>
+                    <p>See your upcoming tasks by week or month.</p>
                 </div>
-            </article>
-
+                <div class="task-calendar-toolbar">
+                    <div class="task-calendar-date-controls">
+                        <button class="task-calendar-nav-button" type="button" data-calendar-shift="-1" aria-label="Previous period">&lsaquo;</button>
+                        <button class="task-calendar-today-button" type="button" data-calendar-today>Today</button>
+                        <strong class="task-calendar-period" id="task-calendar-period" aria-live="polite"></strong>
+                        <button class="task-calendar-nav-button" type="button" data-calendar-shift="1" aria-label="Next period">&rsaquo;</button>
+                    </div>
+                    <div class="task-calendar-actions">
+                        <div class="task-calendar-view-switch" role="group" aria-label="Calendar view">
+                            <button class="task-calendar-view-button" type="button" data-calendar-view="day" aria-pressed="false">Day</button>
+                            <button class="task-calendar-view-button active" type="button" data-calendar-view="week" aria-pressed="true">Week</button>
+                            <button class="task-calendar-view-button" type="button" data-calendar-view="month" aria-pressed="false">Month</button>
+                        </div>
+                        <button class="add-task-button" type="button">+ Add New Task</button>
+                    </div>
+                </div>
+            </div>
+            <div id="task-timetable" class="task-timetable-container"></div>
         </section>
 
 
@@ -168,9 +172,6 @@
                     <p>Manage all your academic activities in one place.</p>
                 </div>
 
-                <button class="add-task-button" type="button">
-                    + Add New Task
-                </button>
             </div>
 
 
@@ -178,10 +179,9 @@
             <div class="task-filters">
 
                 <div class="filter-tabs">
-                    <button class="filter-tab active" type="button" data-status="all">All</button>
-                    <button class="filter-tab" type="button" data-status="To Do">To Do</button>
-                    <button class="filter-tab" type="button" data-status="In Progress">In Progress</button>
-                    <button class="filter-tab" type="button" data-status="Completed">Completed</button>
+                    <button class="filter-tab task-status-filter active" type="button" data-status="all">All</button>
+                    <button class="filter-tab task-status-filter" type="button" data-status="To Do">To Do</button>
+                    <button class="filter-tab task-status-filter" type="button" data-status="Completed">Completed</button>
                 </div>
                 
                 <select id="task-category-filter" aria-label="Filter by category">
@@ -242,7 +242,7 @@
             </button>
         </div>
 
-        <form id="task-form" method="POST" action="../php/tasks/create.php">
+        <form id="task-form">
 
     <div class="task-form-group">
         <label for="task-title">Task Title</label>
@@ -297,6 +297,16 @@
         >
     </div>
 
+    <div class="task-form-row">
+        <div class="task-form-group"><label for="task-due-time">Start time</label><input type="time" id="task-due-time" name="due_time"></div>
+        <div class="task-form-group"><label for="task-end-time">End time</label><input type="time" id="task-end-time" name="end_time"></div>
+    </div>
+
+    <div class="task-form-group">
+        <label for="task-color">Task color</label>
+        <input type="color" id="task-color" name="color" value="#dbeafe">
+    </div>
+
     <div class="task-modal-actions">
         <button type="button" class="task-cancel-button" data-close-modal>
             Cancel
@@ -323,6 +333,7 @@
         addDoc,
         getDocs,
         doc,
+        getDoc,
         updateDoc,
         deleteDoc,
         query,
@@ -332,12 +343,81 @@
     let currentUser = null;
     let allTasks = [];
     let activeStatusFilter = "all";
+    let activeCalendarView = "week";
+    let studyPreferences = {
+        firstDayOfWeek: "monday",
+        timeFormat: "24h"
+    };
+    let calendarDate = new Date();
+    let isSavingTask = false;
+    let editingTaskId = null;
 
     const taskListEl = document.getElementById("task-list");
     const emptyStateEl = document.getElementById("task-empty-state");
     const taskForm = document.getElementById("task-form");
     const taskModal = document.getElementById("task-modal");
     const categoryFilter = document.getElementById("task-category-filter");
+    const timetableEl = document.getElementById("task-timetable");
+    const calendarPeriodEl = document.getElementById("task-calendar-period");
+    const taskStartTimeInput = document.getElementById("task-due-time");
+    const taskEndTimeInput = document.getElementById("task-end-time");
+
+    function validateTaskTimeRange() {
+        const endTimeIsInvalid = taskEndTimeInput.value && (
+            !taskStartTimeInput.value ||
+            taskEndTimeInput.value <= taskStartTimeInput.value
+        );
+        taskEndTimeInput.setCustomValidity(
+            endTimeIsInvalid ? "End time must be later than the start time." : ""
+        );
+    }
+
+    taskStartTimeInput.addEventListener("input", validateTaskTimeRange);
+    taskEndTimeInput.addEventListener("input", validateTaskTimeRange);
+
+    function openTaskForm(task = null) {
+        taskForm.reset();
+        editingTaskId = task ? task.id : null;
+        if (task) {
+            document.getElementById("task-title").value = task.title || "";
+            document.getElementById("task-description").value = task.description || "";
+            document.getElementById("task-category").value = task.category || "";
+            document.getElementById("task-priority").value = task.priority || "Medium";
+            document.getElementById("task-due-date").value = task.dueDate || "";
+            taskStartTimeInput.value = task.dueTime || "";
+            taskEndTimeInput.value = task.endTime || "";
+            document.getElementById("task-color").value =
+                /^#[0-9a-f]{6}$/i.test(task.color || "") ? task.color : "#dbeafe";
+        }
+        document.getElementById("task-modal-title").textContent =
+            task ? "Edit Task" : "Create New Task";
+        taskForm.querySelector('button[type="submit"]').textContent =
+            task ? "Save Changes" : "Create Task";
+        validateTaskTimeRange();
+        taskModal.hidden = false;
+        document.getElementById("task-title").focus();
+    }
+
+    function closeTaskForm() {
+        taskModal.hidden = true;
+        taskForm.reset();
+        editingTaskId = null;
+        document.getElementById("task-modal-title").textContent = "Create New Task";
+        taskForm.querySelector('button[type="submit"]').textContent = "Create Task";
+        validateTaskTimeRange();
+    }
+
+    document.querySelectorAll(".add-task-button").forEach((button) => {
+        button.addEventListener("click", () => {
+            openTaskForm();
+        });
+    });
+
+    document.querySelectorAll("#task-modal [data-close-modal]").forEach((button) => {
+        button.addEventListener("click", () => {
+            closeTaskForm();
+        });
+    });
 
     // 1. AUTH GUARD & INITIAL LOAD
     onAuthStateChanged(auth, async (user) => {
@@ -359,6 +439,7 @@
             return;
         }
         currentUser = user;
+        await loadStudyPreferences();
         await loadTasks();
     });
 
@@ -385,6 +466,338 @@
 
         updateCounters();
         renderTasks();
+        renderTimetable();
+    }
+
+    async function loadStudyPreferences() {
+        try {
+            const profileSnapshot = await getDoc(doc(db, "users", currentUser.uid));
+            const preferences = profileSnapshot.exists()
+                ? profileSnapshot.data().studyPreferences || {}
+                : {};
+            activeCalendarView = ["day", "week", "month"].includes(preferences.defaultCalendarView)
+                ? preferences.defaultCalendarView
+                : "week";
+            studyPreferences = {
+                firstDayOfWeek: ["sunday", "monday"].includes(preferences.firstDayOfWeek)
+                    ? preferences.firstDayOfWeek
+                    : "monday",
+                timeFormat: ["12h", "24h"].includes(preferences.timeFormat)
+                    ? preferences.timeFormat
+                    : "24h"
+            };
+            document.querySelectorAll(".task-calendar-view-button").forEach((button) => {
+                const isActive = button.dataset.calendarView === activeCalendarView;
+                button.classList.toggle("active", isActive);
+                button.setAttribute("aria-pressed", String(isActive));
+            });
+        } catch (error) {
+            console.error("Unable to load study preferences:", error);
+            window.showAppNotification?.(
+                "Calendar preferences unavailable",
+                "Using the default calendar settings for this visit.",
+                "error"
+            );
+        }
+    }
+
+    function formatTaskTime(time) {
+        const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time || "");
+        if (!match || studyPreferences.timeFormat !== "12h") return time || "";
+        const hour = Number(match[1]);
+        const displayHour = hour % 12 || 12;
+        return `${displayHour}:${match[2]} ${hour >= 12 ? "PM" : "AM"}`;
+    }
+
+    function formatCalendarHour(hour) {
+        if (studyPreferences.timeFormat === "12h") {
+            return `${hour % 12 || 12} ${hour >= 12 ? "PM" : "AM"}`;
+        }
+        return `${String(hour).padStart(2, "0")}:00`;
+    }
+
+    function taskDateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function isTaskCompleted(task) {
+        return task.completed === true || task.status === "Completed";
+    }
+
+    function getTaskColor(task) {
+        const color = /^#[0-9a-f]{6}$/i.test(task.color || "") ? task.color : "#dbeafe";
+        const channels = color.match(/[0-9a-f]{2}/gi).map((channel) => parseInt(channel, 16));
+        const pastel = channels.map((channel) => Math.round(channel * 0.2 + 255 * 0.8));
+        return {
+            border: color,
+            background: `rgb(${pastel.join(", ")})`
+        };
+    }
+
+    function createCalendarEvent(task, className = "") {
+        const event = document.createElement("button");
+        event.type = "button";
+        event.className = `task-calendar-event ${className}`.trim();
+        const color = getTaskColor(task);
+        const timeLabel = task.dueTime
+            ? `${formatTaskTime(task.dueTime)}${task.endTime ? `–${formatTaskTime(task.endTime)}` : ""} · `
+            : "";
+        event.style.borderLeftColor = color.border;
+        event.style.backgroundColor = color.background;
+        event.textContent = `${timeLabel}${task.title || "Untitled task"}`;
+        event.tabIndex = 0;
+        event.setAttribute("aria-label", event.textContent);
+        event.title = task.description
+            ? `${event.textContent}\n${task.description}`
+            : event.textContent;
+        event.addEventListener("click", () => openTaskForm(task));
+        return event;
+    }
+
+    function timeToMinutes(time) {
+        const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time || "");
+        return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+    }
+
+    function getTimedTask(task) {
+        const startMinutes = timeToMinutes(task.dueTime);
+        if (startMinutes === null) return null;
+        const savedEndMinutes = timeToMinutes(task.endTime);
+        const endMinutes = savedEndMinutes !== null && savedEndMinutes > startMinutes
+            ? savedEndMinutes
+            : Math.min(startMinutes + 60, 1440);
+        return { task, startMinutes, endMinutes };
+    }
+
+    function layoutOverlappingEvents(tasks) {
+        const events = tasks
+            .map(getTimedTask)
+            .filter(Boolean)
+            .sort((left, right) =>
+                left.startMinutes - right.startMinutes ||
+                right.endMinutes - left.endMinutes
+            );
+        const groups = [];
+        events.forEach((event) => {
+            const group = groups[groups.length - 1];
+            if (group && event.startMinutes < group.endMinutes) {
+                group.events.push(event);
+                group.endMinutes = Math.max(group.endMinutes, event.endMinutes);
+            } else {
+                groups.push({ events: [event], endMinutes: event.endMinutes });
+            }
+        });
+
+        const positionedEvents = [];
+        groups.forEach((group) => {
+            const columnEndTimes = [];
+            group.events.forEach((event) => {
+                let column = columnEndTimes.findIndex((endTime) => endTime <= event.startMinutes);
+                if (column === -1) column = columnEndTimes.length;
+                columnEndTimes[column] = event.endMinutes;
+                event.column = column;
+            });
+            group.events.forEach((event) => {
+                event.columnCount = columnEndTimes.length;
+                positionedEvents.push(event);
+            });
+        });
+        return positionedEvents;
+    }
+
+    function renderTimedCalendar(dates) {
+        const calendar = document.createElement("div");
+        calendar.className = "task-week-calendar";
+        calendar.dataset.dayCount = String(dates.length);
+        const columns = `62px repeat(${dates.length}, minmax(0, 1fr))`;
+        const taskDates = new Set(dates.map(taskDateKey));
+        const scheduledTasks = allTasks.filter((task) =>
+            task.dueDate && taskDates.has(task.dueDate) && !isTaskCompleted(task)
+        );
+
+        const header = document.createElement("div");
+        header.className = "task-week-header";
+        header.style.gridTemplateColumns = columns;
+        const timeHeading = document.createElement("div");
+        timeHeading.className = "task-week-time-heading";
+        timeHeading.textContent = "Time";
+        header.appendChild(timeHeading);
+        dates.forEach((date) => {
+            const heading = document.createElement("div");
+            heading.className = "task-week-day-heading";
+            const weekday = document.createElement("span");
+            weekday.textContent = date.toLocaleDateString(undefined, { weekday: "short" });
+            const dayNumber = document.createElement("small");
+            dayNumber.textContent = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+            heading.append(weekday, dayNumber);
+            header.appendChild(heading);
+        });
+        calendar.appendChild(header);
+
+        const allDayRow = document.createElement("div");
+        allDayRow.className = "task-week-all-day";
+        allDayRow.style.gridTemplateColumns = columns;
+        const allDayLabel = document.createElement("div");
+        allDayLabel.className = "task-week-all-day-label";
+        allDayLabel.textContent = "All day";
+        allDayRow.appendChild(allDayLabel);
+        dates.forEach((date) => {
+            const cell = document.createElement("div");
+            cell.className = "task-week-all-day-cell";
+            scheduledTasks
+                .filter((task) => task.dueDate === taskDateKey(date) && !getTimedTask(task))
+                .forEach((task) => cell.appendChild(createCalendarEvent(task)));
+            allDayRow.appendChild(cell);
+        });
+        calendar.appendChild(allDayRow);
+
+        const grid = document.createElement("div");
+        grid.className = "task-week-grid";
+        grid.style.gridTemplateColumns = "62px minmax(0, 1fr)";
+        const timeAxis = document.createElement("div");
+        timeAxis.className = "task-time-axis";
+        for (let hour = 0; hour < 24; hour += 1) {
+            const label = document.createElement("div");
+            label.className = "task-time-label";
+            label.textContent = formatCalendarHour(hour);
+            timeAxis.appendChild(label);
+        }
+        grid.appendChild(timeAxis);
+
+        const dayColumns = document.createElement("div");
+        dayColumns.className = "task-week-days";
+        dayColumns.style.gridTemplateColumns = `repeat(${dates.length}, minmax(0, 1fr))`;
+        dates.forEach((date) => {
+            const dayKey = taskDateKey(date);
+            const dayColumn = document.createElement("div");
+            dayColumn.className = "task-week-day-column";
+            dayColumn.dataset.date = dayKey;
+            const dayEvents = layoutOverlappingEvents(
+                scheduledTasks.filter((task) => task.dueDate === dayKey)
+            );
+
+            dayEvents.forEach((positioned) => {
+                const event = createCalendarEvent(positioned.task, "task-week-event");
+                const columnWidth = 100 / positioned.columnCount;
+                event.style.top = `${positioned.startMinutes}px`;
+                event.style.height = `${positioned.endMinutes - positioned.startMinutes}px`;
+                event.style.left = `calc(${columnWidth * positioned.column}% + 2px)`;
+                event.style.width = `calc(${columnWidth}% - 4px)`;
+                dayColumn.appendChild(event);
+            });
+            dayColumns.appendChild(dayColumn);
+        });
+        grid.appendChild(dayColumns);
+        calendar.appendChild(grid);
+        timetableEl.replaceChildren(calendar);
+    }
+
+    function renderWeekTimetable() {
+        const weekStart = studyPreferences.firstDayOfWeek === "sunday" ? 0 : 1;
+        const startDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate());
+        startDate.setDate(startDate.getDate() - ((startDate.getDay() - weekStart + 7) % 7));
+        const dates = Array.from({ length: 7 }, (_, index) => {
+            const date = new Date(startDate);
+            date.setDate(startDate.getDate() + index);
+            return date;
+        });
+        const endOfWeek = dates[6];
+        calendarPeriodEl.textContent = `${dates[0].toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${endOfWeek.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+        renderTimedCalendar(dates);
+    }
+
+    function renderDayTimetable() {
+        const date = new Date(
+            calendarDate.getFullYear(),
+            calendarDate.getMonth(),
+            calendarDate.getDate()
+        );
+        calendarPeriodEl.textContent = date.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        });
+        renderTimedCalendar([date]);
+    }
+
+    function renderMonthTimetable() {
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+        calendarPeriodEl.textContent = calendarDate.toLocaleDateString(undefined, {
+            month: "long",
+            year: "numeric"
+        });
+
+        const firstDay = new Date(year, month, 1);
+        const weekStart = studyPreferences.firstDayOfWeek === "sunday" ? 0 : 1;
+        const firstDayOffset = (firstDay.getDay() - weekStart + 7) % 7;
+        const gridStart = new Date(firstDay);
+        gridStart.setDate(firstDay.getDate() - firstDayOffset);
+        const dayCount = new Date(year, month + 1, 0).getDate();
+        const weekCount = Math.ceil((firstDayOffset + dayCount) / 7);
+        const dates = Array.from({ length: weekCount * 7 }, (_, index) => {
+            const date = new Date(gridStart);
+            date.setDate(gridStart.getDate() + index);
+            return date;
+        });
+
+        const table = document.createElement("table");
+        table.className = "task-calendar-table task-month-table";
+        const header = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const orderedDayNames = dayNames.slice(weekStart).concat(dayNames.slice(0, weekStart));
+        orderedDayNames.forEach((day) => {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            cell.textContent = day;
+            headerRow.appendChild(cell);
+        });
+        header.appendChild(headerRow);
+        table.appendChild(header);
+
+        const body = document.createElement("tbody");
+        for (let index = 0; index < dates.length; index += 7) {
+            const row = document.createElement("tr");
+            dates.slice(index, index + 7).forEach((date) => {
+                const cell = document.createElement("td");
+                cell.classList.toggle("is-outside-month", date.getMonth() !== month);
+                if (taskDateKey(date) === taskDateKey(new Date())) {
+                    cell.classList.add("is-today");
+                }
+
+                const dayLabel = document.createElement("span");
+                dayLabel.className = "task-calendar-day";
+                dayLabel.textContent = String(date.getDate());
+                cell.appendChild(dayLabel);
+
+                const events = document.createElement("div");
+                events.className = "task-calendar-events";
+                allTasks
+                    .filter((task) => task.dueDate === taskDateKey(date) && !isTaskCompleted(task))
+                    .forEach((task) => events.appendChild(createCalendarEvent(task)));
+                cell.appendChild(events);
+                row.appendChild(cell);
+            });
+            body.appendChild(row);
+        }
+
+        table.appendChild(body);
+        timetableEl.replaceChildren(table);
+    }
+
+    function renderTimetable() {
+        if (activeCalendarView === "day") {
+            renderDayTimetable();
+        } else if (activeCalendarView === "month") {
+            renderMonthTimetable();
+        } else {
+            renderWeekTimetable();
+        }
     }
 
     // 4. UPDATE SUMMARY CARDS
@@ -393,9 +806,6 @@
         const completed = allTasks.filter((t) => t.completed === true || t.status === "Completed").length;
         const todo = total - completed;
 
-        document.getElementById("total-tasks").textContent = total;
-        document.getElementById("todo-tasks").textContent = todo;
-        document.getElementById("completed-tasks").textContent = completed;
     }
 
     // 5. RENDER FILTERED TASK LIST
@@ -421,10 +831,11 @@
 
         filtered.forEach((task) => {
             const isDone = task.completed === true || task.status === "Completed";
+            const taskColor = /^#[0-9a-f]{6}$/i.test(task.color || "") ? task.color : "#dbeafe";
             const item = document.createElement("div");
             item.className = "firebase-task-item";
             item.style.cssText =
-                "display:flex; justify-content:space-between; align-items:center; padding:1rem; margin-bottom:0.75rem; border-radius:12px; border:1px solid rgba(128,128,128,0.2); background:var(--card-bg, #fff); gap:1rem;";
+                `display:flex; justify-content:space-between; align-items:center; padding:1rem; margin-bottom:0.75rem; border:1px solid rgba(128,128,128,0.2); border-left:5px solid ${taskColor}; border-radius:12px; background:var(--surface); gap:1rem;`;
 
             item.innerHTML = `
                 <div style="display:flex; align-items:flex-start; gap:0.75rem;">
@@ -435,13 +846,14 @@
                         </h4>
                         ${task.description ? `<p style="margin:0 0 0.35rem; font-size:0.9rem; opacity:0.8;">${task.description}</p>` : ""}
                         <small style="opacity:0.75;">
-                            📁 ${task.category} · ⚡ ${task.priority} · 📅 Due: ${task.dueDate}
+                            📁 ${task.category} · ⚡ ${task.priority} · 📅 Due: ${task.dueDate}${task.dueTime ? ` · ${formatTaskTime(task.dueTime)}${task.endTime ? `–${formatTaskTime(task.endTime)}` : ""}` : ""}
                         </small>
                     </div>
                 </div>
-                <button type="button" class="delete-task-btn" style="background:none; border:none; color:#d93025; cursor:pointer; font-weight:600;">
-                    Delete
-                </button>
+                <div class="task-item-actions">
+                    <button type="button" class="edit-task-btn">Edit</button>
+                    <button type="button" class="delete-task-btn">Delete</button>
+                </div>
             `;
 
             // Toggle Complete / To Do
@@ -462,6 +874,10 @@
                 await loadTasks();
             });
 
+            item.querySelector(".edit-task-btn").addEventListener("click", () => {
+                openTaskForm(task);
+            });
+
             taskListEl.appendChild(item);
         });
     }
@@ -471,41 +887,108 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         if (!currentUser) return;
+        if (isSavingTask) return;
+        validateTaskTimeRange();
+        if (!taskForm.reportValidity()) return;
+
+        isSavingTask = true;
+        const saveButton = taskForm.querySelector('button[type="submit"]');
+        saveButton.disabled = true;
 
         const title = document.getElementById("task-title").value.trim();
         const description = document.getElementById("task-description").value.trim();
         const category = document.getElementById("task-category").value;
         const priority = document.getElementById("task-priority").value;
         const dueDate = document.getElementById("task-due-date").value;
+        const dueTime = document.getElementById("task-due-time").value;
+        const endTime = document.getElementById("task-end-time").value;
+        const color = document.getElementById("task-color").value;
 
         try {
-            await addDoc(collection(db, "users", currentUser.uid, "tasks"), {
+            const taskData = {
                 title,
                 description,
                 category,
                 priority,
                 dueDate,
-                status: "To Do",
-                completed: false,
-                createdAt: new Date()
-            });
+                dueTime,
+                endTime,
+                color,
+            };
+            if (editingTaskId) {
+                await updateDoc(
+                    doc(db, "users", currentUser.uid, "tasks", editingTaskId),
+                    taskData
+                );
+            } else {
+                await addDoc(collection(db, "users", currentUser.uid, "tasks"), {
+                    ...taskData,
+                    status: "To Do",
+                    completed: false,
+                    createdAt: new Date()
+                });
+            }
 
-            taskForm.reset();
-            taskModal.hidden = true;
+            closeTaskForm();
             await loadTasks();
         } catch (error) {
             alert("Error saving task: " + error.message);
+        } finally {
+            isSavingTask = false;
+            saveButton.disabled = false;
         }
     }, true);
 
     // 7. FILTER & SEARCH LISTENERS
-    document.querySelectorAll(".filter-tab").forEach((tab) => {
+    document.querySelectorAll(".task-status-filter").forEach((tab) => {
         tab.addEventListener("click", () => {
-            document.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
+            document.querySelectorAll(".task-status-filter").forEach((t) => t.classList.remove("active"));
             tab.classList.add("active");
             activeStatusFilter = tab.dataset.status;
             renderTasks();
         });
+    });
+
+    document.querySelectorAll(".task-calendar-view-button").forEach((button) => {
+        button.addEventListener("click", () => {
+            activeCalendarView = button.dataset.calendarView;
+            document.querySelectorAll(".task-calendar-view-button").forEach((viewButton) => {
+                const isActive = viewButton === button;
+                viewButton.classList.toggle("active", isActive);
+                viewButton.setAttribute("aria-pressed", String(isActive));
+            });
+            renderTimetable();
+        });
+    });
+
+    document.querySelectorAll("[data-calendar-shift]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const offset = Number(button.dataset.calendarShift);
+            if (activeCalendarView === "month") {
+                const dayOfMonth = calendarDate.getDate();
+                calendarDate = new Date(
+                    calendarDate.getFullYear(),
+                    calendarDate.getMonth() + offset,
+                    1
+                );
+                const lastDayOfMonth = new Date(
+                    calendarDate.getFullYear(),
+                    calendarDate.getMonth() + 1,
+                    0
+                ).getDate();
+                calendarDate.setDate(Math.min(dayOfMonth, lastDayOfMonth));
+            } else {
+                calendarDate = new Date(calendarDate);
+                const daysToShift = activeCalendarView === "day" ? offset : offset * 7;
+                calendarDate.setDate(calendarDate.getDate() + daysToShift);
+            }
+            renderTimetable();
+        });
+    });
+
+    document.querySelector("[data-calendar-today]").addEventListener("click", () => {
+        calendarDate = new Date();
+        renderTimetable();
     });
 
     categoryFilter.addEventListener("change", renderTasks);

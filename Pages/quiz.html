@@ -25,10 +25,11 @@
             </div>
             <div class="header-actions">
                 <div class="account-menu-anchor">
-                    <button class="profile-button" id="account-menu-button" type="button" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="account-popover"><img src="../Icons/user.png" alt=""></button>
+                    <button class="profile-button" id="account-menu-button" type="button" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="account-popover"><img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt=""></button>
                     <div class="floating-menu account-popover" id="account-popover" hidden>
                         <a class="floating-menu-link" href="profile.html">My profile</a>
-                        <a class="floating-menu-link" href="profile.html#settings">Settings</a>
+                        <a class="floating-menu-link" href="settings.html">Settings</a>
+                        <a class="floating-menu-link" href="../aboutus.html">About</a>
                         <button class="floating-menu-link signout-link" type="button" data-account-signout data-close-menu>Sign out</button>
                     </div>
                 </div>
