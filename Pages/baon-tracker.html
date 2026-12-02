@@ -6,20 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AralKap | Baon Tracker</title>
     <link rel="stylesheet" href="../css/design.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/baon-tracker.css">
 </head>
-<body class="app-page">
+<body class="app-page baon-tracker-page">
 
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar">
 
-        <label for="sidebar-toggle" class="sidebar-collapse-button"> ☰ </label>
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"> ☰ </button>
 
         <div class="brand">
             <a href="../dashboard.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -28,32 +30,12 @@
 
         
        <nav class="sidebar-nav">
-            <a href="../dashboard.html" class="nav-link ">
-                
-                    <img src="../Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="../Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-
-                <span class="nav-text">Dashboard</span>
-            </a>
-
-                <a href="tasks.html" class="nav-link ">
-                    <img src="../Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="../Icons/todo.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text"> My Tasks</span>
-            </a>
-
-            <a href="baon-tracker.html" class="nav-link active">
-                
-                <img src="../Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="../Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text">Baon Tracker</span>
-            </a>
-
-            <a href="Acassistant.html" class="nav-link">
-                <img src="../Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="../Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text">Acassistant</span>
-            </a>
+            <a href="../dashboard.html" class="nav-link"><span class="dashboard-nav-glyph">&#8962;</span><span class="nav-text">Dashboard</span></a>
+            <a href="tasks.html#task-list-section" class="nav-link"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
+            <a href="baon-tracker.html" class="nav-link active" aria-current="page"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
+            <a href="Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
+            <a href="reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
+            <a href="quiz.html" class="nav-link"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
         </nav>
 
             <div class="sidebar-footer">
@@ -61,6 +43,8 @@
                     <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                     <span class="nav-text">My Profile</span>
                 </a>
+                <a href="settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
+                <a href="../aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
                 <button class="nav-link logout-button" type="button">
 
                     <span class="nav-icon logout-icon">
@@ -77,12 +61,13 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <label for="sidebar-toggle" class="mobile-sidebar-overlay"></label>
+        <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
 
         <!-- HEADER -->
         <header class="dashboard-header">
 
             <div class="header-leading">
+                <button type="button" class="dashboard-mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">&#9776;</button>
                 <div class="menu-anchor">
                     <button class="menu-trigger" id="nav-menu-button" type="button"
                         aria-label="Open navigation" aria-haspopup="true"
@@ -106,25 +91,8 @@
             </div>
 
             <div class="header-actions">
-                <div class="account-menu-anchor">
-                    <button class="profile-button" id="account-menu-button" type="button"
-                        aria-label="Open account menu" aria-haspopup="true"
-                        aria-expanded="false" aria-controls="account-popover">
-                        <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
-                    </button>
-                    <div class="floating-menu account-popover" id="account-popover" hidden>
-                        <div class="account-menu-summary">
-                            <strong>Your AralKap account</strong>
-                            <small>Profile and preferences</small>
-                        </div>
-                        <div class="menu-divider"></div>
-                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
-                        <a class="floating-menu-link" href="settings.html"><span>⚙</span>Settings</a>
-                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
-                        <div class="menu-divider"></div>
-                        <button class="floating-menu-link signout-link" type="button"
-                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
-                    </div>
+                <div class="profile-button" aria-hidden="true">
+                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                 </div>
             </div>
 
@@ -150,8 +118,16 @@
         <section class="baon-feature-overview">
             <article class="content-card allowance-card">
                 <div class="allowance-card-icon" aria-hidden="true">₱</div>
-                <h2>Allowance</h2>
+                <span class="allowance-card-eyebrow">AVAILABLE TO SPEND</span>
+                <h2>Remaining baon</h2>
                 <strong id="active-allowance-value" class="allowance-total">₱0.00</strong>
+                <div class="allowance-card-details">
+                    <div class="allowance-card-detail"><span>Active allowance</span><strong id="allowance-total-value">₱0.00</strong></div>
+                    <div class="allowance-card-detail"><span>Spent this period</span><strong id="allowance-spent-value">₱0.00</strong></div>
+                    <div class="allowance-progress-track" role="progressbar" aria-label="Allowance spent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="allowance-progress-bar"></span>
+                    </div>
+                </div>
                 <p id="allowance-period-label">No active allowance</p>
                 <button class="baon-primary-button" id="add-allowance-button" type="button">+ Add allowance</button>
             </article>
@@ -429,6 +405,9 @@
         }
         currentUser = user;
         await loadTransactions();
+        const addType = new URLSearchParams(window.location.search).get("add");
+        if (addType === "expense") openEntryForm("Expenses");
+        if (addType === "allowance") openEntryForm("Allowance");
     });
 
     // 2. LOGOUT HANDLER
@@ -538,6 +517,10 @@
         const totalAllowance = getActiveAllowanceTotal();
         const activeAllowances = allTransactions.filter((tx) => isAllowanceActive(tx));
         const { totalExpenses, categories } = summarizeExpenses(selectedPeriod);
+        const allowanceBalance = Math.max(0, totalAllowance - totalExpenses);
+        const spentPercentage = totalAllowance
+            ? Math.min(100, Math.round((totalExpenses / totalAllowance) * 100))
+            : 0;
         const activeAllowanceEnd = activeAllowances.reduce((latest, tx) =>
             tx.cycleEndDate && tx.cycleEndDate > latest ? tx.cycleEndDate : latest, "");
         const allowanceLabel = document.getElementById("allowance-period-label");
@@ -545,7 +528,12 @@
             ? `Active${activeAllowanceEnd ? ` until ${activeAllowanceEnd}` : " this month"}`
             : "No active allowance. Add a weekly or monthly allowance.";
 
-        document.getElementById("active-allowance-value").textContent = formatCurrency(totalAllowance);
+        document.getElementById("active-allowance-value").textContent = formatCurrency(allowanceBalance);
+        document.getElementById("allowance-total-value").textContent = formatCurrency(totalAllowance);
+        document.getElementById("allowance-spent-value").textContent = formatCurrency(totalExpenses);
+        const allowanceProgress = document.getElementById("allowance-progress-bar");
+        allowanceProgress.style.width = `${spentPercentage}%`;
+        allowanceProgress.closest('[role="progressbar"]').setAttribute("aria-valuenow", String(spentPercentage));
         const spendingTotal = document.getElementById("spending-total-value");
         spendingTotal.textContent = formatChartCurrency(totalExpenses);
         spendingTotal.title = formatCurrency(totalExpenses);
@@ -556,7 +544,17 @@
             amountElement.textContent = formatCurrency(amount);
             amountElement.title = formatCurrency(amount);
         });
-        const colors = { Transportation: "#4389f5", Food: "#f05b91", School: "#9270f5", Others: "#d8dee9" };
+        const colors = Object.fromEntries(
+            Object.keys(categories).map((category) => {
+                const marker = document.querySelector(
+                    `[data-spending-category="${category}"] .category-dot`,
+                );
+                return [
+                    category,
+                    marker ? getComputedStyle(marker).backgroundColor : "#9333ea",
+                ];
+            }),
+        );
         let endAngle = 0;
         const slices = Object.entries(categories).map(([category, amount]) => {
             const nextAngle = totalExpenses ? endAngle + amount / totalExpenses * 100 : 0;
@@ -566,13 +564,13 @@
         });
         document.getElementById("spending-chart").style.background = totalExpenses
             ? `conic-gradient(${slices.join(", ")})`
-            : "#e2e8f0";
+            : "";
 
         // Sync current active balance to index.html Dashboard
         await updateDoc(doc(db, "users", currentUser.uid), {
             totalAllowance,
             spentAllowance: totalExpenses,
-            allowanceBalance: Math.max(0, totalAllowance - totalExpenses)
+            allowanceBalance
         });
     }
 

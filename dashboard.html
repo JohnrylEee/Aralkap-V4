@@ -1,772 +1,183 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f7fb">
     <title>AralKap | Dashboard</title>
     <link rel="stylesheet" href="css/design.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body class="dashboard-page app-page">
-
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
 
-    <aside class="sidebar">
-        <label for="sidebar-toggle" class="sidebar-collapse-button">☰</label>
+    <aside class="sidebar dashboard-sidebar" id="app-sidebar" aria-label="Dashboard sidebar">
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"></button>
+        <a class="dashboard-brand" href="dashboard.html" aria-label="AralKap dashboard">
+            <img src="Icons/blue.svg" class="blue-icon" alt="">
+            <img src="Icons/white.svg" class="white-icon" alt="">
+            <span>AralKap<small>STUDENT COMPANION</small></span>
+        </a>
 
-        <div class="brand">
-            <a href="dashboard.html" class="landing-brand">
-                <img src="Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="Icons/white.svg" class="white-icon" alt="AralKap Logo">
-                <h2>AralKap</h2>
-            </a>
-            <p>Your Student Companion</p>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="Main navigation">
-            <a href="dashboard.html" class="nav-link active">
-                <img src="Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">Dashboard</span>
-            </a>
-            <a href="Pages/tasks.html" class="nav-link">
-                <img src="Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/todo.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">My Tasks</span>
-            </a>
-            <a href="Pages/baon-tracker.html" class="nav-link">
-                <img src="Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">Baon Tracker</span>
-            </a>
-            <a href="Pages/Acassistant.html" class="nav-link">
-                <img src="Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">Acassistant</span>
-            </a>
+        <nav class="sidebar-nav dashboard-sidebar-nav" aria-label="Main navigation">
+            <a href="dashboard.html" class="nav-link active" aria-current="page"><span class="dashboard-nav-glyph">&#9632;</span><span class="nav-text">Dashboard</span></a>
+            <a href="Pages/tasks.html#task-list-section" class="nav-link"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
+            <a href="Pages/baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
+            <a href="Pages/Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
+            <a href="Pages/reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
+            <a href="Pages/quiz.html" class="nav-link"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
         </nav>
 
-        <div class="sidebar-footer">
+        <div class="dashboard-sidebar-footer sidebar-footer">
             <a class="sidebar-profile-link" href="Pages/profile.html">
                 <img data-user-avatar data-fallback-avatar="Icons/user.png" src="Icons/user.png" alt="">
                 <span class="nav-text">My Profile</span>
             </a>
-            <button type="button" id="account-signout-button" class="nav-link logout-button">
-                <span class="nav-icon logout-icon"><img src="Icons/logout.png" alt=""></span>
+            <a href="Pages/settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
+            <a href="aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
+            <button type="button" class="nav-link logout-button" data-account-signout>
+                <span class="nav-icon logout-icon"><img src="Icons/logout.png" alt="Logout"></span>
                 <span class="nav-text">Logout</span>
             </button>
         </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-        <label for="sidebar-toggle" class="mobile-sidebar-overlay"></label>
+    <main class="main-content dashboard-main">
+        <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
 
-    <header class="dashboard-header">
-
-        <!-- LEFT: NAVIGATION AND PAGE TITLE -->
-        <div class="header-leading">
-            <div class="menu-anchor">
-                <button class="menu-trigger" id="nav-menu-button" type="button"
-                    aria-label="Open navigation" aria-haspopup="true"
-                    aria-expanded="false" aria-controls="app-nav-menu">
-                    <span></span><span></span><span></span>
-                </button>
-                <nav class="floating-menu nav-popover" id="app-nav-menu"
-                    aria-label="Main navigation" hidden>
-                    <a class="floating-menu-link" href="dashboard.html"><span>⌂</span>Dashboard</a>
-                    <a class="floating-menu-link" href="Pages/tasks.html"><span>✓</span>My Tasks</a>
-                    <a class="floating-menu-link" href="Pages/quiz.html"><span>▣</span>Quiz Studio</a>
-                    <a class="floating-menu-link" href="Pages/reviewer.html"><span>✦</span>Reviewers</a>
-                    <a class="floating-menu-link" href="Pages/baon-tracker.html"><span>₱</span>Baon Tracker</a>
-                    <a class="floating-menu-link" href="Pages/Acassistant.html"><span>✦</span>Acassistant</a>
-                </nav>
+        <header class="dashboard-header">
+            <div class="header-leading">
+                <button type="button" class="dashboard-mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">☰</button>
+                <div class="header-title">
+                    <p class="dashboard-eyebrow">YOUR STUDENT SPACE</p>
+                    <h1 id="dashboard-welcome-heading">Welcome back, Student</h1>
+                    <p id="dashboard-current-date">Your day, organized in one place.</p>
+                </div>
             </div>
-
-            <div class="header-title">
-                <h1>Dashboard</h1>
-                <p id="dashboard-current-date">Your student hub at a glance.</p>
-            </div>
-
-        </div>
-
-        <!-- RIGHT: ACTIONS AND ACCOUNT -->
-        <div class="header-actions">
-
-            <div class="account-menu-anchor">
-                <button class="profile-button" id="account-menu-button" type="button"
-                    aria-label="Open account menu" aria-haspopup="true"
-                    aria-expanded="false" aria-controls="account-popover">
+            <div class="header-actions">
+                <div class="dashboard-streak-chip" aria-label="Current study streak">
+                    <span aria-hidden="true">✦</span>
+                    <strong id="dashboard-streak-count">0</strong>
+                    <span>day streak</span>
+                </div>
+                <div class="profile-button" aria-hidden="true">
                     <img data-user-avatar data-fallback-avatar="Icons/user.png" src="Icons/user.png" alt="">
-                </button>
-                <div class="floating-menu account-popover" id="account-popover" hidden>
-                    <div class="account-menu-summary">
-                        <strong>Your AralKap account</strong>
-                        <small>Profile and preferences</small>
-                    </div>
-                    <div class="menu-divider"></div>
-                    <a class="floating-menu-link" href="Pages/profile.html"><span>◉</span>My profile</a>
-                    <a class="floating-menu-link" href="Pages/settings.html"><span>⚙</span>Settings</a>
-                    <a class="floating-menu-link" href="aboutus.html"><span>ⓘ</span>About</a>
-                    <div class="menu-divider"></div>
-                    <button class="floating-menu-link signout-link" type="button"
-                        data-account-signout data-close-menu><span>↪</span>Sign out</button>
                 </div>
             </div>
+        </header>
 
+        <div class="dashboard-three-column dashboard-main-grid">
+            <section class="dashboard-section dashboard-module-card dashboard-todo-section" id="dashboard-todo" aria-labelledby="dashboard-todo-title">
+                <div class="dashboard-section-heading">
+                    <div>
+                        <span class="dashboard-section-index">01 / TODAY</span>
+                        <h2 id="dashboard-todo-title">To-do</h2>
+                        <p>Your priorities for today, pulled from your task list.</p>
+                    </div>
+                    <a class="dashboard-button dashboard-button-primary" href="Pages/tasks.html?create=todo">+ Add today’s to-do</a>
+                </div>
+                <div class="dashboard-todo-progress">
+                    <div class="dashboard-progress-copy"><strong id="dashboard-todo-progress-label">Loading today’s progress…</strong><span id="dashboard-todo-progress-count"></span></div>
+                    <div class="dashboard-progress-track" role="progressbar" aria-label="Today's tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="dashboard-todo-progress-bar"></span>
+                    </div>
+                </div>
+                <div id="dashboard-todo-list" class="dashboard-todo-list" aria-live="polite">
+                    <p class="dashboard-loading">Loading today’s to-do list…</p>
+                </div>
+                <p id="dashboard-todo-status" class="dashboard-status" role="status" hidden></p>
+            </section>
+            <section class="dashboard-section dashboard-module-card dashboard-pera-card" id="dashboard-pera" aria-labelledby="dashboard-pera-title">
+                <div class="dashboard-section-heading dashboard-section-heading-compact">
+                    <div>
+                        <span class="dashboard-section-index">02 / MONEY</span>
+                        <h2 id="dashboard-pera-title">Baon Tracker</h2>
+                        <p>Your allowance and spending this month.</p>
+                    </div>
+                    <a class="dashboard-icon-link dashboard-peso-icon" href="Pages/baon-tracker.html" aria-label="Open Baon Tracker">₱</a>
+                </div>
+                <div class="dashboard-money-hero">
+                    <span>Remaining baon</span>
+                    <strong id="dashboard-money-remaining">Loading…</strong>
+                    <small id="dashboard-money-period">Current active allowance minus this month’s expenses</small>
+                </div>
+                <div class="dashboard-money-stats">
+                    <div><span>Allowance received this month</span><strong id="dashboard-money-allowance">—</strong></div>
+                    <div><span>Expenses this month</span><strong id="dashboard-money-expenses">—</strong></div>
+                    <div><span>Savings recorded</span><strong id="dashboard-money-savings">—</strong></div>
+                </div>
+                <div class="dashboard-budget">
+                    <div class="dashboard-progress-copy"><strong>Monthly allowance used</strong><span id="dashboard-budget-label">—</span></div>
+                    <div class="dashboard-progress-track" role="progressbar" aria-label="Monthly allowance used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="dashboard-budget-bar"></span>
+                    </div>
+                </div>
+                <p id="dashboard-pera-status" class="dashboard-status" role="status" hidden></p>
+            </section>
+            <section class="dashboard-section dashboard-module-card dashboard-assistant-section" id="dashboard-acassistant" aria-labelledby="dashboard-assistant-title">
+                <div class="dashboard-assistant-brand">
+                    <div class="dashboard-assistant-icon"><img src="Icons/aralkapAI-lightmode.webp" alt=""></div>
+                    <div>
+                        <span class="dashboard-section-index">03 / LEARN WITH AI</span>
+                        <h2 id="dashboard-assistant-title">Acassistant</h2>
+                        <p>Hi! What are you working through today? I can help you study, code, and prepare.</p>
+                    </div>
+                    <a class="dashboard-button dashboard-button-secondary dashboard-assistant-open" href="Pages/Acassistant.html">Open Acassistant <span aria-hidden="true">↗</span></a>
+                </div>
+                <form id="dashboard-assistant-form" class="dashboard-assistant-form">
+                    <label class="sr-only" for="dashboard-assistant-input">Message Acassistant</label>
+                    <input id="dashboard-assistant-input" type="text" maxlength="500" placeholder="Ask a study question…" autocomplete="off" required>
+                    <button class="dashboard-button dashboard-button-primary" type="submit">Send <span aria-hidden="true">→</span></button>
+                </form>
+                <div class="dashboard-prompt-list" aria-label="Suggested prompts">
+                    <button type="button" data-assistant-prompt="Explain a difficult topic in simple steps.">Explain a difficult topic</button>
+                    <button type="button" data-assistant-prompt="Help me solve a programming problem step by step.">Help me with programming</button>
+                    <button type="button" data-assistant-prompt="Summarize my lesson into the most important ideas.">Summarize my lesson</button>
+                    <button type="button" data-assistant-prompt="Help me prepare a focused study plan for an examination.">Prepare for an examination</button>
+                </div>
+            </section>
         </div>
-</header>
 
-        <section class="welcome-section dashboard-welcome" aria-labelledby="dashboard-welcome-heading">
-            <img src="Icons/acassistant.gif" alt="" class="welcome-gif">
-            <img src="Icons/acassistant-white.gif" alt="" class="welcome-gif-dark">
-            <div class="dashboard-welcome-copy">
-                <p class="dashboard-greeting" id="dashboard-greeting">Good day</p>
-                <h2 id="dashboard-welcome-heading">Welcome back, Student!</h2>
-                <p>Here’s what’s happening with your studies today.</p>
-            </div>
-        </section>
-
-        <section class="summary-cards" aria-label="Your study and baon statistics">
-            <article class="summary-card blue-card">
-                <img src="Icons/summary-todo.gif" class="summary-icon icon-lightmode" alt="">
-                <img src="Icons/summary-todo-white.gif" class="summary-icon icon-darkmode" alt="">
-                <div><h3>Total Tasks</h3><p class="card-number" id="dashboard-total-tasks">—</p><span>Tasks in your list</span></div>
-            </article>
-            <article class="summary-card blue-card">
-                <img src="Icons/summary-completed-todo-blue.gif" class="summary-icon icon-lightmode" alt="">
-                <img src="Icons/summary-completed-todo-white.gif" class="summary-icon icon-darkmode" alt="">
-                <div><h3>Completed Tasks</h3><p class="card-number" id="dashboard-completed-tasks">—</p><span>Tasks finished</span></div>
-            </article>
-            <article class="summary-card blue-card">
-                <img src="Icons/summary-pending-blue.gif" class="summary-icon icon-lightmode" alt="">
-                <img src="Icons/summary-pending-white.gif" class="summary-icon icon-darkmode" alt="">
-                <div><h3>Pending Tasks</h3><p class="card-number" id="dashboard-pending-tasks">—</p><span>Tasks remaining</span></div>
-            </article>
-            <article class="summary-card blue-card">
-                <img src="Icons/summary-baon-blue.gif" class="summary-icon icon-lightmode" alt="">
-                <img src="Icons/summary-baon-white.gif" class="summary-icon icon-darkmode" alt="">
-                <div><h3>Remaining Baon</h3><p class="card-number" id="dashboard-remaining-baon">—</p><span>Available balance</span></div>
-            </article>
-        </section>
-
-        <section class="dashboard-main-grid" aria-label="Study dashboard">
-            <div class="dashboard-primary-column">
-                <article class="content-card dashboard-section-card">
-                    <div class="section-heading">
-                        <div><span class="heading-icon" aria-hidden="true">✓</span><h2>Priority Tasks</h2></div>
-                        <a class="view-all" href="Pages/tasks.html">View all <span aria-hidden="true">→</span></a>
+        <div class="dashboard-two-column dashboard-learning-grid">
+            <section class="dashboard-section dashboard-module-card" id="dashboard-reviewers" aria-labelledby="dashboard-reviewers-title">
+                <div class="dashboard-section-heading dashboard-section-heading-compact">
+                    <div>
+                        <span class="dashboard-section-index">04 / REVIEW</span>
+                        <h2 id="dashboard-reviewers-title">Reviewer</h2>
+                        <p>Pick up where your last study session left off.</p>
                     </div>
-                    <div id="dashboard-priority-tasks" class="dashboard-task-list" aria-live="polite">
-                        <p class="dashboard-empty-state">Loading your tasks…</p>
-                    </div>
-                    <p id="dashboard-task-status" class="dashboard-inline-status" role="status" hidden></p>
-                </article>
-
-            </div>
-
-            <aside class="dashboard-secondary-column" aria-label="Today's schedule">
-                <article class="content-card dashboard-section-card">
-                    <div class="section-heading">
-                        <div><span class="heading-icon" aria-hidden="true">◷</span><h2>Today’s Schedule</h2></div>
-                        <a class="view-all" href="Pages/tasks.html">View calendar</a>
-                    </div>
-                    <p id="dashboard-schedule-date" class="dashboard-section-subtitle">Today</p>
-                    <div id="dashboard-today-schedule" class="dashboard-schedule-list" aria-live="polite">
-                        <p class="dashboard-empty-state">Loading today’s schedule…</p>
-                    </div>
-                </article>
-            </aside>
-
-            <div class="dashboard-resource-grid">
-                <article class="content-card dashboard-section-card">
-                    <div class="section-heading">
-                        <div><span class="heading-icon" aria-hidden="true">▤</span><h2>Recent Materials</h2></div>
-                        <a class="view-all" href="Pages/reviewer.html">View all <span aria-hidden="true">→</span></a>
-                    </div>
-                    <div id="dashboard-recent-materials" class="dashboard-material-list" aria-live="polite">
-                        <p class="dashboard-empty-state">Loading your reviewers…</p>
-                    </div>
-                </article>
-
-                <article class="content-card dashboard-streak-card" aria-label="Study streak and rewards">
-                    <div class="streak-overview">
-                        <div class="streak-overview-copy">
-                            <span class="streak-card-kicker">YOUR DAILY PROGRESS</span>
-                            <h2><span id="dashboard-streak-count">0</span><small> days</small></h2>
-                            <p>Log in daily to keep your streak alive.</p>
-                            <p id="dashboard-streak-status" class="dashboard-inline-status" role="status" hidden></p>
-                        </div>
-                        <span class="streak-card-badge" aria-hidden="true">🔥</span>
-                    </div>
-                    <div class="streak-stats">
-                        <div class="streak-stat"><span>Longest streak</span><strong id="dashboard-streak-longest">0 days</strong></div>
-                        <div class="streak-stat"><span>Active days</span><strong id="dashboard-streak-total">0</strong></div>
-                    </div>
-                    <div class="streak-reward-progress">
-                        <div class="streak-progress-copy"><strong>Next reward</strong><span id="dashboard-streak-reward">3-day badge</span></div>
-                        <div class="streak-progress-track" role="progressbar" aria-label="Progress to next streak badge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="dashboard-streak-progress"></span></div>
-                    </div>
-                    <div class="streak-earned-area"><span>Earned badges</span><div id="dashboard-streak-badges" class="streak-badge-list" aria-label="Earned study badges"></div></div>
-                </article>
-            </div>
-        </section>
-
-        <section class="dashboard-baon-section" aria-label="Baon overview">
-            <article class="content-card baon-card dashboard-section-card">
-                <div class="section-heading">
-                    <div><span class="heading-icon" aria-hidden="true">₱</span><h2>Baon Overview</h2></div>
-                    <a class="view-all" href="Pages/baon-tracker.html">Open tracker</a>
+                    <a class="dashboard-icon-link" href="Pages/reviewer.html" aria-label="Generate a reviewer">+</a>
                 </div>
-                <p class="dashboard-section-subtitle">Your current allowance balance</p>
-                <div class="baon-content">
-                    <div class="donut-chart" id="dashboard-baon-chart" role="img" aria-label="Baon spending overview">
-                        <div class="donut-inner"><strong id="dashboard-baon-chart-remaining">—</strong><span>Remaining</span></div>
-                    </div>
-                    <div class="baon-details">
-                        <div class="baon-row"><span><i class="legend spent"></i>Spent</span><strong id="dashboard-baon-spent">—</strong></div>
-                        <div class="baon-row"><span><i class="legend remaining"></i>Remaining</span><strong id="dashboard-baon-row-remaining">—</strong></div>
-                        <div class="baon-total"><span>Total allowance</span><strong id="dashboard-baon-total">—</strong></div>
-                    </div>
+                <div id="dashboard-reviewer-list" class="dashboard-reviewer-list" aria-live="polite">
+                    <p class="dashboard-loading">Loading your reviewers…</p>
                 </div>
-                <div class="money-tip">
-                    <span class="tip-icon" aria-hidden="true">💡</span>
-                    <div><h3>Money tip</h3><p>Try to save at least 20% of your baon for emergencies.</p></div>
+                <a class="dashboard-text-link" href="Pages/reviewer.html">Generate a new reviewer <span aria-hidden="true">→</span></a>
+            </section>
+
+            <section class="dashboard-section dashboard-module-card dashboard-quiz-card" id="dashboard-quiz-studio" aria-labelledby="dashboard-quiz-title">
+                <div class="dashboard-section-heading dashboard-section-heading-compact">
+                    <div>
+                        <span class="dashboard-section-index">05 / PRACTICE</span>
+                        <h2 id="dashboard-quiz-title">Quiz Studio</h2>
+                        <p>Turn a saved reviewer into a practice session.</p>
+                    </div>
+                    <a class="dashboard-icon-link" href="Pages/quiz.html" aria-label="Create a quiz">↗</a>
                 </div>
-                <p id="dashboard-baon-status" class="dashboard-inline-status" role="status" hidden></p>
-            </article>
-        </section>
-
-        <section class="motivation-banner">
-            <div class="motivation-emoji" aria-hidden="true">🌟</div>
-            <div class="motivation-text"><h2>Keep going, student!</h2><p>Small steps every day lead to big achievements.</p></div>
-            <a href="Pages/Acassistant.html" class="assistant-button">✦ Open Acassistant →</a>
-        </section>
-
+                <div class="dashboard-quiz-summary">
+                    <div><span>Available practice sources</span><strong id="dashboard-quiz-source-count">—</strong></div>
+                    <div><span>Last quiz score</span><strong id="dashboard-quiz-last-score">Not saved</strong></div>
+                </div>
+                <p class="dashboard-quiz-note">Quiz Studio currently creates temporary sessions and does not save past quizzes or scores.</p>
+                <div id="dashboard-quiz-list" class="dashboard-quiz-list" aria-live="polite">
+                    <p class="dashboard-loading">Loading practice sources…</p>
+                </div>
+                <a class="dashboard-button dashboard-button-primary dashboard-quiz-create" href="Pages/quiz.html">Create a quiz</a>
+            </section>
+        </div>
     </main>
 
-        <script src="javascript.js"></script>
-        <script type="module" src="modules/dashboard/user-streak.js"></script>
-
-        <script type="module">
-        import { auth, db } from "./firebase-config.js";
-        import { hasCompleteStudentInformation } from "./modules/student/student-information.js";
-        import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-    import {
-        collection,
-        doc,
-        getDoc,
-        getDocs,
-        limit,
-        orderBy,
-        query,
-        updateDoc,
-    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
-
-    const currencyFormat = new Intl.NumberFormat("en-PH", {
-        style: "currency",
-        currency: "PHP",
-        maximumFractionDigits: 2,
-    });
-    const priorityWeights = { urgent: 0, high: 1, medium: 2, low: 3 };
-    let currentUser = null;
-    let dashboardTasks = [];
-    let dashboardTimeFormat = "24h";
-
-    function isTaskCompleted(task) {
-        return task.completed === true || task.status === "Completed";
-    }
-
-    function finiteNumber(value, fallback = 0) {
-        const number = Number(value);
-        return Number.isFinite(number) ? number : fallback;
-    }
-
-    function dateKey(date = new Date()) {
-        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    }
-
-    function validDateKey(value) {
-        return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
-    }
-
-    function dayOffset(value, today = dateKey()) {
-        if (!validDateKey(value)) return null;
-        return Math.round(
-            (Date.parse(`${value}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
-                86400000,
-        );
-    }
-
-    function formatDate(value, options = { month: "short", day: "numeric" }) {
-        if (!validDateKey(value)) return "No due date";
-        return new Intl.DateTimeFormat(undefined, options).format(
-            new Date(`${value}T00:00:00`),
-        );
-    }
-
-    function formatTime(value) {
-        if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) return "";
-        const [hours, minutes] = value.split(":").map(Number);
-        return new Intl.DateTimeFormat(undefined, {
-            hour: "numeric",
-            minute: "2-digit",
-            hourCycle: dashboardTimeFormat === "12h" ? "h12" : "h23",
-        }).format(new Date(2000, 0, 1, hours, minutes));
-    }
-
-    function timeToMinutes(value) {
-        if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) return null;
-        const [hours, minutes] = value.split(":").map(Number);
-        return hours * 60 + minutes;
-    }
-
-    function createElement(tagName, className, text) {
-        const element = document.createElement(tagName);
-        if (className) element.className = className;
-        if (text !== undefined) element.textContent = text;
-        return element;
-    }
-
-    function showEmptyState(container, heading, message) {
-        container.replaceChildren();
-        const state = createElement("div", "dashboard-empty-state");
-        state.append(
-            createElement("strong", "", heading),
-            createElement("p", "", message),
-        );
-        container.append(state);
-    }
-
-    function showLoadError(container, heading, error) {
-        console.error(`${heading}:`, error);
-        showEmptyState(container, heading, "Please refresh the page to try again.");
-    }
-
-    function showStreak(streak = {}) {
-        document.getElementById("dashboard-streak-status").hidden = true;
-        const days = finiteNumber(streak.currentStreak);
-        document.getElementById("dashboard-streak-count").textContent = String(days);
-        document.getElementById("dashboard-streak-longest").textContent =
-            `${finiteNumber(streak.longestStreak)} days`;
-        document.getElementById("dashboard-streak-total").textContent =
-            String(finiteNumber(streak.totalActiveDays));
-
-        const milestones = [3, 7, 30];
-        const next = milestones.find((milestone) => days < milestone);
-        const reward = document.getElementById("dashboard-streak-reward");
-        reward.textContent = next
-            ? `${next}-day badge · ${next - days} to go`
-            : "All badges earned!";
-        const previous = next === 3 ? 0 : next === 7 ? 3 : 7;
-        const progressValue = next
-            ? Math.max(0, Math.min(100, ((days - previous) / (next - previous)) * 100))
-            : 100;
-        const progress = document.getElementById("dashboard-streak-progress");
-        progress.style.width = `${progressValue}%`;
-        progress.parentElement.setAttribute(
-            "aria-valuenow",
-            String(Math.round(progressValue)),
-        );
-
-        const badgeList = document.getElementById("dashboard-streak-badges");
-        badgeList.replaceChildren();
-        (Array.isArray(streak.earnedBadges) ? streak.earnedBadges : []).forEach((badge) => {
-            if (typeof badge !== "string" || !/^streak-\d+$/.test(badge)) return;
-            const badgeDays = badge.slice("streak-".length);
-            const label = createElement("span", "streak-earned-badge", `🔥 ${badgeDays}-day badge`);
-            label.setAttribute("aria-label", `${badgeDays}-day streak badge`);
-            badgeList.append(label);
-        });
-    }
-
-    window.addEventListener("aralkap:streak-updated", (event) => showStreak(event.detail));
-
-    function renderGreeting(user, profile = {}) {
-        const hour = new Date().getHours();
-        const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-        const name =
-            profile.fullName ||
-            profile.name ||
-            user.displayName ||
-            user.email?.split("@")[0] ||
-            "Student";
-        document.getElementById("dashboard-greeting").textContent = greeting;
-        document.getElementById("dashboard-welcome-heading").textContent =
-            `Welcome back, ${name}!`;
-        document.getElementById("dashboard-current-date").textContent =
-            new Intl.DateTimeFormat(undefined, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-            }).format(new Date());
-    }
-
-    function renderTaskStats() {
-        const completed = dashboardTasks.filter(isTaskCompleted).length;
-        document.getElementById("dashboard-total-tasks").textContent =
-            String(dashboardTasks.length);
-        document.getElementById("dashboard-completed-tasks").textContent =
-            String(completed);
-        document.getElementById("dashboard-pending-tasks").textContent =
-            String(dashboardTasks.length - completed);
-    }
-
-    function taskGroup(task, today) {
-        const offset = dayOffset(task.dueDate, today);
-        if (offset === null) return 4;
-        if (offset < 0) return 0;
-        if (offset === 0) return 1;
-        if (offset === 1) return 2;
-        return 3;
-    }
-
-    function compareTasks(a, b, today) {
-        const groupA = taskGroup(a, today);
-        const groupB = taskGroup(b, today);
-        if (groupA !== groupB) return groupA - groupB;
-
-        const offsetA = dayOffset(a.dueDate, today);
-        const offsetB = dayOffset(b.dueDate, today);
-        if (groupA === 0 && offsetA !== offsetB) return offsetB - offsetA;
-        if (groupA === 3 && offsetA !== offsetB) return offsetA - offsetB;
-
-        const priorityA = priorityWeights[String(a.priority || "medium").toLowerCase()] ?? 2;
-        const priorityB = priorityWeights[String(b.priority || "medium").toLowerCase()] ?? 2;
-        if (priorityA !== priorityB) return priorityA - priorityB;
-
-        const timeA = a.dueTime || "99:99";
-        const timeB = b.dueTime || "99:99";
-        return timeA.localeCompare(timeB) ||
-            String(a.title || "").localeCompare(String(b.title || ""));
-    }
-
-    function dueLabel(task, today) {
-        const offset = dayOffset(task.dueDate, today);
-        let label = "No due date";
-        if (offset !== null) {
-            if (offset < 0) label = `Overdue · ${formatDate(task.dueDate)}`;
-            else if (offset === 0) label = "Due today";
-            else if (offset === 1) label = "Due tomorrow";
-            else label = `Due ${formatDate(task.dueDate)}`;
-        }
-        return task.dueTime ? `${label} · ${formatTime(task.dueTime)}` : label;
-    }
-
-    function renderPriorityTasks() {
-        const list = document.getElementById("dashboard-priority-tasks");
-        const taskStatus = document.getElementById("dashboard-task-status");
-        taskStatus.hidden = true;
-        taskStatus.textContent = "";
-        const today = dateKey();
-        const tasks = dashboardTasks
-            .filter((task) => !isTaskCompleted(task))
-            .sort((a, b) => compareTasks(a, b, today))
-            .slice(0, 5);
-
-        if (!tasks.length) {
-            showEmptyState(list, "You’re all caught up", "New tasks will appear here when you add them.");
-            return;
-        }
-
-        list.replaceChildren();
-        tasks.forEach((task) => {
-            const row = createElement("div", "dashboard-task-row");
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.className = "dashboard-task-check";
-            checkbox.setAttribute("aria-label", `Mark ${task.title || "task"} completed`);
-            const copy = createElement("div", "dashboard-task-copy");
-            copy.append(createElement("strong", "dashboard-task-title", task.title || "Untitled task"));
-            const details = createElement(
-                "p",
-                "dashboard-task-meta",
-                `${task.category || "Task"} · ${task.priority || "Medium"} priority`,
-            );
-            const due = createElement(
-                "span",
-                `dashboard-task-due priority-group-${taskGroup(task, today)}`,
-                dueLabel(task, today),
-            );
-            const pending = createElement("span", "dashboard-status-pill", "To do");
-            const labels = createElement("div", "dashboard-task-labels");
-            labels.append(due, pending);
-            copy.append(details, labels);
-            row.append(checkbox, copy);
-            list.append(row);
-
-            checkbox.addEventListener("change", async () => {
-                checkbox.disabled = true;
-                const taskRef = doc(db, "users", currentUser.uid, "tasks", task.id);
-                try {
-                    await updateDoc(taskRef, { completed: true, status: "Completed" });
-                    task.completed = true;
-                    task.status = "Completed";
-                    renderTaskStats();
-                    renderPriorityTasks();
-                    renderTodaySchedule();
-                } catch (error) {
-                    checkbox.checked = false;
-                    const status = document.getElementById("dashboard-task-status");
-                    status.hidden = false;
-                    status.textContent = `Could not complete this task: ${error.message}`;
-                    console.error("Unable to complete dashboard task:", error);
-                } finally {
-                    checkbox.disabled = false;
-                }
-            });
-        });
-    }
-
-    function renderTodaySchedule() {
-        const list = document.getElementById("dashboard-today-schedule");
-        const today = dateKey();
-        const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
-        const todayTasks = dashboardTasks
-            .filter((task) => task.dueDate === today && timeToMinutes(task.dueTime) !== null)
-            .sort((a, b) => timeToMinutes(a.dueTime) - timeToMinutes(b.dueTime));
-        const activeTask = todayTasks.find((task) => {
-            if (isTaskCompleted(task)) return false;
-            const start = timeToMinutes(task.dueTime);
-            const end = timeToMinutes(task.endTime);
-            return start <= currentMinutes && currentMinutes < (end ?? start + 60);
-        });
-        const nextTask = todayTasks.find(
-            (task) => !isTaskCompleted(task) && timeToMinutes(task.dueTime) >= currentMinutes,
-        );
-        const highlightedTask = activeTask || nextTask;
-
-        document.getElementById("dashboard-schedule-date").textContent =
-            new Intl.DateTimeFormat(undefined, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-            }).format(now);
-
-        if (!todayTasks.length) {
-            showEmptyState(
-                list,
-                "Nothing scheduled yet",
-                "Tasks with a time set for today will appear here.",
-            );
-            return;
-        }
-
-        list.replaceChildren();
-        todayTasks.forEach((task) => {
-            const isDone = isTaskCompleted(task);
-            const isHighlighted = task === highlightedTask;
-            const item = createElement(
-                "article",
-                `dashboard-schedule-item${isHighlighted ? " is-highlighted" : ""}${isDone ? " is-complete" : ""}`,
-            );
-            const time = createElement(
-                "span",
-                "dashboard-schedule-time",
-                `${formatTime(task.dueTime)}${task.endTime ? ` – ${formatTime(task.endTime)}` : ""}`,
-            );
-            const copy = createElement("div", "dashboard-schedule-copy");
-            copy.append(
-                createElement("strong", "", task.title || "Untitled task"),
-                createElement("span", "", task.category || "Task"),
-            );
-            const status = isDone
-                ? "Completed"
-                : isHighlighted
-                    ? activeTask === task ? "Happening now" : "Up next"
-                    : timeToMinutes(task.dueTime) < currentMinutes ? "Past time" : "Upcoming";
-            item.append(time, copy, createElement("span", "dashboard-schedule-status", status));
-            const location = task.location || task.room || task.venue;
-            if (location) item.append(createElement("small", "dashboard-schedule-location", location));
-            list.append(item);
-        });
-    }
-
-    function formatSavedDate(timestamp) {
-        const date = timestamp && typeof timestamp.toDate === "function"
-            ? timestamp.toDate()
-            : new Date(timestamp);
-        if (Number.isNaN(date.getTime())) return "Date unavailable";
-        return new Intl.DateTimeFormat(undefined, {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-        }).format(date);
-    }
-
-    function materialType(sourceName) {
-        const extension = String(sourceName || "").match(/\.([a-z0-9]+)$/i)?.[1];
-        return extension ? extension.toUpperCase() : "NOTES";
-    }
-
-    function renderRecentMaterials(documents) {
-        const list = document.getElementById("dashboard-recent-materials");
-        if (!documents.length) {
-            showEmptyState(list, "No saved reviewers yet", "Create a reviewer to see your recent materials here.");
-            return;
-        }
-
-        list.replaceChildren();
-        documents.forEach((reviewer) => {
-            const data = reviewer.data();
-            const type = materialType(data.sourceName);
-            const link = createElement("a", "dashboard-material-item");
-            link.href = `Pages/reviewer.html?reviewer=${encodeURIComponent(reviewer.id)}`;
-            link.setAttribute("aria-label", `Open ${data.title || "saved reviewer"} in Reviewers`);
-            const icon = createElement("span", `dashboard-material-icon material-${type.toLowerCase()}`, "▤");
-            icon.setAttribute("aria-hidden", "true");
-            const copy = createElement("span", "dashboard-material-copy");
-            copy.append(
-                createElement("strong", "", data.title || "Study reviewer"),
-                createElement("small", "", `${type} · Saved ${formatSavedDate(data.createdAt)}`),
-            );
-            const subject = data.subject || data.category;
-            if (subject) copy.append(createElement("small", "dashboard-material-subject", subject));
-            link.append(icon, copy, createElement("span", "dashboard-material-arrow", "↗"));
-            list.append(link);
-        });
-    }
-
-    function renderBaon(profile) {
-        document.getElementById("dashboard-baon-status").hidden = true;
-        const remaining = finiteNumber(profile.allowanceBalance);
-        const spent = finiteNumber(profile.spentAllowance);
-        const total = finiteNumber(
-            profile.totalAllowance,
-            remaining + spent,
-        );
-        const values = {
-            "dashboard-remaining-baon": remaining,
-            "dashboard-baon-chart-remaining": remaining,
-            "dashboard-baon-row-remaining": remaining,
-            "dashboard-baon-spent": spent,
-            "dashboard-baon-total": total,
-        };
-        Object.entries(values).forEach(([id, value]) => {
-            document.getElementById(id).textContent = currencyFormat.format(value);
-        });
-
-        const ratio = total > 0 ? Math.max(0, Math.min(100, (spent / total) * 100)) : 0;
-        const chart = document.getElementById("dashboard-baon-chart");
-        chart.style.background = total > 0
-            ? `conic-gradient(var(--primary) ${ratio}%, #CBD5E1 ${ratio}% 100%)`
-            : "#CBD5E1";
-        chart.setAttribute(
-            "aria-label",
-            `Baon overview: ${currencyFormat.format(spent)} spent, ${currencyFormat.format(remaining)} remaining`,
-        );
-    }
-
-    async function loadDashboard(user) {
-        const results = await Promise.allSettled([
-            getDoc(doc(db, "users", user.uid)),
-            getDocs(collection(db, "users", user.uid, "tasks")),
-            getDocs(query(
-                collection(db, "users", user.uid, "reviewers"),
-                orderBy("createdAt", "desc"),
-                limit(3),
-            )),
-            getDoc(doc(db, "users", user.uid, "activity", "streak")),
-        ]);
-
-        const [profileResult, tasksResult, reviewersResult, streakResult] = results;
-        if (profileResult.status === "fulfilled") {
-            const profile = profileResult.value.exists() ? profileResult.value.data() : {};
-            const timeFormat = profile.studyPreferences?.timeFormat;
-            dashboardTimeFormat = ["12h", "24h"].includes(timeFormat) ? timeFormat : "24h";
-            renderGreeting(user, profile);
-            renderBaon(profile);
-        } else {
-            const status = document.getElementById("dashboard-baon-status");
-            console.error("Could not load baon overview:", profileResult.reason);
-            status.textContent = "Could not load baon overview. Please refresh to try again.";
-            status.hidden = false;
-            document.getElementById("dashboard-remaining-baon").textContent = "Unavailable";
-        }
-
-        if (tasksResult.status === "fulfilled") {
-            dashboardTasks = tasksResult.value.docs.map((taskDoc) => ({
-                id: taskDoc.id,
-                ...taskDoc.data(),
-            }));
-            renderTaskStats();
-            renderPriorityTasks();
-            renderTodaySchedule();
-        } else {
-            showLoadError(
-                document.getElementById("dashboard-priority-tasks"),
-                "Could not load tasks",
-                tasksResult.reason,
-            );
-            showLoadError(
-                document.getElementById("dashboard-today-schedule"),
-                "Could not load today’s schedule",
-                tasksResult.reason,
-            );
-            ["dashboard-total-tasks", "dashboard-completed-tasks", "dashboard-pending-tasks"]
-                .forEach((id) => { document.getElementById(id).textContent = "—"; });
-        }
-
-        if (reviewersResult.status === "fulfilled") {
-            renderRecentMaterials(reviewersResult.value.docs);
-        } else {
-            showLoadError(
-                document.getElementById("dashboard-recent-materials"),
-                "Could not load reviewers",
-                reviewersResult.reason,
-            );
-        }
-
-        const streakStatus = document.getElementById("dashboard-streak-status");
-        if (streakResult.status === "fulfilled") {
-            if (streakResult.value.exists()) {
-                showStreak(streakResult.value.data());
-            } else {
-                showStreak();
-            }
-            streakStatus.hidden = true;
-        } else {
-            console.error("Could not load study streak:", streakResult.reason);
-            streakStatus.textContent = "Study streak is temporarily unavailable.";
-            streakStatus.hidden = false;
-        }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            window.location.href = "login.html";
-            return;
-        }
-
-        try {
-            await reload(user);
-            if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
-                window.location.href = "signup.html?signup=verify";
-                return;
-            }
-        } catch (error) {
-            console.error("Error verifying student information:", error);
-            document.getElementById("dashboard-greeting").textContent =
-                "Unable to verify your account. Please refresh to try again.";
-            return;
-        }
-
-        currentUser = user;
-        renderGreeting(user);
-        await loadDashboard(user);
-    });
-
-    document.querySelector("[data-account-signout]")?.addEventListener("click", async () => {
-        try {
-            await signOut(auth);
-            window.location.href = "login.html";
-        } catch (error) {
-            alert(`Logout failed: ${error.message}`);
-        }
-    });
-    </script>   
-    
+    <script src="javascript.js"></script>
+    <script type="module" src="modules/dashboard/user-streak.js"></script>
+    <script type="module" src="modules/dashboard/dashboard.js"></script>
 </body>
 </html>

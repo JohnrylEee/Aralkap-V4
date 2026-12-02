@@ -1,0 +1,362 @@
+.baon-tracker-page {
+  --baon-accent: #8964d8;
+  --baon-accent-soft: rgba(137, 100, 216, .12);
+  --baon-green: #16a34a;
+  --baon-blue: #2563eb;
+  --baon-amber: #f59e0b;
+  --baon-purple: #9333ea;
+}
+
+.baon-tracker-page .main-content {
+  max-width: 1740px;
+  padding: clamp(24px, 3vw, 46px);
+}
+
+.baon-tracker-page .sidebar-nav .nav-link,
+.baon-tracker-page .sidebar-footer .nav-link,
+.baon-tracker-page .sidebar-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.baon-tracker-page .dashboard-nav-glyph,
+.baon-tracker-page .sidebar-profile-link > img,
+.baon-tracker-page .logout-icon {
+  box-sizing: border-box;
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  margin: 0;
+  place-items: center;
+}
+
+.baon-tracker-page .sidebar-profile-link > img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.baon-tracker-page .logout-icon img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.baon-tracker-page .baon-period {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--surface), var(--surface-muted));
+}
+
+.baon-tracker-page .baon-period h2 {
+  font-size: 20px;
+  letter-spacing: -.025em;
+}
+
+.baon-tracker-page .baon-period select {
+  min-width: 145px;
+  border-color: var(--border);
+  border-radius: 10px;
+}
+
+.baon-tracker-page .baon-feature-overview {
+  grid-template-columns: minmax(270px, .82fr) minmax(0, 1.65fr);
+  gap: 18px;
+}
+
+.baon-tracker-page .content-card {
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: 0 12px 32px rgba(27, 21, 43, .07);
+}
+
+.baon-tracker-page .allowance-card {
+  min-height: 340px;
+  padding: 25px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(166, 133, 235, .2), transparent 19rem),
+    var(--surface);
+}
+
+.baon-tracker-page .allowance-card-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 17px;
+  border: 1px solid rgba(137, 100, 216, .2);
+  border-radius: 14px;
+  background: var(--baon-accent-soft);
+  color: var(--baon-accent);
+  font-size: 23px;
+}
+
+.baon-tracker-page .allowance-card-eyebrow {
+  margin-bottom: 5px;
+  color: var(--baon-accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.baon-tracker-page .allowance-card h2 {
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.baon-tracker-page .allowance-total {
+  color: var(--heading);
+  font-size: clamp(34px, 4vw, 45px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+
+.baon-tracker-page .allowance-card-details {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px 16px;
+  margin-top: 17px;
+}
+
+.baon-tracker-page .allowance-card-detail {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.baon-tracker-page .allowance-card-detail span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.baon-tracker-page .allowance-card-detail strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.baon-tracker-page .allowance-progress-track {
+  height: 6px;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--surface-muted);
+}
+
+.baon-tracker-page .allowance-progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9a78e0, #c0a3ff);
+  transition: width .25s ease;
+}
+
+.baon-tracker-page .allowance-card p {
+  margin: 12px 0 14px;
+  font-size: 10px;
+}
+
+.baon-tracker-page .allowance-card .baon-primary-button {
+  min-height: 39px;
+  border-radius: 10px;
+}
+
+.baon-tracker-page .spending-card {
+  padding: 24px;
+}
+
+.baon-tracker-page .spending-card .section-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.baon-tracker-page .spending-card .section-heading > div {
+  align-items: center;
+  gap: 10px;
+}
+
+.baon-tracker-page .spending-card .heading-icon,
+.baon-tracker-page .transaction-heading .heading-icon {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--baon-accent-soft);
+  color: var(--baon-accent);
+  font-size: 15px;
+}
+
+.baon-tracker-page .spending-card .section-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.baon-tracker-page .spending-card .month-label {
+  padding: 6px 9px;
+  border-radius: 99px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.baon-tracker-page .spending-content {
+  justify-content: flex-start;
+  gap: clamp(22px, 4vw, 48px);
+  padding: 15px 3px 4px;
+}
+
+.baon-tracker-page .spending-chart {
+  width: 158px;
+  height: 158px;
+  background: var(--surface-muted);
+  box-shadow: 0 5px 16px rgba(38, 27, 60, .1);
+  transition: background .25s ease;
+}
+
+.baon-tracker-page .spending-chart-inner {
+  width: 116px;
+  height: 116px;
+  border: 1px solid var(--border);
+}
+
+.baon-tracker-page .spending-chart-inner span {
+  font-size: 10px;
+}
+
+.baon-tracker-page .spending-legend {
+  align-self: center;
+}
+
+.baon-tracker-page .legend-row {
+  padding: 12px 0;
+}
+
+.baon-tracker-page .legend-row span {
+  font-size: 11px;
+}
+
+.baon-tracker-page .legend-row strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.baon-tracker-page .food-dot {
+  background: var(--baon-blue);
+}
+
+.baon-tracker-page .transport-dot {
+  background: var(--baon-green);
+}
+
+.baon-tracker-page .school-dot {
+  background: var(--baon-amber);
+}
+
+.baon-tracker-page .other-dot {
+  background: var(--baon-purple);
+}
+
+.baon-tracker-page .transaction-card {
+  padding: 23px;
+}
+
+.baon-tracker-page .transaction-heading {
+  margin-bottom: 14px;
+}
+
+.baon-tracker-page .transaction-heading > div {
+  align-items: center;
+  gap: 10px;
+}
+
+.baon-tracker-page .transaction-heading h2 {
+  font-size: 17px;
+}
+
+.baon-tracker-page .transaction-tab {
+  min-height: 37px;
+  padding: 8px 13px;
+  border-radius: 9px;
+}
+
+.baon-tracker-page .transaction-empty {
+  min-height: 190px;
+}
+
+.baon-tracker-page .baon-advice {
+  padding: 18px 21px;
+  border-color: rgba(137, 100, 216, .18);
+  border-radius: 15px;
+  background: var(--baon-accent-soft);
+}
+
+.baon-tracker-page .baon-advice h3 {
+  color: var(--heading);
+}
+
+.baon-tracker-page .baon-advice p {
+  color: var(--muted);
+}
+
+.baon-tracker-page .baon-form-group[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .baon-tracker-page .baon-feature-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .baon-tracker-page .allowance-card {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 560px) {
+  .baon-tracker-page .main-content {
+    padding: 18px 14px 28px;
+  }
+
+  .baon-tracker-page .baon-period {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .baon-tracker-page .baon-period select {
+    width: 100%;
+  }
+
+  .baon-tracker-page .spending-card,
+  .baon-tracker-page .transaction-card {
+    padding: 17px;
+  }
+
+  .baon-tracker-page .spending-content {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+  }
+
+  .baon-tracker-page .spending-chart {
+    align-self: center;
+    width: 148px;
+    height: 148px;
+  }
+
+  .baon-tracker-page .spending-legend {
+    width: 100%;
+  }
+}
+
+body.app-page[data-theme="dark"].baon-tracker-page .baon-advice {
+  background: var(--surface-muted);
+}

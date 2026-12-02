@@ -6,20 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AralKap | My Tasks</title>
     <link rel="stylesheet" href="../css/design.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body class="app-page">
 
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">  
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar">
 
-        <label for="sidebar-toggle" class="sidebar-collapse-button"> ☰ </label>
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"> ☰ </button>
 
         <div class="brand">
-            <a href="../index.html" class="landing-brand">
+            <a href="../dashboard.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -27,32 +28,12 @@
         </div>
 
        <nav class="sidebar-nav">
-            <a href="../dashboard.html" class="nav-link ">
-                
-                    <img src="../Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="../Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-
-                <span class="nav-text">Dashboard</span>
-            </a>
-
-                <a href="tasks.html" class="nav-link active">
-                    <img src="../Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="../Icons/todo.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text"> My Tasks</span>
-            </a>
-
-            <a href="baon-tracker.html" class="nav-link">
-                
-                <img src="../Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="../Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text">Baon Tracker</span>
-            </a>
-
-            <a href="Acassistant.html" class="nav-link">
-                <img src="../Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="../Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text">Acassistant</span>
-            </a>
+            <a href="../dashboard.html" class="nav-link"><span class="dashboard-nav-glyph">&#9632;</span><span class="nav-text">Dashboard</span></a>
+            <a href="tasks.html#task-list-section" class="nav-link active" aria-current="page"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
+            <a href="baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
+            <a href="Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
+            <a href="reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
+            <a href="quiz.html" class="nav-link"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
         </nav>
 
             <div class="sidebar-footer">
@@ -60,6 +41,8 @@
                     <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                     <span class="nav-text">My Profile</span>
                 </a>
+                <a href="settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
+                <a href="../aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
                 <button class="nav-link logout-button" type="button">
 
                     <span class="nav-icon logout-icon">
@@ -76,12 +59,13 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-      <label for="sidebar-toggle" class="mobile-sidebar-overlay"></label>
+      <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
 
         <!-- HEADER -->
         <header class="dashboard-header">
 
             <div class="header-leading">
+                <button type="button" class="dashboard-mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">&#9776;</button>
                 <div class="menu-anchor">
                     <button class="menu-trigger" id="nav-menu-button" type="button"
                         aria-label="Open navigation" aria-haspopup="true"
@@ -105,25 +89,8 @@
             </div>
 
             <div class="header-actions">
-                <div class="account-menu-anchor">
-                    <button class="profile-button" id="account-menu-button" type="button"
-                        aria-label="Open account menu" aria-haspopup="true"
-                        aria-expanded="false" aria-controls="account-popover">
-                        <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
-                    </button>
-                    <div class="floating-menu account-popover" id="account-popover" hidden>
-                        <div class="account-menu-summary">
-                            <strong>Your AralKap account</strong>
-                            <small>Profile and preferences</small>
-                        </div>
-                        <div class="menu-divider"></div>
-                        <a class="floating-menu-link" href="profile.html"><span>◉</span>My profile</a>
-                        <a class="floating-menu-link" href="settings.html"><span>⚙</span>Settings</a>
-                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
-                        <div class="menu-divider"></div>
-                        <button class="floating-menu-link signout-link" type="button"
-                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
-                    </div>
+                <div class="profile-button" aria-hidden="true">
+                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                 </div>
             </div>
 
@@ -136,11 +103,11 @@
 
         </section>
 
-        <section class="task-management task-calendar-section">
+        <section class="task-management task-calendar-section" id="task-calendar-section">
             <div class="task-page-heading task-calendar-heading">
                 <div>
                     <h2>Task TimeTable</h2>
-                    <p>See your upcoming tasks by week or month.</p>
+                    <p>See your upcoming tasks by day, week, or month.</p>
                 </div>
                 <div class="task-calendar-toolbar">
                     <div class="task-calendar-date-controls">
@@ -164,7 +131,7 @@
 
 
         <!-- TASK MANAGEMENT -->
-        <section class="task-management">
+        <section class="task-management" id="task-list-section">
 
             <div class="task-page-heading">
                 <div>
@@ -343,7 +310,10 @@
     let currentUser = null;
     let allTasks = [];
     let activeStatusFilter = "all";
-    let activeCalendarView = "week";
+    const compactCalendarView = window.matchMedia("(max-width: 767px)");
+    let hasSavedCalendarView = false;
+    let calendarViewChosen = false;
+    let activeCalendarView = compactCalendarView.matches ? "day" : "week";
     let studyPreferences = {
         firstDayOfWeek: "monday",
         timeFormat: "24h"
@@ -372,6 +342,15 @@
         );
     }
 
+    function syncCalendarViewButtons() {
+        document.querySelectorAll(".task-calendar-view-button").forEach((button) => {
+            const isActive = button.dataset.calendarView === activeCalendarView;
+            button.classList.toggle("active", isActive);
+            button.setAttribute("aria-pressed", String(isActive));
+        });
+    }
+
+    syncCalendarViewButtons();
     taskStartTimeInput.addEventListener("input", validateTaskTimeRange);
     taskEndTimeInput.addEventListener("input", validateTaskTimeRange);
 
@@ -441,6 +420,14 @@
         currentUser = user;
         await loadStudyPreferences();
         await loadTasks();
+        const createMode = new URLSearchParams(window.location.search).get("create");
+        if (createMode === "todo" || createMode === "task") {
+            openTaskForm();
+            if (createMode === "todo") {
+                document.getElementById("task-category").value = "Other";
+                document.getElementById("task-due-date").value = taskDateKey(new Date());
+            }
+        }
     });
 
     // 2. LOGOUT HANDLER
@@ -475,9 +462,12 @@
             const preferences = profileSnapshot.exists()
                 ? profileSnapshot.data().studyPreferences || {}
                 : {};
-            activeCalendarView = ["day", "week", "month"].includes(preferences.defaultCalendarView)
+            hasSavedCalendarView = ["day", "week", "month"].includes(
+                preferences.defaultCalendarView
+            );
+            activeCalendarView = hasSavedCalendarView
                 ? preferences.defaultCalendarView
-                : "week";
+                : compactCalendarView.matches ? "day" : "week";
             studyPreferences = {
                 firstDayOfWeek: ["sunday", "monday"].includes(preferences.firstDayOfWeek)
                     ? preferences.firstDayOfWeek
@@ -486,11 +476,7 @@
                     ? preferences.timeFormat
                     : "24h"
             };
-            document.querySelectorAll(".task-calendar-view-button").forEach((button) => {
-                const isActive = button.dataset.calendarView === activeCalendarView;
-                button.classList.toggle("active", isActive);
-                button.setAttribute("aria-pressed", String(isActive));
-            });
+            syncCalendarViewButtons();
         } catch (error) {
             console.error("Unable to load study preferences:", error);
             window.showAppNotification?.(
@@ -800,6 +786,19 @@
         }
     }
 
+    function handleCalendarViewportChange() {
+        if (hasSavedCalendarView || calendarViewChosen) return;
+        activeCalendarView = compactCalendarView.matches ? "day" : "week";
+        syncCalendarViewButtons();
+        renderTimetable();
+    }
+
+    if (compactCalendarView.addEventListener) {
+        compactCalendarView.addEventListener("change", handleCalendarViewportChange);
+    } else {
+        compactCalendarView.addListener(handleCalendarViewportChange);
+    }
+
     // 4. UPDATE SUMMARY CARDS
     function updateCounters() {
         const total = allTasks.length;
@@ -952,11 +951,8 @@
     document.querySelectorAll(".task-calendar-view-button").forEach((button) => {
         button.addEventListener("click", () => {
             activeCalendarView = button.dataset.calendarView;
-            document.querySelectorAll(".task-calendar-view-button").forEach((viewButton) => {
-                const isActive = viewButton === button;
-                viewButton.classList.toggle("active", isActive);
-                viewButton.setAttribute("aria-pressed", String(isActive));
-            });
+            calendarViewChosen = true;
+            syncCalendarViewButtons();
             renderTimetable();
         });
     });

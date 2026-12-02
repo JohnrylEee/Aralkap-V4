@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile | AralKap</title>
     <link rel="stylesheet" href="../css/design.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body class="app-page">
 
@@ -14,14 +15,14 @@
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar">
 
-        <label for="sidebar-toggle" class="sidebar-collapse-button"> ☰ </label>
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"> ☰ </button>
 
         <div class="brand">
-            <a href="../index.html" class="landing-brand">
+            <a href="../dashboard.html" class="landing-brand">
                 <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="../Icons/blue.svg" class="white-icon" alt="AralKap Logo">
+                <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
                 <h2>AralKap</h2>
             </a>
             <p>Your Student Companion</p>
@@ -30,32 +31,12 @@
 
        
       <nav class="sidebar-nav">
-            <a href="../index.html" class="nav-link ">
-                
-                    <img src="../Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="../Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-
-                <span class="nav-text">Dashboard</span>
-            </a>
-
-                <a href="tasks.html" class="nav-link ">
-                    <img src="../Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                    <img src="../Icons/todo.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text"> My Tasks</span>
-            </a>
-
-            <a href="baon-tracker.html" class="nav-link">
-                
-                <img src="../Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="../Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text">Baon Tracker</span>
-            </a>
-
-            <a href="Acassistant.html" class="nav-link">
-                <img src="../Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
-                <img src="../Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
-                <span class="nav-text">Acassistant</span>
-            </a>
+            <a href="../dashboard.html" class="nav-link"><span class="dashboard-nav-glyph">&#9632;</span><span class="nav-text">Dashboard</span></a>
+            <a href="tasks.html#task-list-section" class="nav-link"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
+            <a href="baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
+            <a href="Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
+            <a href="reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
+            <a href="quiz.html" class="nav-link"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
         </nav>
 
             <div class="sidebar-footer">
@@ -63,6 +44,8 @@
                     <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                     <span class="nav-text">My Profile</span>
                 </a>
+                <a href="settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
+                <a href="../aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
                 <button class="nav-link logout-button" type="button">
 
                     <span class="nav-icon logout-icon">
@@ -79,12 +62,13 @@
     <!-- MAIN CONTENT -->
     <main class="main-content ap-main">
 
-        <label for="sidebar-toggle" class="mobile-sidebar-overlay"></label>
+        <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
 
         <!-- HEADER -->
         <header class="dashboard-header">
 
             <div class="header-leading">
+                <button type="button" class="dashboard-mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">&#9776;</button>
                 <div class="menu-anchor">
                     <button class="menu-trigger" id="nav-menu-button" type="button"
                         aria-label="Open navigation" aria-haspopup="true"
@@ -109,25 +93,8 @@
 
             <div class="header-actions">
 
-                <div class="account-menu-anchor">
-                    <button class="profile-button" id="account-menu-button" type="button"
-                        aria-label="Open account menu" aria-haspopup="true"
-                        aria-expanded="false" aria-controls="account-popover">
-                        <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
-                    </button>
-                    <div class="floating-menu account-popover" id="account-popover" hidden>
-                        <div class="account-menu-summary">
-                            <strong>Your AralKap account</strong>
-                            <small>Profile and preferences</small>
-                        </div>
-                        <div class="menu-divider"></div>
-                        <a class="floating-menu-link is-current" href="profile.html" aria-current="page"><span>◉</span>My profile</a>
-                        <a class="floating-menu-link" href="settings.html"><span>⚙</span>Settings</a>
-                        <a class="floating-menu-link" href="../aboutus.html"><span>ⓘ</span>About</a>
-                        <div class="menu-divider"></div>
-                        <button class="floating-menu-link signout-link" type="button"
-                            data-account-signout data-close-menu><span>↪</span>Sign out</button>
-                    </div>
+                <div class="profile-button" aria-hidden="true">
+                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                 </div>
             </div>
 
@@ -146,26 +113,23 @@
             </div>
             <div class="ap-profile-actions">
                 <button class="ap-edit-button" type="button">Edit profile</button>
-                <button class="ap-photo-button" id="change-profile-photo" type="button">Change photo</button>
-                <button class="ap-photo-remove" id="remove-profile-photo" type="button" hidden>Remove photo</button>
-                <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <button class="ap-avatar-picker-toggle" id="choose-profile-avatar" type="button"
+                    aria-expanded="false" aria-controls="profile-avatar-picker">Choose avatar</button>
             </div>
-            <div class="ap-photo-preview" id="profile-photo-preview" hidden>
-                <img id="profile-photo-preview-image" alt="Preview of the selected profile photo">
-                <div class="ap-photo-preview-copy">
-                    <strong>Preview your new photo</strong>
-                    <span id="profile-photo-file-name"></span>
-                    <span>JPG, PNG, or WebP · up to 3 MB</span>
+            <section class="ap-avatar-picker" id="profile-avatar-picker" aria-labelledby="profile-avatar-heading" hidden>
+                <div class="ap-avatar-picker-heading">
+                    <div>
+                        <h3 id="profile-avatar-heading">Choose a profile avatar</h3>
+                        <p>Pick an avatar, or choose None to leave your profile picture empty.</p>
+                    </div>
+                    <button class="ap-secondary-button" id="close-profile-avatar-picker" type="button">Close</button>
                 </div>
-                <div class="ap-photo-preview-actions">
-                    <button class="ap-secondary-button" id="cancel-profile-photo" type="button">Cancel</button>
-                    <button class="ap-primary-button" id="save-profile-photo" type="button">Save photo</button>
-                </div>
-            </div>
+                <div class="ap-avatar-options" id="profile-avatar-options" role="group" aria-label="Available profile avatars"></div>
+            </section>
         </section>
 
         <div class="ap-content-grid">
-            <section class="ap-card">
+            <section class="ap-card" id="student-information-card">
                 <div class="ap-card-heading">
                     <div>
                         <h2>Personal information</h2>
@@ -260,34 +224,22 @@
 <script type="module" src="../modules/dashboard/user-streak.js"></script>
 
 <script type="module">
-    import { app, auth, db } from "../firebase-config.js";
+    import { auth, db } from "../firebase-config.js";
     import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
-    import { onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import { getProfileAvatarUrl, profileAvatars } from "../modules/profile/profile-avatars.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
-    import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-storage.js";
 
-    const MAX_PROFILE_PHOTO_SIZE = 3 * 1024 * 1024;
-    const allowedPhotoTypes = new Map([
-        [".jpg", "image/jpeg"],
-        [".jpeg", "image/jpeg"],
-        [".png", "image/png"],
-        [".webp", "image/webp"],
-    ]);
     let currentUser = null;
     let currentProfile = {};
-    let selectedPhoto = null;
-    let previewObjectURL = "";
-    const storage = getStorage(app);
 
     const modal = document.getElementById("profile-edit-modal");
     const editForm = document.getElementById("profile-edit-form");
     const editStatus = document.getElementById("profile-edit-status");
-    const fileInput = document.getElementById("profile-photo-input");
-    const photoPreview = document.getElementById("profile-photo-preview");
-    const previewImage = document.getElementById("profile-photo-preview-image");
-    const savePhotoButton = document.getElementById("save-profile-photo");
-    const photoInputButton = document.getElementById("change-profile-photo");
-    const removePhotoButton = document.getElementById("remove-profile-photo");
+    const avatarPickerButton = document.getElementById("choose-profile-avatar");
+    const avatarPicker = document.getElementById("profile-avatar-picker");
+    const avatarOptions = document.getElementById("profile-avatar-options");
+    const closeAvatarPickerButton = document.getElementById("close-profile-avatar-picker");
 
     function showNotice(title, message, type = "info") {
         if (window.showAppNotification) {
@@ -300,16 +252,53 @@
         editStatus.classList.toggle("is-error", isError);
     }
 
-    function applyPhoto(photoURL) {
+    function renderAvatarOptions(selectedAvatarId = null) {
+        avatarOptions.replaceChildren();
+
+        const noneButton = document.createElement("button");
+        noneButton.type = "button";
+        noneButton.className = "ap-avatar-option";
+        noneButton.setAttribute("aria-label", "Use no profile avatar");
+        noneButton.setAttribute("aria-pressed", String(!selectedAvatarId));
+        const emptyAvatar = document.createElement("span");
+        emptyAvatar.className = "ap-avatar-none";
+        emptyAvatar.setAttribute("aria-hidden", "true");
+        const noneLabel = document.createElement("span");
+        noneLabel.textContent = "None";
+        noneButton.append(emptyAvatar, noneLabel);
+        noneButton.addEventListener("click", () => savePresetAvatar(null));
+        avatarOptions.append(noneButton);
+
+        profileAvatars.forEach((avatar) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "ap-avatar-option";
+            button.setAttribute("aria-label", `Choose ${avatar.label} avatar`);
+            button.setAttribute("aria-pressed", String(avatar.id === selectedAvatarId));
+
+            const image = document.createElement("img");
+            image.src = getProfileAvatarUrl(avatar.id);
+            image.alt = "";
+
+            const label = document.createElement("span");
+            label.textContent = avatar.label;
+            button.append(image, label);
+            button.addEventListener("click", () => savePresetAvatar(avatar.id));
+            avatarOptions.append(button);
+        });
+    }
+
+    function applyAvatar(avatarId = currentProfile.avatarId) {
         const fallback = "../Icons/user.png";
+        const avatarURL = getProfileAvatarUrl(avatarId);
         document.querySelectorAll("[data-user-avatar]").forEach((image) => {
             image.onerror = () => {
                 image.onerror = null;
                 image.src = fallback;
             };
-            image.src = photoURL || fallback;
+            image.src = avatarURL || fallback;
         });
-        removePhotoButton.hidden = !photoURL && !currentProfile.photoPath;
+        renderAvatarOptions(avatarURL ? avatarId : null);
     }
 
     async function loadProfile() {
@@ -340,8 +329,54 @@
                 }
             });
         });
-        applyPhoto(currentProfile.photoURL || currentUser.photoURL || "");
+        applyAvatar(currentProfile.avatarId || null);
     }
+
+    async function savePresetAvatar(avatarId) {
+        const selectedAvatar = profileAvatars.find((avatar) => avatar.id === avatarId);
+        if (!currentUser || (avatarId !== null && !selectedAvatar)) return;
+
+        avatarOptions.querySelectorAll("button").forEach((button) => {
+            button.disabled = true;
+        });
+        try {
+            await setDoc(
+                doc(db, "users", currentUser.uid),
+                { avatarId, photoURL: null, photoPath: null },
+                { merge: true },
+            );
+            currentProfile = { ...currentProfile, avatarId, photoURL: null, photoPath: null };
+            applyAvatar(avatarId);
+            avatarPicker.hidden = true;
+            avatarPickerButton.setAttribute("aria-expanded", "false");
+            showNotice(
+                "Profile picture updated",
+                selectedAvatar
+                    ? `Your ${selectedAvatar.label} is now selected.`
+                    : "Your profile picture is now empty.",
+                "success",
+            );
+        } catch (error) {
+            console.error("Unable to save the profile avatar:", error);
+            showNotice("Avatar not saved", "Your avatar could not be saved. Please try again.", "error");
+        } finally {
+            renderAvatarOptions(currentProfile.avatarId);
+        }
+    }
+
+    renderAvatarOptions();
+
+    avatarPickerButton.addEventListener("click", () => {
+        avatarPicker.hidden = !avatarPicker.hidden;
+        const isOpen = !avatarPicker.hidden;
+        avatarPickerButton.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) avatarOptions.querySelector("button")?.focus();
+    });
+    closeAvatarPickerButton.addEventListener("click", () => {
+        avatarPicker.hidden = true;
+        avatarPickerButton.setAttribute("aria-expanded", "false");
+        avatarPickerButton.focus();
+    });
 
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
@@ -436,146 +471,6 @@
         }
     });
 
-    photoInputButton.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", () => {
-        const file = fileInput.files?.[0];
-        if (!file) return;
-
-        const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-        const expectedType = allowedPhotoTypes.get(extension);
-        if (!expectedType || file.type !== expectedType) {
-            showNotice("Unsupported image", "Choose a JPG, PNG, or WebP image.", "error");
-            clearPhotoPreview();
-            return;
-        }
-        if (file.size === 0 || file.size > MAX_PROFILE_PHOTO_SIZE) {
-            showNotice("Invalid image size", "Choose a non-empty profile photo that is 3 MB or smaller.", "error");
-            clearPhotoPreview();
-            return;
-        }
-
-        if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
-        selectedPhoto = file;
-        previewObjectURL = URL.createObjectURL(file);
-        previewImage.src = previewObjectURL;
-        document.getElementById("profile-photo-file-name").textContent = file.name;
-        photoPreview.hidden = false;
-        savePhotoButton.focus();
-    });
-
-    function clearPhotoPreview() {
-        if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
-        previewObjectURL = "";
-        selectedPhoto = null;
-        fileInput.value = "";
-        previewImage.removeAttribute("src");
-        photoPreview.hidden = true;
-    }
-
-    document.getElementById("cancel-profile-photo").addEventListener("click", clearPhotoPreview);
-    savePhotoButton.addEventListener("click", async () => {
-        if (!currentUser || !selectedPhoto) return;
-
-        const extension = selectedPhoto.name.slice(selectedPhoto.name.lastIndexOf(".")).toLowerCase();
-        const photoId = crypto.randomUUID
-            ? crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const photoPath = `users/${currentUser.uid}/profile/${photoId}${extension}`;
-        savePhotoButton.disabled = true;
-        savePhotoButton.textContent = "Uploading…";
-        photoInputButton.disabled = true;
-
-        try {
-            const previousPhotoPath = currentProfile.photoPath;
-            const photoRef = ref(storage, photoPath);
-            await uploadBytes(photoRef, selectedPhoto, {
-                contentType: selectedPhoto.type,
-                cacheControl: "private, max-age=3600",
-            });
-            const photoURL = await getDownloadURL(photoRef);
-            await setDoc(doc(db, "users", currentUser.uid), { photoURL, photoPath }, { merge: true });
-            currentProfile = { ...currentProfile, photoURL, photoPath };
-            applyPhoto(photoURL);
-
-            let cleanupFailed = false;
-            if (previousPhotoPath && previousPhotoPath !== photoPath) {
-                try {
-                    await deleteObject(ref(storage, previousPhotoPath));
-                } catch (error) {
-                    cleanupFailed = true;
-                    console.error("Unable to remove the previous profile photo:", error);
-                }
-            }
-            clearPhotoPreview();
-            let authSyncFailed = false;
-            try {
-                await updateProfile(currentUser, { photoURL });
-            } catch (error) {
-                authSyncFailed = true;
-                console.error("Unable to sync the Firebase Auth profile photo:", error);
-            }
-            const photoUpdateWarning = cleanupFailed || authSyncFailed;
-            showNotice(
-                photoUpdateWarning ? "Photo updated with a warning" : "Photo updated",
-                [
-                    "Your profile photo has been updated.",
-                    cleanupFailed ? "The previous stored image could not be removed." : "",
-                    authSyncFailed ? "The Firebase account thumbnail could not be synchronized." : "",
-                ].filter(Boolean).join(" "),
-                photoUpdateWarning ? "error" : "success",
-            );
-        } catch (error) {
-            console.error("Unable to upload the profile photo:", error);
-            showNotice("Photo upload failed", "Your photo could not be saved. Please try again.", "error");
-        } finally {
-            savePhotoButton.disabled = false;
-            savePhotoButton.textContent = "Save photo";
-            photoInputButton.disabled = false;
-        }
-    });
-
-    removePhotoButton.addEventListener("click", async () => {
-        if (!currentUser || !window.confirm("Remove your current profile photo?")) return;
-        removePhotoButton.disabled = true;
-        try {
-            await setDoc(
-                doc(db, "users", currentUser.uid),
-                { photoURL: null, photoPath: null },
-                { merge: true },
-            );
-            const oldPhotoPath = currentProfile.photoPath;
-            currentProfile = { ...currentProfile, photoURL: null, photoPath: null };
-            applyPhoto("");
-            let removalWarning = "";
-
-            try {
-                await updateProfile(currentUser, { photoURL: null });
-            } catch (error) {
-                removalWarning = " The Firebase account thumbnail could not be synchronized.";
-                console.error("Unable to clear the Firebase Auth profile photo:", error);
-            }
-            if (oldPhotoPath) {
-                try {
-                    await deleteObject(ref(storage, oldPhotoPath));
-                } catch (error) {
-                    removalWarning += " The stored image could not be deleted.";
-                    console.error("Unable to delete the stored profile photo:", error);
-                }
-            }
-            showNotice(
-                removalWarning ? "Photo removed with a warning" : "Photo removed",
-                removalWarning
-                    ? `Your profile now uses the default avatar.${removalWarning}`
-                    : "Your default avatar is now in use.",
-                removalWarning ? "error" : "success",
-            );
-        } catch (error) {
-            console.error("Unable to remove the profile photo:", error);
-            showNotice("Could not remove photo", "Please try again.", "error");
-        } finally {
-            removePhotoButton.disabled = false;
-        }
-    });
 </script>
 
 </body>

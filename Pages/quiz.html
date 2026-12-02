@@ -5,11 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz Studio | AralKap</title>
     <link rel="stylesheet" href="../css/design.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body class="app-page">
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
+    <aside class="sidebar" id="app-sidebar" aria-label="Dashboard sidebar">
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"></button>
+        <div class="brand">
+            <a href="../dashboard.html" class="landing-brand">
+                <img src="../Icons/blue.svg" class="blue-icon" alt="">
+                <img src="../Icons/white.svg" class="white-icon" alt="">
+                <h2>AralKap</h2>
+            </a>
+            <p>Student Companion</p>
+        </div>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a href="../dashboard.html" class="nav-link"><span class="dashboard-nav-glyph">&#9632;</span><span class="nav-text">Dashboard</span></a>
+            <a href="tasks.html#task-list-section" class="nav-link"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
+            <a href="baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
+            <a href="Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
+            <a href="reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
+            <a href="quiz.html" class="nav-link active" aria-current="page"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <a class="sidebar-profile-link" href="profile.html"><img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt=""><span class="nav-text">My Profile</span></a>
+            <a href="settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
+            <a href="../aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
+            <button class="nav-link logout-button" type="button" data-account-signout><span class="dashboard-nav-glyph">&#8618;</span><span class="nav-text">Logout</span></button>
+        </div>
+    </aside>
     <main class="main-content feature-page">
+        <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
         <header class="dashboard-header">
             <div class="header-leading">
+                <button type="button" class="dashboard-mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">&#9776;</button>
                 <div class="menu-anchor">
                     <button class="menu-trigger" id="nav-menu-button" type="button" aria-label="Open navigation" aria-haspopup="true" aria-expanded="false" aria-controls="app-nav-menu"><span></span><span></span><span></span></button>
                     <nav class="floating-menu nav-popover" id="app-nav-menu" aria-label="Main navigation" hidden>
@@ -24,14 +53,8 @@
                 <div class="header-title"><h1>Quiz Studio</h1><p>Practice from your saved reviewers.</p></div>
             </div>
             <div class="header-actions">
-                <div class="account-menu-anchor">
-                    <button class="profile-button" id="account-menu-button" type="button" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="account-popover"><img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt=""></button>
-                    <div class="floating-menu account-popover" id="account-popover" hidden>
-                        <a class="floating-menu-link" href="profile.html">My profile</a>
-                        <a class="floating-menu-link" href="settings.html">Settings</a>
-                        <a class="floating-menu-link" href="../aboutus.html">About</a>
-                        <button class="floating-menu-link signout-link" type="button" data-account-signout data-close-menu>Sign out</button>
-                    </div>
+                <div class="profile-button" aria-hidden="true">
+                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
                 </div>
             </div>
         </header>

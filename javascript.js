@@ -99,8 +99,15 @@ if ((isAppPage || userAvatarImages.length) && sharedScriptUrl) {
     import(new URL("./firebase-config.js", sharedScriptUrl).href),
     import("https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js"),
     import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js"),
+    import(new URL("./modules/profile/profile-avatars.js", sharedScriptUrl).href),
   ])
-    .then(([{ auth, db }, { onAuthStateChanged }, { doc, getDoc, setDoc }]) => {
+    .then((modules) => {
+      const [
+        { auth, db },
+        { onAuthStateChanged },
+        { doc, getDoc, setDoc },
+        { getProfileAvatarUrl },
+      ] = modules;
       let themeWriteQueue = Promise.resolve();
       persistAccountTheme = (preference) => {
         if (!currentAppUser) {
@@ -176,13 +183,13 @@ if ((isAppPage || userAvatarImages.length) && sharedScriptUrl) {
           }
         }
 
-        const photoURL = accountData.photoURL || user.photoURL || "";
+        const avatarURL = getProfileAvatarUrl(accountData.avatarId);
         userAvatarImages.forEach((image) => {
           image.onerror = () => {
             image.onerror = null;
             image.src = image.dataset.fallbackAvatar;
           };
-          image.src = photoURL || image.dataset.fallbackAvatar;
+          image.src = avatarURL || image.dataset.fallbackAvatar;
         });
       });
     })
@@ -209,12 +216,30 @@ const sidebarToggle = document.getElementById("sidebar-toggle");
 
 if (sidebarToggle) {
   const mobileView = window.matchMedia("(max-width: 700px)");
+  const sidebar = document.getElementById("app-sidebar");
+  const sidebarButtons = document.querySelectorAll(
+    ".sidebar-collapse-button, .dashboard-mobile-menu",
+  );
+  const mobileMenuButton = document.querySelector(".dashboard-mobile-menu");
+
+  function updateSidebarButtons() {
+    sidebarButtons.forEach((button) => {
+      button.setAttribute("aria-expanded", String(sidebarToggle.checked));
+      button.setAttribute(
+        "aria-label",
+        mobileView.matches
+          ? (sidebarToggle.checked ? "Close navigation" : "Open navigation")
+          : (sidebarToggle.checked ? "Expand sidebar" : "Collapse sidebar"),
+      );
+    });
+  }
 
   function syncSidebar() {
     sidebarToggle.checked = mobileView.matches
       ? false
       : localStorage.getItem("sidebarCollapsed") === "true";
     document.documentElement.classList.add("sidebar-ready");
+    updateSidebarButtons();
   }
 
   syncSidebar();
@@ -222,6 +247,42 @@ if (sidebarToggle) {
   sidebarToggle.addEventListener("change", () => {
     if (!mobileView.matches) {
       localStorage.setItem("sidebarCollapsed", String(sidebarToggle.checked));
+    } else if (!sidebarToggle.checked) {
+      mobileMenuButton?.focus();
+    }
+    updateSidebarButtons();
+  });
+
+  sidebarButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const isOpening = !sidebarToggle.checked;
+      sidebarToggle.checked = isOpening;
+      sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
+
+      if (mobileView.matches) {
+        if (isOpening) {
+          sidebar?.querySelector(".sidebar-nav a")?.focus();
+        } else {
+          mobileMenuButton?.focus();
+        }
+      }
+    });
+  });
+
+  sidebar?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (mobileView.matches && sidebarToggle.checked) {
+        sidebarToggle.checked = false;
+        sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mobileView.matches && sidebarToggle.checked) {
+      sidebarToggle.checked = false;
+      sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
+      mobileMenuButton?.focus();
     }
   });
 
@@ -414,10 +475,6 @@ function initializeFloatingMenus() {
     {
       button: document.getElementById("nav-menu-button"),
       panel: document.getElementById("app-nav-menu"),
-    },
-    {
-      button: document.getElementById("account-menu-button"),
-      panel: document.getElementById("account-popover"),
     },
   ].filter(({ button, panel }) => button && panel);
 
