@@ -1,6 +1,7 @@
-import { auth, db } from "../../../firebase-config.js";
+import { app, auth, db } from "../../../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 import { collection, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, where } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-functions.js";
 
 const $ = (id) => document.getElementById(id);
 const rows = $("announcement-rows");
@@ -35,8 +36,9 @@ onAuthStateChanged(auth, async (user) => {
 
 async function loadStudentCount() {
   try {
-    const snapshot = await getCountFromServer(collection(db, "users"));
-    $("student-count").textContent = snapshot.data().count.toLocaleString();
+    const getStudentCount = httpsCallable(getFunctions(app), "getStudentCount");
+    const result = await getStudentCount();
+    $("student-count").textContent = Number(result.data.total).toLocaleString();
   } catch (error) {
     $("student-count").textContent = "Unavailable";
     console.error("Could not read users count", error);

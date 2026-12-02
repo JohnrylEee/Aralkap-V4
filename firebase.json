@@ -10,6 +10,11 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
+      "storage.rules",
+      "functions/**",
+      "tools/**",
+      "**/*.rules",
       "**/.*",
       "**/node_modules/**"
     ]

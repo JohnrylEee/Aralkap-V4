@@ -7,31 +7,43 @@ service cloud.firestore {
       return signedIn() && request.auth.token.role == 'super_admin';
     }
 
-    // Student profiles remain owner-accessible; administrators may read for counts/management.
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid
         && !request.resource.data.keys().hasAny(['role', 'admin', 'super_admin', 'customClaims']);
       allow update: if signedIn() && request.auth.uid == uid
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'admin', 'super_admin', 'customClaims']);
       allow delete: if false;
-      match /{subcollection}/{document=**} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
+      match /{subcollection}/{docId} {
+        allow read, write: if signedIn() && request.auth.uid == uid
+          && subcollection in ['tasks', 'transactions', 'reviewers', 'assistantSessions', 'activity'];
       }
     }
 
     match /announcements/{id} {
-      allow read: if resource.data.status == 'published' || admin();
-      allow create: if admin() && request.resource.data.status in ['draft', 'published'];
-      allow update: if admin() && request.resource.data.status in ['draft', 'published']
+      function validAnnouncement(data) {
+        return data.keys().hasOnly(['title', 'message', 'type', 'publishAt', 'expiresAt', 'status', 'createdAt', 'updatedAt', 'authorUid'])
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+          && data.message is string && data.message.size() > 0 && data.message.size() <= 10000
+          && data.type in ['Update', 'Maintenance', 'Important']
+          && data.status in ['draft', 'published']
+          && data.publishAt is timestamp && data.expiresAt is timestamp
+          && data.authorUid is string;
+      }
+      allow read: if (signedIn() && admin()) || (resource.data.status == 'published'
+        && resource.data.publishAt <= request.time && resource.data.expiresAt > request.time);
+      allow create: if admin() && validAnnouncement(request.resource.data)
+        && request.resource.data.authorUid == request.auth.uid;
+      allow update: if admin() && validAnnouncement(request.resource.data)
+        && request.resource.data.authorUid == resource.data.authorUid
         && (superAdmin() || resource.data.status != 'published'
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'type', 'publishAt', 'expiresAt', 'updatedAt', 'status']));
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdAt', 'authorUid']));
       allow delete: if superAdmin();
     }
 
     match /settings/maintenance {
       allow read: if true;
-      allow write: if superAdmin();
+      allow write: if false; // Changes are performed by the Super Admin callable Function.
     }
 
     match /{document=**} {

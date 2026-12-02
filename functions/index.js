@@ -8,6 +8,14 @@ const auth = getAuth();
 const db = getFirestore();
 const roles = new Set(['admin', 'super_admin']);
 
+exports.getStudentCount = onCall(async (request) => {
+  if (!request.auth || !roles.has(request.auth.token.role)) {
+    throw new HttpsError('permission-denied', 'Administrator access is required.');
+  }
+  const snapshot = await db.collection('users').count().get();
+  return { total: snapshot.data().count };
+});
+
 function requireSuperAdmin(request) {
   if (!request.auth || request.auth.token.role !== 'super_admin') {
     throw new HttpsError('permission-denied', 'Super Admin access is required.');
