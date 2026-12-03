@@ -24,11 +24,14 @@ const isAppPage = document.body.classList.contains("app-page");
 const themeChoices = isAppPage
   ? document.querySelectorAll("[data-theme-choice]")
   : [];
-const supportedThemes = new Set(["light", "dark", "system"]);
+const supportedThemes = new Set(["light", "dark"]);
 const storedThemePreference = localStorage.getItem("aralkap-theme");
 const themePreference = supportedThemes.has(storedThemePreference)
   ? storedThemePreference
   : "light";
+if (storedThemePreference === "system") {
+  localStorage.setItem("aralkap-theme", themePreference);
+}
 let themeChangedOnThisPage = false;
 let currentAppUser = null;
 let pendingThemePreference = null;
@@ -36,13 +39,7 @@ let persistAccountTheme = null;
 
 function applyTheme(preference) {
   if (!isAppPage) return;
-  const resolvedTheme =
-    preference === "system"
-      ? window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light"
-      : preference;
-  document.body.setAttribute("data-theme", resolvedTheme);
+  document.body.setAttribute("data-theme", preference);
   document.body.setAttribute("data-theme-preference", preference);
 }
 
@@ -79,18 +76,6 @@ window.addEventListener("storage", (event) => {
   applyTheme(event.newValue);
   updateThemeChoices(event.newValue);
 });
-
-const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-const updateSystemTheme = () => {
-  if (localStorage.getItem("aralkap-theme") === "system") {
-    applyTheme("system");
-  }
-};
-if (systemTheme.addEventListener) {
-  systemTheme.addEventListener("change", updateSystemTheme);
-} else if (systemTheme.addListener) {
-  systemTheme.addListener(updateSystemTheme);
-}
 
 const userAvatarImages = document.querySelectorAll("[data-user-avatar]");
 const sharedScriptUrl = document.currentScript?.src;
@@ -173,6 +158,12 @@ if ((isAppPage || userAvatarImages.length) && sharedScriptUrl) {
             localStorage.setItem("aralkap-theme", accountTheme);
             applyTheme(accountTheme);
             updateThemeChoices(accountTheme);
+          } else if (
+            accountDataLoaded &&
+            !themeChangedOnThisPage &&
+            accountTheme === "system"
+          ) {
+            persistAccountTheme(themePreference);
           } else if (
             accountDataLoaded &&
             !themeChangedOnThisPage &&

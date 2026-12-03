@@ -1,5 +1,5 @@
 import { auth } from "../../firebase-config.js";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import { onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
 const form = document.getElementById("login-form");
 const errorBox = document.getElementById("login-error");
@@ -10,10 +10,7 @@ onAuthStateChanged(auth, async (user) => {
     const token = await user.getIdTokenResult(true);
     const role = token.claims.role;
     if (role === "super_admin" || role === "admin") location.replace("dashboard.html");
-    else {
-      await signOut(auth);
-      errorBox.textContent = "This account does not have Admin Portal access.";
-    }
+    else location.replace("../dashboard.html?access=admin-required");
   } catch (error) {
     errorBox.textContent = error.message || "Could not verify administrator access.";
   }
@@ -30,8 +27,7 @@ form?.addEventListener("submit", async (event) => {
     const credential = await signInWithEmailAndPassword(auth, email, password);
     const token = await credential.user.getIdTokenResult(true);
     if (!["super_admin", "admin"].includes(token.claims.role)) {
-      await signOut(auth);
-      throw new Error("This account does not have Admin Portal access.");
+      return location.replace("../dashboard.html?access=admin-required");
     }
     location.replace("dashboard.html");
   } catch (error) {

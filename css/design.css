@@ -4750,6 +4750,9 @@ body.app-page[data-theme="dark"] .task-calendar-event {
 /* ICONS DARK MODE */
 .icon-darkmode{
   display: none;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 [data-theme = "dark"] .icon-darkmode{

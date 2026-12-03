@@ -25,7 +25,7 @@
             <a href="Pages/baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
             <a href="Pages/Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
             <a href="Pages/reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
-            <a href="Pages/quiz.html" class="nav-link"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
+            <a href="Pages/notifications.html" class="nav-link"><span class="dashboard-nav-glyph">&#128276;</span><span class="nav-text">Notifications</span><span class="notification-count" data-notification-count aria-live="polite" hidden></span></a>
         </nav>
 
         <div class="dashboard-sidebar-footer sidebar-footer">
@@ -138,7 +138,7 @@
             </section>
         </div>
 
-        <div class="dashboard-two-column dashboard-learning-grid">
+        <div class="dashboard-learning-grid">
             <section class="dashboard-section dashboard-module-card" id="dashboard-reviewers" aria-labelledby="dashboard-reviewers-title">
                 <div class="dashboard-section-heading dashboard-section-heading-compact">
                     <div>
@@ -153,31 +153,12 @@
                 </div>
                 <a class="dashboard-text-link" href="Pages/reviewer.html">Generate a new reviewer <span aria-hidden="true">→</span></a>
             </section>
-
-            <section class="dashboard-section dashboard-module-card dashboard-quiz-card" id="dashboard-quiz-studio" aria-labelledby="dashboard-quiz-title">
-                <div class="dashboard-section-heading dashboard-section-heading-compact">
-                    <div>
-                        <span class="dashboard-section-index">05 / PRACTICE</span>
-                        <h2 id="dashboard-quiz-title">Quiz Studio</h2>
-                        <p>Turn a saved reviewer into a practice session.</p>
-                    </div>
-                    <a class="dashboard-icon-link" href="Pages/quiz.html" aria-label="Create a quiz">↗</a>
-                </div>
-                <div class="dashboard-quiz-summary">
-                    <div><span>Available practice sources</span><strong id="dashboard-quiz-source-count">—</strong></div>
-                    <div><span>Last quiz score</span><strong id="dashboard-quiz-last-score">Not saved</strong></div>
-                </div>
-                <p class="dashboard-quiz-note">Quiz Studio currently creates temporary sessions and does not save past quizzes or scores.</p>
-                <div id="dashboard-quiz-list" class="dashboard-quiz-list" aria-live="polite">
-                    <p class="dashboard-loading">Loading practice sources…</p>
-                </div>
-                <a class="dashboard-button dashboard-button-primary dashboard-quiz-create" href="Pages/quiz.html">Create a quiz</a>
-            </section>
         </div>
     </main>
 
     <script src="javascript.js"></script>
     <script type="module" src="modules/dashboard/user-streak.js"></script>
     <script type="module" src="modules/dashboard/dashboard.js"></script>
+    <script type="module" src="modules/notifications/notifications.js"></script>
 </body>
 </html>

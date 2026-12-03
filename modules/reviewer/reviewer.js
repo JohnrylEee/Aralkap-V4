@@ -2,6 +2,7 @@ import { auth, db, geminiApiKey, geminiModel } from "../../firebase-config.js";
 import { hasCompleteStudentInformation } from "../student/student-information.js";
 import {
   onAuthStateChanged,
+  reload,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 import {
@@ -45,6 +46,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   try {
+    await reload(user);
     if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
       window.location.href = "../signup.html?signup=verify";
       return;
@@ -693,8 +695,6 @@ function renderStudySet(studySet) {
   const exportButton = createElement("button", "reviewer-action-button", "Export");
   exportButton.type = "button";
   exportButton.addEventListener("click", () => exportStudySet(studySet));
-  const quizLink = createElement("a", "reviewer-action-button", "Generate quiz");
-  quizLink.href = `quiz.html?reviewer=${encodeURIComponent(studySet.id || "")}`;
   const assistantButton = createElement("button", "reviewer-action-button", "Ask Acassistant");
   assistantButton.type = "button";
   assistantButton.addEventListener("click", () =>
@@ -703,7 +703,7 @@ function renderStudySet(studySet) {
       getStudySetContext(studySet).slice(0, 8000),
     ),
   );
-  toolbar.append(printButton, exportButton, quizLink, assistantButton);
+  toolbar.append(printButton, exportButton, assistantButton);
 
   const layout = createElement("div", "reviewer-layout");
   const sidebar = createElement("aside", "reviewer-sidebar");

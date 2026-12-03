@@ -182,6 +182,12 @@
           loginEmail.value.trim(),
           loginPassword.value
         );
+        const token = await credential.user.getIdTokenResult(true);
+        if (["super_admin", "admin"].includes(token.claims.role)) {
+          window.location.replace("admin/dashboard.html");
+          return;
+        }
+
         await reload(credential.user);
 
         if (!credential.user.emailVerified) {

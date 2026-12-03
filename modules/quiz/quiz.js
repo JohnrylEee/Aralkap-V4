@@ -3,6 +3,7 @@ import { hasCompleteStudentInformation } from "../student/student-information.js
 import { recordDailyActivity } from "../dashboard/user-streak.js";
 import {
   onAuthStateChanged,
+  reload,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 import {
@@ -40,6 +41,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   try {
+    await reload(user);
     if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
       window.location.href = "../signup.html?signup=verify";
       return;

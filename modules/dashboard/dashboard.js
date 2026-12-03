@@ -2,6 +2,7 @@ import { auth, db } from "../../firebase-config.js";
 import { hasCompleteStudentInformation } from "../student/student-information.js";
 import {
   onAuthStateChanged,
+  reload,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 import {
@@ -37,13 +38,19 @@ const elements = {
   budgetLabel: document.getElementById("dashboard-budget-label"),
   budgetBar: document.getElementById("dashboard-budget-bar"),
   reviewers: document.getElementById("dashboard-reviewer-list"),
-  quizCount: document.getElementById("dashboard-quiz-source-count"),
-  quizLastScore: document.getElementById("dashboard-quiz-last-score"),
-  quizzes: document.getElementById("dashboard-quiz-list"),
   streak: document.getElementById("dashboard-streak-count"),
   assistantForm: document.getElementById("dashboard-assistant-form"),
   assistantInput: document.getElementById("dashboard-assistant-input"),
 };
+
+const accessReason = new URLSearchParams(window.location.search).get("access");
+if (accessReason === "admin-required" || accessReason === "super-admin-required") {
+  const message = accessReason === "super-admin-required"
+    ? "Only Super Admins can open administrator management."
+    : "This account does not have Admin Portal access.";
+  window.showAppNotification?.("Admin page unavailable", message, "error");
+  window.history.replaceState(null, "", window.location.pathname);
+}
 
 document.querySelectorAll("[data-account-signout]").forEach((button) => {
   button.addEventListener("click", async () => {
@@ -69,8 +76,15 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   try {
+    const token = await user.getIdTokenResult(true);
+    if (["super_admin", "admin"].includes(token.claims.role)) {
+      window.location.replace("admin/dashboard.html");
+      return;
+    }
+
+    await reload(user);
     if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
-      window.location.href = "signup.html?signup=verify";
+      window.location.replace("signup.html?signup=verify");
       return;
     }
     currentUser = user;
@@ -140,7 +154,6 @@ async function loadReviewers() {
   const snapshot = await getDocs(reviewerQuery);
   const reviewers = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
   renderReviewers(reviewers);
-  renderQuizSources(reviewers);
 }
 
 async function loadAccountDetails() {
@@ -306,36 +319,6 @@ function renderReviewers(reviewers) {
   );
 }
 
-function renderQuizSources(reviewers) {
-  elements.quizCount.textContent = String(reviewers.length);
-  elements.quizLastScore.textContent = "Not saved";
-  if (!reviewers.length) {
-    elements.quizzes.replaceChildren(
-      emptyState("No practice sources yet", "Save a reviewer first, then use it to create a grounded practice quiz.", "Create a reviewer", "Pages/reviewer.html"),
-    );
-    return;
-  }
-  elements.quizzes.replaceChildren(
-    ...reviewers.slice(0, 3).map((reviewer) => {
-      const item = createElement("div", "dashboard-quiz-item");
-      const copy = document.createElement("div");
-      copy.append(createElement("strong", "", reviewer.title || "Study reviewer"));
-      copy.append(
-        createElement(
-          "small",
-          "",
-          [reviewer.subjectName || reviewer.subject, "Practice source"].filter(Boolean).join(" · "),
-        ),
-      );
-      const link = createElement("a", "dashboard-continue-link", "Start quiz");
-      link.href = `Pages/quiz.html?reviewer=${encodeURIComponent(reviewer.id)}`;
-      link.setAttribute("aria-label", `Start a quiz from ${reviewer.title || "reviewer"}`);
-      item.append(copy, link);
-      return item;
-    }),
-  );
-}
-
 function getReviewerSectionCount(reviewer) {
   let count = 0;
   if (reviewer.learningObjectives?.length) count += 1;
@@ -451,8 +434,6 @@ function showPanelError(panel, error) {
     elements.savings.textContent = "—";
   } else if (panel === "reviewers") {
     elements.reviewers.replaceChildren(createElement("p", "dashboard-status", copy));
-    elements.quizzes.replaceChildren(createElement("p", "dashboard-status", copy));
-    elements.quizCount.textContent = "—";
   } else if (panel === "account") {
     elements.streak.textContent = "—";
   }

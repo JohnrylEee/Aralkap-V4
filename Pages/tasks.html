@@ -33,7 +33,7 @@
             <a href="baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
             <a href="Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
             <a href="reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
-            <a href="quiz.html" class="nav-link"><span class="dashboard-nav-glyph">&#9635;</span><span class="nav-text">Quiz Studio</span></a>
+            <a href="notifications.html" class="nav-link"><span class="dashboard-nav-glyph">&#128276;</span><span class="nav-text">Notifications</span><span class="notification-count" data-notification-count aria-live="polite" hidden></span></a>
         </nav>
 
             <div class="sidebar-footer">
@@ -43,7 +43,7 @@
                 </a>
                 <a href="settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
                 <a href="../aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
-                <button class="nav-link logout-button" type="button">
+                <button class="nav-link logout-button" type="button" data-account-signout>
 
                     <span class="nav-icon logout-icon">
                         <img src="../Icons/logout.png" alt="Logout">
@@ -76,7 +76,7 @@
                         aria-label="Main navigation" hidden>
                         <a class="floating-menu-link" href="../dashboard.html"><span>⌂</span>Dashboard</a>
                         <a class="floating-menu-link" href="tasks.html"><span>✓</span>My Tasks</a>
-                        <a class="floating-menu-link" href="quiz.html"><span>▣</span>Quiz Studio</a>
+                        <a class="floating-menu-link" href="notifications.html"><span>&#128276;</span>Notifications<span class="notification-count" data-notification-count aria-live="polite" hidden></span></a>
                         <a class="floating-menu-link" href="reviewer.html"><span>✦</span>Reviewers</a>
                         <a class="floating-menu-link" href="baon-tracker.html"><span>₱</span>Baon Tracker</a>
                         <a class="floating-menu-link" href="Acassistant.html"><span>✦</span>Acassistant</a>
@@ -290,11 +290,12 @@
 
     <script src="../javascript.js"></script>  
     <script type="module" src="../modules/dashboard/user-streak.js"></script>
+    <script type="module" src="../modules/notifications/notifications.js"></script>
 
     <script type="module">
     import { auth, db } from "../firebase-config.js";
     import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
         collection,
         addDoc,
@@ -405,6 +406,7 @@
             return;
         }
         try {
+            await reload(user);
             if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
                 window.location.href = "../signup.html?signup=verify";
                 return;
