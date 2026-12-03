@@ -3,6 +3,7 @@ import { hasCompleteStudentInformation } from "../student/student-information.js
 import { recordDailyActivity } from "../dashboard/user-streak.js";
 import {
   onAuthStateChanged,
+  reload,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 import {
@@ -27,12 +28,12 @@ let activeIndex = 0;
 let answered = new Set();
 let score = 0;
 
-document
-  .querySelector("[data-account-signout]")
-  ?.addEventListener("click", async () => {
+document.querySelectorAll("[data-account-signout]").forEach((button) => {
+  button.addEventListener("click", async () => {
     await signOut(auth);
     window.location.href = "../login.html";
   });
+});
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -40,6 +41,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   try {
+    await reload(user);
     if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
       window.location.href = "../signup.html?signup=verify";
       return;
@@ -79,6 +81,10 @@ async function loadReviewers() {
       new Option(reviewer.title || "Study reviewer", reviewer.id),
     ),
   );
+  const requestedReviewerId = new URLSearchParams(window.location.search).get("reviewer");
+  if (reviewers.some((reviewer) => reviewer.id === requestedReviewerId)) {
+    reviewerSelect.value = requestedReviewerId;
+  }
 }
 
 form.addEventListener("submit", async (event) => {
@@ -122,7 +128,10 @@ form.addEventListener("submit", async (event) => {
 });
 
 async function generateQuestions(reviewer, count, intensity) {
-  const source = `Title: ${reviewer.title || "Study reviewer"}\nSummary: ${reviewer.summary || ""}\nKey points: ${(reviewer.keyPoints || []).join("\n- ")}\nTerms: ${(reviewer.terms || []).map((item) => `${item.term}: ${item.definition}`).join("\n")}`;
+  const sectionSource = (reviewer.sections || [])
+    .map((section) => `${section.heading || "Section"}\n${section.content || ""}\n${(section.bullets || []).join("\n")}`)
+    .join("\n\n");
+  const source = `Title: ${reviewer.title || "Study reviewer"}\nSummary: ${reviewer.summary || ""}\nKey points: ${(reviewer.keyPoints || []).join("\n- ")}\nTerms: ${(reviewer.terms || []).map((item) => `${item.term}: ${item.definition}`).join("\n")}\nSections:\n${sectionSource}`;
   const level =
     intensity === "intensive"
       ? "Make questions challenging and test connections and careful understanding."

@@ -21,39 +21,216 @@ window.showAppNotification = function (title, message, type = "info") {
 };
 
 const isAppPage = document.body.classList.contains("app-page");
-const themeButtons = isAppPage
-  ? document.querySelectorAll(".settings-theme-button")
+const themeChoices = isAppPage
+  ? document.querySelectorAll("[data-theme-choice]")
   : [];
+const supportedThemes = new Set(["light", "dark"]);
+const storedThemePreference = localStorage.getItem("aralkap-theme");
+const themePreference = supportedThemes.has(storedThemePreference)
+  ? storedThemePreference
+  : "light";
+if (storedThemePreference === "system") {
+  localStorage.setItem("aralkap-theme", themePreference);
+}
+let themeChangedOnThisPage = false;
+let currentAppUser = null;
+let pendingThemePreference = null;
+let persistAccountTheme = null;
 
-function applyTheme(theme) {
+function applyTheme(preference) {
   if (!isAppPage) return;
-  document.body.setAttribute("data-theme", theme);
+  document.body.setAttribute("data-theme", preference);
+  document.body.setAttribute("data-theme-preference", preference);
+}
+
+function updateThemeChoices(preference) {
+  themeChoices.forEach((choice) => {
+    choice.checked = choice.value === preference;
+  });
 }
 
 if (isAppPage) {
-  applyTheme(localStorage.getItem("aralkap-theme") || "light");
+  applyTheme(themePreference);
 }
 
-themeButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const currentTheme = document.body.getAttribute("data-theme");
-    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+themeChoices.forEach((choice) => {
+  choice.checked = choice.value === themePreference;
+  choice.addEventListener("change", () => {
+    if (!choice.checked || !supportedThemes.has(choice.value)) return;
 
-    localStorage.setItem("aralkap-theme", nextTheme);
-    applyTheme(nextTheme);
+    themeChangedOnThisPage = true;
+    localStorage.setItem("aralkap-theme", choice.value);
+    applyTheme(choice.value);
+    if (persistAccountTheme) {
+      persistAccountTheme(choice.value);
+    } else {
+      pendingThemePreference = choice.value;
+    }
   });
 });
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== "aralkap-theme" || !supportedThemes.has(event.newValue)) {
+    return;
+  }
+  applyTheme(event.newValue);
+  updateThemeChoices(event.newValue);
+});
+
+const userAvatarImages = document.querySelectorAll("[data-user-avatar]");
+const sharedScriptUrl = document.currentScript?.src;
+if ((isAppPage || userAvatarImages.length) && sharedScriptUrl) {
+  Promise.all([
+    import(new URL("./firebase-config.js", sharedScriptUrl).href),
+    import("https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js"),
+    import(new URL("./modules/profile/profile-avatars.js", sharedScriptUrl).href),
+  ])
+    .then((modules) => {
+      const [
+        { auth, db },
+        { onAuthStateChanged },
+        { doc, getDoc, setDoc },
+        { getProfileAvatarUrl },
+      ] = modules;
+      let themeWriteQueue = Promise.resolve();
+      persistAccountTheme = (preference) => {
+        if (!currentAppUser) {
+          pendingThemePreference = preference;
+          return;
+        }
+        const user = currentAppUser;
+        const savePreference = async () => {
+          if (localStorage.getItem("aralkap-theme") !== preference) return;
+          try {
+            await setDoc(
+              doc(db, "users", user.uid),
+              { appearance: { theme: preference } },
+              { merge: true },
+            );
+          } catch (error) {
+            console.error("Unable to save the account theme preference:", error);
+            window.showAppNotification?.(
+              "Theme preference not saved",
+              "Your theme was applied on this device but could not be saved to your account.",
+              "error",
+            );
+          }
+        };
+        themeWriteQueue = themeWriteQueue.then(savePreference, savePreference);
+      };
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) return;
+
+        currentAppUser = user;
+        let accountData = {};
+        let accountDataLoaded = false;
+        try {
+          const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+          accountData = profileSnapshot.exists() ? profileSnapshot.data() : {};
+          accountDataLoaded = true;
+        } catch (error) {
+          console.error("Unable to load account preferences:", error);
+          if (isAppPage) {
+            window.showAppNotification?.(
+              "Account preferences unavailable",
+              "Your saved theme could not be loaded. The device preference is still active.",
+              "error",
+            );
+          }
+          if (!isAppPage && userAvatarImages.length) {
+            window.showAppNotification?.(
+              "Profile photo unavailable",
+              "Your account photo could not be loaded.",
+              "error",
+            );
+          }
+        }
+
+        if (isAppPage) {
+          const accountTheme = accountData.appearance?.theme;
+          if (pendingThemePreference) {
+            const preference = pendingThemePreference;
+            pendingThemePreference = null;
+            persistAccountTheme(preference);
+          } else if (!themeChangedOnThisPage && supportedThemes.has(accountTheme)) {
+            localStorage.setItem("aralkap-theme", accountTheme);
+            applyTheme(accountTheme);
+            updateThemeChoices(accountTheme);
+          } else if (
+            accountDataLoaded &&
+            !themeChangedOnThisPage &&
+            accountTheme === "system"
+          ) {
+            persistAccountTheme(themePreference);
+          } else if (
+            accountDataLoaded &&
+            !themeChangedOnThisPage &&
+            !supportedThemes.has(accountTheme) &&
+            supportedThemes.has(storedThemePreference)
+          ) {
+            persistAccountTheme(storedThemePreference);
+          }
+        }
+
+        const avatarURL = getProfileAvatarUrl(accountData.avatarId);
+        userAvatarImages.forEach((image) => {
+          image.onerror = () => {
+            image.onerror = null;
+            image.src = image.dataset.fallbackAvatar;
+          };
+          image.src = avatarURL || image.dataset.fallbackAvatar;
+        });
+      });
+    })
+    .catch((error) => {
+      console.error("Unable to initialize account preferences:", error);
+      if (isAppPage) {
+        window.showAppNotification?.(
+          "Account preferences unavailable",
+          "Your account theme could not be synchronized. The device preference is still active.",
+          "error",
+        );
+      }
+      if (!isAppPage && userAvatarImages.length) {
+        window.showAppNotification?.(
+          "Profile photo unavailable",
+          "Your account photo could not be loaded.",
+          "error",
+        );
+      }
+    });
+}
 
 const sidebarToggle = document.getElementById("sidebar-toggle");
 
 if (sidebarToggle) {
   const mobileView = window.matchMedia("(max-width: 700px)");
+  const sidebar = document.getElementById("app-sidebar");
+  const sidebarButtons = document.querySelectorAll(
+    ".sidebar-collapse-button, .dashboard-mobile-menu",
+  );
+  const mobileMenuButton = document.querySelector(".dashboard-mobile-menu");
+
+  function updateSidebarButtons() {
+    sidebarButtons.forEach((button) => {
+      button.setAttribute("aria-expanded", String(sidebarToggle.checked));
+      button.setAttribute(
+        "aria-label",
+        mobileView.matches
+          ? (sidebarToggle.checked ? "Close navigation" : "Open navigation")
+          : (sidebarToggle.checked ? "Expand sidebar" : "Collapse sidebar"),
+      );
+    });
+  }
 
   function syncSidebar() {
     sidebarToggle.checked = mobileView.matches
       ? false
       : localStorage.getItem("sidebarCollapsed") === "true";
     document.documentElement.classList.add("sidebar-ready");
+    updateSidebarButtons();
   }
 
   syncSidebar();
@@ -61,6 +238,42 @@ if (sidebarToggle) {
   sidebarToggle.addEventListener("change", () => {
     if (!mobileView.matches) {
       localStorage.setItem("sidebarCollapsed", String(sidebarToggle.checked));
+    } else if (!sidebarToggle.checked) {
+      mobileMenuButton?.focus();
+    }
+    updateSidebarButtons();
+  });
+
+  sidebarButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const isOpening = !sidebarToggle.checked;
+      sidebarToggle.checked = isOpening;
+      sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
+
+      if (mobileView.matches) {
+        if (isOpening) {
+          sidebar?.querySelector(".sidebar-nav a")?.focus();
+        } else {
+          mobileMenuButton?.focus();
+        }
+      }
+    });
+  });
+
+  sidebar?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (mobileView.matches && sidebarToggle.checked) {
+        sidebarToggle.checked = false;
+        sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mobileView.matches && sidebarToggle.checked) {
+      sidebarToggle.checked = false;
+      sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
+      mobileMenuButton?.focus();
     }
   });
 
@@ -253,10 +466,6 @@ function initializeFloatingMenus() {
     {
       button: document.getElementById("nav-menu-button"),
       panel: document.getElementById("app-nav-menu"),
-    },
-    {
-      button: document.getElementById("account-menu-button"),
-      panel: document.getElementById("account-popover"),
     },
   ].filter(({ button, panel }) => button && panel);
 

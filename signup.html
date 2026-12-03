@@ -312,7 +312,7 @@
         let activeCollegeIndex = -1;
 
         const verificationActionSettings = {
-        url: "https://aralkap-c07de.web.app/signup.html?signup=verify"
+            url: "https://aralkap-c07de.web.app/signup.html?signup=verify"
         };
 
         function closeCollegeSuggestions() {
@@ -471,6 +471,22 @@
             accountReady = true;
         }
 
+        function getSignupErrorMessage(error) {
+            if (error.code === "auth/email-already-in-use") {
+                return "This email already has an account. Go back and log in to continue signup.";
+            }
+            if (error.code === "auth/network-request-failed") {
+                return "Could not reach Firebase Authentication. Check your internet connection and try again.";
+            }
+            if (error.code === "unavailable") {
+                return "Could not reach Firebase Firestore. Check your connection and try again.";
+            }
+            if (error.code === "permission-denied") {
+                return "Firestore denied the student profile. Verify the account information and try again. Contact support if the problem continues.";
+            }
+            return error.message || "Signup could not be completed. Please try again.";
+        }
+
         function populateSignupForms(profile) {
             userFullNameInput.value = profile.fullName || "";
             userAgeInput.value = profile.age === undefined || profile.age === null ? "" : profile.age;
@@ -524,13 +540,20 @@
                 }
 
                 newUser = user;
-                showVerification(user);
                 try {
+                    const token = await user.getIdTokenResult(true);
+                    if (["super_admin", "admin"].includes(token.claims.role)) {
+                        window.location.replace("admin/dashboard.html");
+                        return;
+                    }
+
+                    showVerification(user);
                     await reload(user);
                     if (user.emailVerified) {
                         await showSignupCompletionStep(user);
                     }
                 } catch (error) {
+                    showVerification(user);
                     verificationMessage.textContent = error.message;
                     verificationMessage.style.color = "#d93025";
                 }
@@ -728,9 +751,10 @@
 
                 showAccountReady();
             } catch (error) {
-                studentInfoMessage.textContent = error.code === "auth/email-already-in-use"
-                    ? "This email already has an account. Go back and log in to continue signup."
-                    : error.message;
+                console.error("[AralKap signup] Registration failed.", {
+                    code: error.code || "unknown"
+                });
+                studentInfoMessage.textContent = getSignupErrorMessage(error);
                 studentInfoMessage.style.color = "#d93025";
             }
         });

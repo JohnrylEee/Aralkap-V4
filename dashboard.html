@@ -1,454 +1,164 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f7fb">
     <title>AralKap | Dashboard</title>
     <link rel="stylesheet" href="css/design.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body class="dashboard-page app-page">
-
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
 
-    <aside class="sidebar">
-        <label for="sidebar-toggle" class="sidebar-collapse-button">☰</label>
+    <aside class="sidebar dashboard-sidebar" id="app-sidebar" aria-label="Dashboard sidebar">
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"></button>
+        <a class="dashboard-brand" href="dashboard.html" aria-label="AralKap dashboard">
+            <img src="Icons/blue.svg" class="blue-icon" alt="">
+            <img src="Icons/white.svg" class="white-icon" alt="">
+            <span>AralKap<small>STUDENT COMPANION</small></span>
+        </a>
 
-        <div class="brand">
-            <a href="dashboard.html" class="landing-brand">
-                <img src="Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                <img src="Icons/white.svg" class="white-icon" alt="AralKap Logo">
-                <h2>AralKap</h2>
-            </a>
-            <p>Your Student Companion</p>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="Main navigation">
-            <a href="dashboard.html" class="nav-link active">
-                <img src="Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">Dashboard</span>
-            </a>
-            <a href="Pages/tasks.html" class="nav-link">
-                <img src="Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/todo.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">My Tasks</span>
-            </a>
-            <a href="Pages/baon-tracker.html" class="nav-link">
-                <img src="Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">Baon Tracker</span>
-            </a>
-            <a href="Pages/Acassistant.html" class="nav-link">
-                <img src="Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="">
-                <img src="Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="">
-                <span class="nav-text">Acassistant</span>
-            </a>
+        <nav class="sidebar-nav dashboard-sidebar-nav" aria-label="Main navigation">
+            <a href="dashboard.html" class="nav-link active" aria-current="page"><span class="dashboard-nav-glyph">&#9632;</span><span class="nav-text">Dashboard</span></a>
+            <a href="Pages/tasks.html#task-list-section" class="nav-link"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
+            <a href="Pages/baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
+            <a href="Pages/Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
+            <a href="Pages/reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
+            <a href="Pages/notifications.html" class="nav-link"><span class="dashboard-nav-glyph">&#128276;</span><span class="nav-text">Notifications</span><span class="notification-count" data-notification-count aria-live="polite" hidden></span></a>
         </nav>
 
-        <div class="sidebar-footer">
-            <button type="button" id="account-signout-button" class="nav-link logout-button">
-                <span class="nav-icon logout-icon"><img src="Icons/logout.png" alt=""></span>
+        <div class="dashboard-sidebar-footer sidebar-footer">
+            <a class="sidebar-profile-link" href="Pages/profile.html">
+                <img data-user-avatar data-fallback-avatar="Icons/user.png" src="Icons/user.png" alt="">
+                <span class="nav-text">My Profile</span>
+            </a>
+            <a href="Pages/settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
+            <a href="aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
+            <button type="button" class="nav-link logout-button" data-account-signout>
+                <span class="nav-icon logout-icon"><img src="Icons/logout.png" alt="Logout"></span>
                 <span class="nav-text">Logout</span>
             </button>
         </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-        <label for="sidebar-toggle" class="mobile-sidebar-overlay"></label>
+    <main class="main-content dashboard-main">
+        <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
 
-    <header class="dashboard-header">
-
-        <!-- LEFT: NAVIGATION AND PAGE TITLE -->
-        <div class="header-leading">
-            <div class="menu-anchor">
-                <button class="menu-trigger" id="nav-menu-button" type="button"
-                    aria-label="Open navigation" aria-haspopup="true"
-                    aria-expanded="false" aria-controls="app-nav-menu">
-                    <span></span><span></span><span></span>
-                </button>
-                <nav class="floating-menu nav-popover" id="app-nav-menu"
-                    aria-label="Main navigation" hidden>
-                    <a class="floating-menu-link" href="dashboard.html"><span>⌂</span>Dashboard</a>
-                    <a class="floating-menu-link" href="Pages/tasks.html"><span>✓</span>My Tasks</a>
-                    <a class="floating-menu-link" href="Pages/quiz.html"><span>▣</span>Quiz Studio</a>
-                    <a class="floating-menu-link" href="Pages/reviewer.html"><span>✦</span>Reviewers</a>
-                    <a class="floating-menu-link" href="Pages/baon-tracker.html"><span>₱</span>Baon Tracker</a>
-                    <a class="floating-menu-link" href="Pages/Acassistant.html"><span>✦</span>Acassistant</a>
-                </nav>
+        <header class="dashboard-header">
+            <div class="header-leading">
+                <button type="button" class="dashboard-mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar">☰</button>
+                <div class="header-title">
+                    <p class="dashboard-eyebrow">YOUR STUDENT SPACE</p>
+                    <h1 id="dashboard-welcome-heading">Welcome back, Student</h1>
+                    <p id="dashboard-current-date">Your day, organized in one place.</p>
+                </div>
             </div>
-
-            <div class="header-title">
-                <h1>Dashboard</h1>
-                <p>Welcome to your student hub!</p>
+            <div class="header-actions">
+                <div class="dashboard-streak-chip" aria-label="Current study streak">
+                    <span aria-hidden="true">✦</span>
+                    <strong id="dashboard-streak-count">0</strong>
+                    <span>day streak</span>
+                </div>
+                <div class="profile-button" aria-hidden="true">
+                    <img data-user-avatar data-fallback-avatar="Icons/user.png" src="Icons/user.png" alt="">
+                </div>
             </div>
+        </header>
 
+        <div class="dashboard-three-column dashboard-main-grid">
+            <section class="dashboard-section dashboard-module-card dashboard-todo-section" id="dashboard-todo" aria-labelledby="dashboard-todo-title">
+                <div class="dashboard-section-heading">
+                    <div>
+                        <span class="dashboard-section-index">01 / TODAY</span>
+                        <h2 id="dashboard-todo-title">To-do</h2>
+                        <p>Your priorities for today, pulled from your task list.</p>
+                    </div>
+                    <a class="dashboard-button dashboard-button-primary" href="Pages/tasks.html?create=todo">+ Add today’s to-do</a>
+                </div>
+                <div class="dashboard-todo-progress">
+                    <div class="dashboard-progress-copy"><strong id="dashboard-todo-progress-label">Loading today’s progress…</strong><span id="dashboard-todo-progress-count"></span></div>
+                    <div class="dashboard-progress-track" role="progressbar" aria-label="Today's tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="dashboard-todo-progress-bar"></span>
+                    </div>
+                </div>
+                <div id="dashboard-todo-list" class="dashboard-todo-list" aria-live="polite">
+                    <p class="dashboard-loading">Loading today’s to-do list…</p>
+                </div>
+                <p id="dashboard-todo-status" class="dashboard-status" role="status" hidden></p>
+            </section>
+            <section class="dashboard-section dashboard-module-card dashboard-pera-card" id="dashboard-pera" aria-labelledby="dashboard-pera-title">
+                <div class="dashboard-section-heading dashboard-section-heading-compact">
+                    <div>
+                        <span class="dashboard-section-index">02 / MONEY</span>
+                        <h2 id="dashboard-pera-title">Baon Tracker</h2>
+                        <p>Your allowance and spending this month.</p>
+                    </div>
+                    <a class="dashboard-icon-link dashboard-peso-icon" href="Pages/baon-tracker.html" aria-label="Open Baon Tracker">₱</a>
+                </div>
+                <div class="dashboard-money-hero">
+                    <span>Remaining baon</span>
+                    <strong id="dashboard-money-remaining">Loading…</strong>
+                    <small id="dashboard-money-period">Current active allowance minus this month’s expenses</small>
+                </div>
+                <div class="dashboard-money-stats">
+                    <div><span>Allowance received this month</span><strong id="dashboard-money-allowance">—</strong></div>
+                    <div><span>Expenses this month</span><strong id="dashboard-money-expenses">—</strong></div>
+                    <div><span>Savings recorded</span><strong id="dashboard-money-savings">—</strong></div>
+                </div>
+                <div class="dashboard-budget">
+                    <div class="dashboard-progress-copy"><strong>Monthly allowance used</strong><span id="dashboard-budget-label">—</span></div>
+                    <div class="dashboard-progress-track" role="progressbar" aria-label="Monthly allowance used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="dashboard-budget-bar"></span>
+                    </div>
+                </div>
+                <p id="dashboard-pera-status" class="dashboard-status" role="status" hidden></p>
+            </section>
+            <section class="dashboard-section dashboard-module-card dashboard-assistant-section" id="dashboard-acassistant" aria-labelledby="dashboard-assistant-title">
+                <div class="dashboard-assistant-brand">
+                    <div class="dashboard-assistant-icon"><img src="Icons/aralkapAI-lightmode.webp" alt=""></div>
+                    <div>
+                        <span class="dashboard-section-index">03 / LEARN WITH AI</span>
+                        <h2 id="dashboard-assistant-title">Acassistant</h2>
+                        <p>Hi! What are you working through today? I can help you study, code, and prepare.</p>
+                    </div>
+                    <a class="dashboard-button dashboard-button-secondary dashboard-assistant-open" href="Pages/Acassistant.html">Open Acassistant <span aria-hidden="true">↗</span></a>
+                </div>
+                <form id="dashboard-assistant-form" class="dashboard-assistant-form">
+                    <label class="sr-only" for="dashboard-assistant-input">Message Acassistant</label>
+                    <input id="dashboard-assistant-input" type="text" maxlength="500" placeholder="Ask a study question…" autocomplete="off" required>
+                    <button class="dashboard-button dashboard-button-primary" type="submit">Send <span aria-hidden="true">→</span></button>
+                </form>
+                <div class="dashboard-prompt-list" aria-label="Suggested prompts">
+                    <button type="button" data-assistant-prompt="Explain a difficult topic in simple steps.">Explain a difficult topic</button>
+                    <button type="button" data-assistant-prompt="Help me solve a programming problem step by step.">Help me with programming</button>
+                    <button type="button" data-assistant-prompt="Summarize my lesson into the most important ideas.">Summarize my lesson</button>
+                    <button type="button" data-assistant-prompt="Help me prepare a focused study plan for an examination.">Prepare for an examination</button>
+                </div>
+            </section>
         </div>
 
-        <!-- RIGHT: ACTIONS AND ACCOUNT -->
-        <div class="header-actions">
-
-            <div class="account-menu-anchor">
-                <button class="profile-button" id="account-menu-button" type="button"
-                    aria-label="Open account menu" aria-haspopup="true"
-                    aria-expanded="false" aria-controls="account-popover">
-                    <img src="Icons/user.png" alt="">
-                </button>
-                <div class="floating-menu account-popover" id="account-popover" hidden>
-                    <div class="account-menu-summary">
-                        <strong>Your AralKap account</strong>
-                        <small>Profile and preferences</small>
-                    </div>
-                    <div class="menu-divider"></div>
-                    <a class="floating-menu-link" href="Pages/profile.html"><span>◉</span>My profile</a>
-                    <a class="floating-menu-link" href="Pages/profile.html#settings"><span>⚙</span>Settings</a>
-                    <a class="floating-menu-link" href="aboutus.html"><span>ⓘ</span>About</a>
-                    <div class="menu-divider"></div>
-                    <button class="floating-menu-link signout-link" type="button"
-                        data-account-signout data-close-menu><span>↪</span>Sign out</button>
-                </div>
-            </div>
-
-    </div>
-
-</header>
-
-        <!-- WELCOME -->
-        <section class="welcome-section">
-            <img src="Icons/acassistant.gif"alt="Acassistant" class="welcome-gif">
-            <img src="Icons/acassistant-white.gif" alt="Acassistant" class="welcome-gif-dark">
-
-            <div>
-            <h2>Welcome back, Student!</h2>
-            <p>Stay organized, manage your tasks, and keep track of your baon.</p>
-            </div>
-
-             
-
-            
-        </section>
-
-
-        <!-- SUMMARY CARDS -->
-        <section class="summary-cards">
-
-            <article class="summary-card blue-card">
-                <img src="Icons/summary-todo.gif" class="summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="Icons/summary-todo-white.gif" class="summary-icon icon-darkmode" alt="Todo-Icon">
-                <div>
-                    <h3>Total Tasks</h3>
-                    <p class="card-number">0</p>
-                    <span>Tasks in your list</span>
-                </div>
-            </article>
-
-            <article class="summary-card blue-card">
-               <img src="Icons/summary-completed-todo-blue.gif" class="summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="Icons/summary-completed-todo-white.gif" class="summary-icon icon-darkmode" alt="Todo-Icon">
-                <div>
-                    <h3>Completed Tasks</h3>
-                    <p class="card-number">0</p>
-                    <span>Tasks finished</span>
-                </div>
-            </article>
-
-            <article class="summary-card blue-card">
-               <img src="Icons/summary-pending-blue.gif" class="summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="Icons/summary-pending-white.gif" class="summary-icon icon-darkmode" alt="Todo-Icon">
-                <div>
-                    <h3>Pending Tasks</h3>
-                    <p class="card-number">0</p>
-                    <span>Tasks remaining</span>
-                </div>
-            </article>
-
-            <article class="summary-card blue-card">
-                <img src="Icons/summary-baon-blue.gif" class="summary-icon icon-lightmode" alt="Todo-Icon">
-                <img src="Icons/summary-baon-white.gif" class="summary-icon icon-darkmode" alt="Todo-Icon">
-                <div>
-                    <h3>Remaining Baon</h3>
-                    <p class="card-number">₱0</p>
-                    <span>Available balance</span>
-                </div>
-            </article>
-
-        </section>
-
-        <section class="content-card dashboard-streak-card" aria-label="Study streak and rewards">
-            <div class="streak-overview">
-                <div class="streak-overview-copy">
-                    <span class="streak-card-kicker">YOUR DAILY PROGRESS</span>
-                    <h2><span id="dashboard-streak-count">0</span><small> days</small></h2>
-                    <p>Log in daily to keep your streak alive.</p>
-                </div>
-                <span class="streak-card-badge" aria-hidden="true">🔥</span>
-            </div>
-            <div class="streak-stats">
-                <div class="streak-stat"><span>Longest streak</span><strong id="dashboard-streak-longest">0 days</strong></div>
-                <div class="streak-stat"><span>Active days</span><strong id="dashboard-streak-total">0</strong></div>
-            </div>
-            <div class="streak-reward-progress">
-                <div class="streak-progress-copy"><strong>Next reward</strong><span id="dashboard-streak-reward">3-day badge</span></div>
-                <div class="streak-progress-track" role="progressbar" aria-label="Progress to next streak badge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="dashboard-streak-progress"></span></div>
-            </div>
-            <div class="streak-earned-area"><span>Earned badges</span><div id="dashboard-streak-badges" class="streak-badge-list" aria-label="Earned study badges"></div></div>
-        </section>
-
-       
-        <section class="dashboard-grid">
-
-            <!-- UPCOMING TASKS -->
-            <article class="content-card upcoming-card">
-
-                <div class="empty-state">
-                    <h3>No upcoming tasks</h3>
-                    <p>Your upcoming tasks will appear here.</p>
-                </div>
-
-            </article>
-
-
-            <!-- BAON OVERVIEW -->
-            <article class="content-card baon-card">
-
-                <div class="section-heading">
+        <div class="dashboard-learning-grid">
+            <section class="dashboard-section dashboard-module-card" id="dashboard-reviewers" aria-labelledby="dashboard-reviewers-title">
+                <div class="dashboard-section-heading dashboard-section-heading-compact">
                     <div>
-                        <span class="heading-icon">▣</span>
-                        <h2>Baon Overview</h2>
+                        <span class="dashboard-section-index">04 / REVIEW</span>
+                        <h2 id="dashboard-reviewers-title">Reviewer</h2>
+                        <p>Pick up where your last study session left off.</p>
                     </div>
-
-                    <span class="month-label">This Month</span>
+                    <a class="dashboard-icon-link" href="Pages/reviewer.html" aria-label="Generate a reviewer">+</a>
                 </div>
-
-                <div class="baon-content">
-
-                    <div class="donut-chart">
-                        <div class="donut-inner">
-                            <strong>₱0</strong>
-                            <span>Remaining</span>
-                        </div>
-                    </div>
-
-                    <div class="baon-details">
-
-                        <div class="baon-row">
-                            <span><i class="legend spent"></i>Spent</span>
-                            <strong>₱0</strong>
-                        </div>
-
-                        <div class="baon-row">
-                            <span><i class="legend remaining"></i>Remaining</span>
-                            <strong>₱0</strong>
-                        </div>
-
-                        <div class="baon-total">
-                            <span>Total Allowance</span>
-                            <strong>₱0</strong>
-                        </div>
-
-                    </div>
-
+                <div id="dashboard-reviewer-list" class="dashboard-reviewer-list" aria-live="polite">
+                    <p class="dashboard-loading">Loading your reviewers…</p>
                 </div>
-
-                <div class="money-tip">
-                    <span class="tip-icon">💡</span>
-                    <div>
-                        <h3>Money Tip!</h3>
-                        <p>Try to save at least 20% of your baon for emergencies.</p>
-                    </div>
-                </div>
-
-            </article>
-
-        </section>
-
-
-        <!-- MOTIVATIONAL BANNER -->
-        <section class="motivation-banner">
-
-            <div class="motivation-emoji">🌟</div>
-
-            <div class="motivation-text">
-                <h2>Keep going, student!</h2>
-                <p>Small steps every day lead to big achievements.</p>
-            </div>
-
-            <a href="Pages/Acassistant.html" class="assistant-button">
-                ✦ Open Acassistant →
-            </a>
-
-        </section>
-
+                <a class="dashboard-text-link" href="Pages/reviewer.html">Generate a new reviewer <span aria-hidden="true">→</span></a>
+            </section>
+        </div>
     </main>
 
-        <script src="javascript.js"></script>
-        <script type="module" src="modules/dashboard/user-streak.js"></script>
-
-        <script type="module">
-        import { auth, db } from "./firebase-config.js";
-        import { hasCompleteStudentInformation } from "./modules/student/student-information.js";
-        import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-        import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
-
-        function showStreak(streak = {}) {
-            const count = document.getElementById("dashboard-streak-count");
-            const days = streak.currentStreak || 0;
-            if (count) count.textContent = String(days);
-            const longest = document.getElementById("dashboard-streak-longest");
-            if (longest) longest.textContent = `${streak.longestStreak || 0} days`;
-            const total = document.getElementById("dashboard-streak-total");
-            if (total) total.textContent = String(streak.totalActiveDays || 0);
-            const milestones = [3, 7, 30];
-            const next = milestones.find((milestone) => days < milestone);
-            const reward = document.getElementById("dashboard-streak-reward");
-            if (reward) reward.textContent = next ? `${next}-day badge · ${Math.max(0, next - days)} to go` : "All badges earned!";
-            const previous = next === 3 ? 0 : next === 7 ? 3 : 7;
-            const progressValue = next ? Math.max(0, Math.min(100, ((days - previous) / (next - previous)) * 100)) : 100;
-            const progress = document.getElementById("dashboard-streak-progress");
-            if (progress) progress.style.width = `${progressValue}%`;
-            const progressTrack = progress?.parentElement;
-            if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(Math.round(progressValue)));
-            const badgeList = document.getElementById("dashboard-streak-badges");
-            if (badgeList) {
-                badgeList.replaceChildren();
-                (streak.earnedBadges || []).forEach((badge) => {
-                    const label = document.createElement("span");
-                    label.className = "streak-earned-badge";
-                    const badgeDays = badge.replace("streak-", "");
-                    label.textContent = `🔥 ${badgeDays}-day badge`;
-                    label.setAttribute("aria-label", `${badgeDays}-day streak badge`);
-                    badgeList.append(label);
-                });
-            }
-        }
-        window.addEventListener("aralkap:streak-updated", (event) => showStreak(event.detail));
-
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                window.location.href = "login.html";
-                return;
-            }
-
-            try {
-                await reload(user);
-                if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
-                    window.location.href = "signup.html?signup=verify";
-                    return;
-                }
-            } catch (error) {
-                console.error("Error verifying student information:", error);
-                const headerMessage = document.querySelector(".header-title p");
-                if (headerMessage) {
-                    headerMessage.textContent = "Unable to verify your student information. Please refresh to try again.";
-                }
-                return;
-            }
-
-            const welcomeHeading = document.querySelector(".welcome-section h2");
-            const fallbackName = user.email.split("@")[0];
-            if (welcomeHeading) {
-                welcomeHeading.textContent = `Welcome back, ${fallbackName}!`;
-            }
-
-            try {
-                const streakSnap = await getDoc(doc(db, "users", user.uid, "activity", "streak"));
-                if (streakSnap.exists()) showStreak(streakSnap.data());
-
-                // 1. Load User Profile & Baon Balance
-                const userRef = doc(db, "users", user.uid);
-                const userSnap = await getDoc(userRef);
-
-                if (userSnap.exists()) {
-                    const userData = userSnap.data();
-                    if (userData.fullName && welcomeHeading) {
-                        welcomeHeading.textContent = `Welcome back, ${userData.fullName}!`;
-                    }
-
-                    const remaining = Number(userData.allowanceBalance || 0);
-                    const totalAllowance = Number(userData.totalAllowance || remaining);
-                    const spent = Number(userData.spentAllowance || 0);
-
-                    const cardNumbers = document.querySelectorAll(".card-number");
-                    if (cardNumbers[3]) cardNumbers[3].textContent = `₱${remaining}`;
-
-                    const donutRemaining = document.querySelector(".donut-inner strong");
-                    const baonRows = document.querySelectorAll(".baon-row strong");
-                    const baonTotal = document.querySelector(".baon-total strong");
-
-                    if (donutRemaining) donutRemaining.textContent = `₱${remaining}`;
-                    if (baonRows[0]) baonRows[0].textContent = `₱${spent}`;
-                    if (baonRows[1]) baonRows[1].textContent = `₱${remaining}`;
-                    if (baonTotal) baonTotal.textContent = `₱${totalAllowance}`;
-                }
-
-                // 2. Load Tasks & Render Upcoming Tasks Card
-                const tasksSnap = await getDocs(collection(db, "users", user.uid, "tasks"));
-                let totalTasks = 0;
-                let completedTasks = 0;
-                const pendingList = [];
-
-                tasksSnap.forEach((taskDoc) => {
-                    const data = taskDoc.data();
-                    totalTasks++;
-                    if (data.completed === true || data.status === "Completed") {
-                        completedTasks++;
-                    } else {
-                        pendingList.push(data);
-                    }
-                });
-
-                const pendingTasks = totalTasks - completedTasks;
-                const cardNumbers = document.querySelectorAll(".card-number");
-                if (cardNumbers[0]) cardNumbers[0].textContent = totalTasks;
-                if (cardNumbers[1]) cardNumbers[1].textContent = completedTasks;
-                if (cardNumbers[2]) cardNumbers[2].textContent = pendingTasks;
-
-                // Populate the Upcoming Tasks box
-                const upcomingCard = document.querySelector(".upcoming-card");
-                if (upcomingCard && pendingList.length > 0) {
-                    pendingList.sort((a, b) => (a.dueDate || "").localeCompare(b.dueDate || ""));
-                    const topTasks = pendingList.slice(0, 5);
-
-                    upcomingCard.innerHTML = `
-                        <div class="section-heading" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                            <div>
-                                <span class="heading-icon">📅</span>
-                                <h2 style="display:inline; margin-left:0.4rem;">Upcoming Tasks</h2>
-                            </div>
-                            <a href="Pages/tasks.html" style="font-size:0.9rem; font-weight:600;">View all →</a>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                            ${topTasks.map(t => `
-                                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; border-radius:10px; border:1px solid rgba(128,128,128,0.2);">
-                                    <div>
-                                        <strong style="display:block;">${t.title}</strong>
-                                        <small style="opacity:0.75;">📁 ${t.category || "Task"} · ⚡ ${t.priority || "Medium"}</small>
-                                    </div>
-                                    <span style="font-size:0.85rem; opacity:0.85;">📅 ${t.dueDate || "No due date"}</span>
-                                </div>
-                            `).join("")}
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error("Error loading dashboard data:", error);
-            }
-        });
-
-        // 3. Logout Handler
-        const logoutBtn = document.querySelector("[data-account-signout]");
-        if (logoutBtn) {
-            logoutBtn.addEventListener("click", async () => {
-                try {
-                    await signOut(auth);
-                    window.location.href = "login.html";
-                } catch (error) {
-                    alert("Logout failed: " + error.message);
-                }
-            });
-        }
-    </script>   
-    
+    <script src="javascript.js"></script>
+    <script type="module" src="modules/dashboard/user-streak.js"></script>
+    <script type="module" src="modules/dashboard/dashboard.js"></script>
+    <script type="module" src="modules/notifications/notifications.js"></script>
 </body>
 </html>
