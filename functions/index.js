@@ -1,13 +1,23 @@
+const { createHash, randomUUID } = require('node:crypto');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { defineSecret } = require('firebase-functions/params');
 const functionsV1 = require('firebase-functions/v1');
+const nodemailer = require('nodemailer');
+const { getTomorrowManilaDate } = require('./task-reminder-date');
 
 initializeApp();
 const auth = getAuth();
 const db = getFirestore();
 const roles = new Set(['admin', 'super_admin']);
+const taskEmailSmtpHost = defineSecret('TASK_EMAIL_SMTP_HOST');
+const taskEmailSmtpPort = defineSecret('TASK_EMAIL_SMTP_PORT');
+const taskEmailSmtpUser = defineSecret('TASK_EMAIL_SMTP_USER');
+const taskEmailSmtpPassword = defineSecret('TASK_EMAIL_SMTP_PASSWORD');
+const taskEmailFrom = defineSecret('TASK_EMAIL_FROM');
 
 exports.getStudentCount = onCall({ region: 'us-central1' }, async (request) => {
   if (!request.auth) {
@@ -420,4 +430,151 @@ exports.setMaintenanceMode = onCall({ region: 'us-central1' }, async (request) =
   }
   await db.doc('settings/maintenance').set({ enabled, message: message.trim(), updatedAt: FieldValue.serverTimestamp(), updatedBy: request.auth.uid }, { merge: true });
   return { success: true };
+});
+
+async function claimTaskReminder(uid, taskId, dueDate) {
+  const reminderId = createHash('sha256')
+    .update(`${uid}/${taskId}/${dueDate}`)
+    .digest('hex');
+  const reminderRef = db.collection('taskReminderLogs').doc(reminderId);
+  const leaseId = randomUUID();
+  const claimed = await db.runTransaction(async (transaction) => {
+    const existing = await transaction.get(reminderRef);
+    if (existing.exists) {
+      if (existing.get('status') === 'sent') return false;
+      const startedAt = existing.get('startedAt');
+      if (startedAt instanceof Timestamp
+          && Date.now() - startedAt.toMillis() < 15 * 60 * 1000) {
+        return false;
+      }
+    }
+
+    transaction.set(reminderRef, {
+      uid,
+      taskId,
+      dueDate,
+      status: 'processing',
+      leaseId,
+      startedAt: Timestamp.now(),
+    });
+    return true;
+  });
+
+  return claimed ? { reminderRef, leaseId } : null;
+}
+
+async function finishTaskReminder(claim, sent) {
+  await db.runTransaction(async (transaction) => {
+    const reminder = await transaction.get(claim.reminderRef);
+    if (!reminder.exists || reminder.get('leaseId') !== claim.leaseId) return;
+    if (sent) {
+      transaction.update(claim.reminderRef, {
+        status: 'sent',
+        sentAt: FieldValue.serverTimestamp(),
+        leaseId: FieldValue.delete(),
+      });
+    } else {
+      transaction.delete(claim.reminderRef);
+    }
+  });
+}
+
+exports.sendTaskDueTomorrowEmails = onSchedule({
+  schedule: '0 8 * * *',
+  timeZone: 'Asia/Manila',
+  region: 'us-central1',
+  timeoutSeconds: 540,
+  retryCount: 3,
+  minBackoffSeconds: 60,
+  secrets: [
+    taskEmailSmtpHost,
+    taskEmailSmtpPort,
+    taskEmailSmtpUser,
+    taskEmailSmtpPassword,
+    taskEmailFrom,
+  ],
+}, async () => {
+  const host = taskEmailSmtpHost.value().trim();
+  const port = Number(taskEmailSmtpPort.value());
+  const username = taskEmailSmtpUser.value().trim();
+  const password = taskEmailSmtpPassword.value();
+  const from = taskEmailFrom.value().trim();
+  if (!host || ![465, 587].includes(port) || !username || !password || !from) {
+    throw new Error('Task reminder SMTP secrets are missing or invalid.');
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user: username, pass: password },
+  });
+  const dueDate = getTomorrowManilaDate();
+  let lastDocument = null;
+  let scanned = 0;
+  let sent = 0;
+  let failed = 0;
+  const userPromises = new Map();
+
+  while (true) {
+    let taskQuery = db.collectionGroup('tasks')
+      .where('dueDate', '==', dueDate)
+      .limit(100);
+    if (lastDocument) taskQuery = taskQuery.startAfter(lastDocument);
+    const page = await taskQuery.get();
+    if (page.empty) break;
+
+    for (const taskSnapshot of page.docs) {
+      scanned += 1;
+      const task = taskSnapshot.data();
+      if (task.completed === true || task.status === 'Completed') continue;
+
+      const path = taskSnapshot.ref.path.split('/');
+      if (path.length !== 4 || path[0] !== 'users' || path[2] !== 'tasks') {
+        console.warn('Skipping task reminder for unexpected document path:', taskSnapshot.ref.path);
+        continue;
+      }
+
+      const uid = path[1];
+      try {
+        if (!userPromises.has(uid)) userPromises.set(uid, auth.getUser(uid));
+        const user = await userPromises.get(uid);
+        if (user.disabled || !user.email) {
+          console.warn('Skipping task reminder because the user has no active email address:', uid);
+          continue;
+        }
+
+        const claim = await claimTaskReminder(uid, taskSnapshot.id, task.dueDate);
+        if (!claim) continue;
+
+        try {
+          const timeText = task.dueTime ? ` at ${task.dueTime}` : '';
+          await transporter.sendMail({
+            from,
+            to: user.email,
+            subject: `One day left: ${task.title}`,
+            text: `Reminder: "${task.title}" is due tomorrow, ${task.dueDate}${timeText}.\n\nSign in to AralKap to review your task.`,
+          });
+        } catch (error) {
+          try {
+            await finishTaskReminder(claim, false);
+          } catch (cleanupError) {
+            console.error('Could not release the task reminder claim:', taskSnapshot.ref.path, cleanupError);
+          }
+          throw error;
+        }
+        await finishTaskReminder(claim, true);
+        sent += 1;
+      } catch (error) {
+        failed += 1;
+        console.error('Could not send the task due-date reminder:', taskSnapshot.ref.path, error);
+      }
+    }
+
+    lastDocument = page.docs[page.docs.length - 1];
+    if (page.size < 100) break;
+  }
+
+  console.log(`Task reminder run completed: ${scanned} tasks checked, ${sent} emails sent, ${failed} failures.`);
+  if (failed) throw new Error(`Failed to process ${failed} task reminder(s).`);
 });
