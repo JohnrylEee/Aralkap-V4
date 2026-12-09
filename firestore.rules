@@ -18,6 +18,9 @@
 //   dismissedAt state for one announcement.
 // - announcements/{announcementId}: Admin-authored title, message, type,
 //   status, publication window, author UID and timestamps.
+// - feedback/{feedbackId}: student UID, name, email, category, message,
+//   optional rating, page, status, server timestamp and optional administrator
+//   response.
 // - adminRequests/{applicantUid}, adminAudit/{auditId}, settings/maintenance:
 //   Cloud Functions/Admin SDK managed; direct client access is denied except
 //   authorized Admin reads of the maintenance document.
@@ -337,6 +340,47 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validFeedback(data) {
+      return hasOnlyFields(data, [
+          'uid', 'studentName', 'studentEmail', 'category', 'message',
+          'rating', 'page', 'status', 'createdAt', 'adminResponse'
+        ])
+        && data.keys().hasAll([
+          'uid', 'category', 'message', 'page', 'status', 'createdAt'
+        ])
+        && validText(data.uid, 1, 128)
+        && (!('studentName' in data) || validText(data.studentName, 1, 120))
+        && (!('studentEmail' in data) || validEmail(data.studentEmail))
+        && data.category in ['Bug Report', 'Feature Request', 'General Feedback']
+        && validText(data.message, 1, 2000)
+        && (!('rating' in data) || data.rating == null
+          || (data.rating is int && data.rating >= 1 && data.rating <= 5))
+        && validText(data.page, 1, 250)
+        && data.status in ['new', 'reviewed', 'resolved']
+        && data.createdAt is timestamp
+        && validOptionalText(data, 'adminResponse', 2000);
+    }
+
+    function validFeedbackProfileName(value) {
+      return value is string
+        && value.size() >= 1
+        && value.size() <= 120
+        && value.matches('.*\\S.*');
+    }
+
+    function feedbackIdentityMatchesProfile(data, uid) {
+      let profile = get(/databases/$(database)/documents/users/$(uid)).data;
+      let fullName = profile.get('fullName', '');
+      let profileName = validFeedbackProfileName(fullName)
+        ? fullName
+        : profile.get('name', '');
+      return data.keys().hasAll(['studentName', 'studentEmail'])
+        && validFeedbackProfileName(profileName)
+        && data.studentName == profileName
+        && validEmail(data.studentEmail)
+        && data.studentEmail == request.auth.token.get('email', '');
+    }
+
     function validNotificationState(data, announcementId) {
       return hasOnlyFields(data, ['announcementId', 'readAt', 'dismissedAt'])
         && data.keys().hasAll(['announcementId', 'readAt', 'dismissedAt'])
@@ -535,6 +579,28 @@ service cloud.firestore {
         );
 
       allow delete: if isSuperAdmin();
+    }
+
+    match /feedback/{feedbackId} {
+      allow create: if ownsExistingStudentProfile(request.auth.uid)
+        && validFeedback(request.resource.data)
+        && feedbackIdentityMatchesProfile(request.resource.data, request.auth.uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && !('adminResponse' in request.resource.data);
+
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.uid == request.auth.uid);
+
+      allow update: if isAdmin()
+        && validFeedback(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'adminResponse'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
     }
 
     // These documents are accessed only through authenticated callable Functions

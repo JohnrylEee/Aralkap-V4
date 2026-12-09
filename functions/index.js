@@ -1,4 +1,3 @@
-const { createHash, randomUUID } = require('node:crypto');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
@@ -7,7 +6,17 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const functionsV1 = require('firebase-functions/v1');
 const nodemailer = require('nodemailer');
-const { getTomorrowManilaDate } = require('./task-reminder-date');
+const {
+  getTaskDeadline,
+  getTodayManilaDate,
+  getTomorrowManilaDate,
+  isTaskReminderEligible,
+} = require('./task-reminder-date');
+const { createTaskReminderLedger } = require('./task-reminder-ledger');
+const {
+  buildTaskReminderEmail,
+  sendClaimedTaskReminder,
+} = require('./task-reminder-email');
 
 initializeApp();
 const auth = getAuth();
@@ -18,6 +27,11 @@ const taskEmailSmtpPort = defineSecret('TASK_EMAIL_SMTP_PORT');
 const taskEmailSmtpUser = defineSecret('TASK_EMAIL_SMTP_USER');
 const taskEmailSmtpPassword = defineSecret('TASK_EMAIL_SMTP_PASSWORD');
 const taskEmailFrom = defineSecret('TASK_EMAIL_FROM');
+const taskReminderLedger = createTaskReminderLedger({
+  db,
+  FieldValue,
+  Timestamp,
+});
 
 exports.getStudentCount = onCall({ region: 'us-central1' }, async (request) => {
   if (!request.auth) {
@@ -48,6 +62,64 @@ exports.getStudentCount = onCall({ region: 'us-central1' }, async (request) => {
   } while (pageToken);
 
   return { total };
+});
+
+exports.getFeedbackIdentities = onCall({ region: 'us-central1' }, async (request) => {
+  if (!request.auth) {
+    throw new HttpsError('unauthenticated', 'Sign in with an administrator account first.');
+  }
+  const caller = await auth.getUser(request.auth.uid);
+  if (!roles.has(caller.customClaims?.role)) {
+    throw new HttpsError('permission-denied', 'Administrator access is required.');
+  }
+
+  const feedbackIds = request.data?.feedbackIds;
+  if (!Array.isArray(feedbackIds)
+      || feedbackIds.length > 100
+      || feedbackIds.some((id) => !validString(id, 128) || id.includes('/'))) {
+    throw new HttpsError('invalid-argument', 'Provide up to 100 valid feedback document IDs.');
+  }
+
+  const uniqueFeedbackIds = [...new Set(feedbackIds)];
+  const feedbackSnapshots = uniqueFeedbackIds.length
+    ? await db.getAll(...uniqueFeedbackIds.map((id) => db.collection('feedback').doc(id)))
+    : [];
+  const studentUids = [...new Set(feedbackSnapshots
+    .filter((snapshot) => snapshot.exists)
+    .map((snapshot) => snapshot.get('uid'))
+    .filter((uid) => validString(uid, 128) && !uid.includes('/')))];
+
+  const [profileSnapshots, authUsers] = studentUids.length
+    ? await Promise.all([
+      db.getAll(...studentUids.map((uid) => db.collection('users').doc(uid))),
+      auth.getUsers(studentUids.map((uid) => ({ uid }))),
+    ])
+    : [[], { users: [] }];
+  const profilesByUid = new Map(studentUids.map((uid, index) => [
+    uid,
+    profileSnapshots[index].exists ? profileSnapshots[index].data() : {},
+  ]));
+  const authUsersByUid = new Map(authUsers.users.map((user) => [user.uid, user]));
+
+  const identities = feedbackSnapshots.flatMap((snapshot) => {
+    if (!snapshot.exists) return [];
+    const uid = snapshot.get('uid');
+    if (!validString(uid, 128) || uid.includes('/')) return [];
+
+    const profile = profilesByUid.get(uid) || {};
+    const account = authUsersByUid.get(uid);
+    const name = [profile.fullName, profile.name]
+      .find((value) => validString(value, 120)) || '';
+    const email = account?.email || (validString(profile.email, 254) ? profile.email : '');
+    return [{
+      feedbackId: snapshot.id,
+      uid,
+      name: name || 'Student profile unavailable',
+      email: email || 'Email unavailable',
+    }];
+  });
+
+  return { identities };
 });
 
 // Newly created Firebase Auth users receive the least-privileged role on the backend.
@@ -432,57 +504,12 @@ exports.setMaintenanceMode = onCall({ region: 'us-central1' }, async (request) =
   return { success: true };
 });
 
-async function claimTaskReminder(uid, taskId, dueDate) {
-  const reminderId = createHash('sha256')
-    .update(`${uid}/${taskId}/${dueDate}`)
-    .digest('hex');
-  const reminderRef = db.collection('taskReminderLogs').doc(reminderId);
-  const leaseId = randomUUID();
-  const claimed = await db.runTransaction(async (transaction) => {
-    const existing = await transaction.get(reminderRef);
-    if (existing.exists) {
-      if (existing.get('status') === 'sent') return false;
-      const startedAt = existing.get('startedAt');
-      if (startedAt instanceof Timestamp
-          && Date.now() - startedAt.toMillis() < 15 * 60 * 1000) {
-        return false;
-      }
-    }
-
-    transaction.set(reminderRef, {
-      uid,
-      taskId,
-      dueDate,
-      status: 'processing',
-      leaseId,
-      startedAt: Timestamp.now(),
-    });
-    return true;
-  });
-
-  return claimed ? { reminderRef, leaseId } : null;
-}
-
-async function finishTaskReminder(claim, sent) {
-  await db.runTransaction(async (transaction) => {
-    const reminder = await transaction.get(claim.reminderRef);
-    if (!reminder.exists || reminder.get('leaseId') !== claim.leaseId) return;
-    if (sent) {
-      transaction.update(claim.reminderRef, {
-        status: 'sent',
-        sentAt: FieldValue.serverTimestamp(),
-        leaseId: FieldValue.delete(),
-      });
-    } else {
-      transaction.delete(claim.reminderRef);
-    }
-  });
-}
-
 exports.sendTaskDueTomorrowEmails = onSchedule({
-  schedule: '0 8 * * *',
+  schedule: 'every 15 minutes',
   timeZone: 'Asia/Manila',
   region: 'us-central1',
+  maxInstances: 1,
+  concurrency: 1,
   timeoutSeconds: 540,
   retryCount: 3,
   minBackoffSeconds: 60,
@@ -508,71 +535,128 @@ exports.sendTaskDueTomorrowEmails = onSchedule({
     port,
     secure: port === 465,
     auth: { user: username, pass: password },
+    connectionTimeout: 30_000,
+    greetingTimeout: 30_000,
+    socketTimeout: 120_000,
   });
-  const dueDate = getTomorrowManilaDate();
-  let lastDocument = null;
+  const now = new Date();
+  const dueDates = [...new Set([
+    getTodayManilaDate(now),
+    getTomorrowManilaDate(now),
+  ])];
   let scanned = 0;
   let sent = 0;
   let failed = 0;
   const userPromises = new Map();
+  const profilePromises = new Map();
 
-  while (true) {
-    let taskQuery = db.collectionGroup('tasks')
-      .where('dueDate', '==', dueDate)
-      .limit(100);
-    if (lastDocument) taskQuery = taskQuery.startAfter(lastDocument);
-    const page = await taskQuery.get();
-    if (page.empty) break;
+  for (const dueDate of dueDates) {
+    let lastDocument = null;
+    while (true) {
+      let taskQuery = db.collectionGroup('tasks')
+        .where('dueDate', '==', dueDate)
+        .where('status', '==', 'To Do')
+        .limit(100);
+      if (lastDocument) taskQuery = taskQuery.startAfter(lastDocument);
+      const page = await taskQuery.get();
+      if (page.empty) break;
 
-    for (const taskSnapshot of page.docs) {
-      scanned += 1;
-      const task = taskSnapshot.data();
-      if (task.completed === true || task.status === 'Completed') continue;
+      for (const taskSnapshot of page.docs) {
+        scanned += 1;
+        const task = taskSnapshot.data();
+        if (!isTaskReminderEligible(task, now)) continue;
+        const deadline = getTaskDeadline(task);
+        if (!deadline) continue;
 
-      const path = taskSnapshot.ref.path.split('/');
-      if (path.length !== 4 || path[0] !== 'users' || path[2] !== 'tasks') {
-        console.warn('Skipping task reminder for unexpected document path:', taskSnapshot.ref.path);
-        continue;
-      }
-
-      const uid = path[1];
-      try {
-        if (!userPromises.has(uid)) userPromises.set(uid, auth.getUser(uid));
-        const user = await userPromises.get(uid);
-        if (user.disabled || !user.email) {
-          console.warn('Skipping task reminder because the user has no active email address:', uid);
+        const path = taskSnapshot.ref.path.split('/');
+        if (path.length !== 4 || path[0] !== 'users' || path[2] !== 'tasks') {
+          console.warn('Skipping task reminder for unexpected task document:', taskSnapshot.id);
           continue;
         }
 
-        const claim = await claimTaskReminder(uid, taskSnapshot.id, task.dueDate);
-        if (!claim) continue;
-
+        const uid = path[1];
         try {
-          const timeText = task.dueTime ? ` at ${task.dueTime}` : '';
-          await transporter.sendMail({
-            from,
-            to: user.email,
-            subject: `One day left: ${task.title}`,
-            text: `Reminder: "${task.title}" is due tomorrow, ${task.dueDate}${timeText}.\n\nSign in to AralKap to review your task.`,
-          });
-        } catch (error) {
-          try {
-            await finishTaskReminder(claim, false);
-          } catch (cleanupError) {
-            console.error('Could not release the task reminder claim:', taskSnapshot.ref.path, cleanupError);
+          if (!userPromises.has(uid)) userPromises.set(uid, auth.getUser(uid));
+          const user = await userPromises.get(uid);
+          const role = user.customClaims?.role;
+          if (
+            user.disabled
+            || user.emailVerified !== true
+            || typeof user.email !== 'string'
+            || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)
+            || (role != null && role !== 'student')
+          ) {
+            continue;
           }
-          throw error;
-        }
-        await finishTaskReminder(claim, true);
-        sent += 1;
-      } catch (error) {
-        failed += 1;
-        console.error('Could not send the task due-date reminder:', taskSnapshot.ref.path, error);
-      }
-    }
 
-    lastDocument = page.docs[page.docs.length - 1];
-    if (page.size < 100) break;
+          if (!profilePromises.has(uid)) {
+            profilePromises.set(uid, db.doc(`users/${uid}`).get());
+          }
+          const profileSnapshot = await profilePromises.get(uid);
+          if (
+            !profileSnapshot.exists
+            || profileSnapshot.get('studentInformationComplete') !== true
+          ) {
+            continue;
+          }
+
+          const claim = await taskReminderLedger.claim(
+            uid,
+            taskSnapshot.id,
+            task,
+            deadline,
+          );
+          if (!claim) continue;
+
+          const latestSnapshot = await taskSnapshot.ref.get();
+          const latestTask = latestSnapshot.exists ? latestSnapshot.data() : null;
+          const latestDeadline = latestTask ? getTaskDeadline(latestTask) : null;
+          if (
+            !latestTask
+            || !isTaskReminderEligible(latestTask, new Date())
+            || !latestDeadline
+            || latestDeadline.getTime() !== deadline.getTime()
+          ) {
+            await taskReminderLedger.finish(claim, false);
+            continue;
+          }
+
+          const fullName = [
+            profileSnapshot.get('fullName'),
+            profileSnapshot.get('name'),
+            user.displayName,
+          ].find((value) => typeof value === 'string' && value.trim()) || '';
+          const firstName = fullName.trim().split(/\s+/)[0] || '';
+          const message = buildTaskReminderEmail({
+            firstName,
+            task: latestTask,
+            deadline,
+          });
+          await sendClaimedTaskReminder({
+            sendMail: (mail) => transporter.sendMail({
+              ...mail,
+              from,
+              to: user.email,
+            }),
+            message,
+            recipient: user.email,
+            claim,
+            finish: taskReminderLedger.finish,
+          });
+          sent += 1;
+        } catch (error) {
+          failed += 1;
+          console.error(
+            'Could not send a task reminder:',
+            taskSnapshot.id,
+            error.code || error.name || 'unknown error',
+          );
+        }
+      }
+
+      lastDocument = page.docs[page.docs.length - 1];
+      if (page.size < 100) break;
+    }
   }
 
   console.log(`Task reminder run completed: ${scanned} tasks checked, ${sent} emails sent, ${failed} failures.`);

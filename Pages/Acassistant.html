@@ -20,6 +20,8 @@
         }
 
         .aa-message-content .aa-markdown {
+            min-width: 0;
+            max-width: 100%;
             white-space: normal;
         }
 
@@ -65,28 +67,48 @@
             margin: 0.8em 0;
             overflow-x: auto;
             overscroll-behavior-x: contain;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
         }
 
         .aa-message-content .aa-markdown table {
-            width: max-content;
-            min-width: 100%;
-            border-collapse: collapse;
+            width: 100%;
+            min-width: 32rem;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: auto;
             font-size: 0.92em;
         }
 
         .aa-message-content .aa-markdown th,
         .aa-message-content .aa-markdown td {
-            border: 1px solid rgba(128, 128, 128, 0.35);
-            padding: 0.45rem 0.6rem;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 0.65rem 0.8rem;
             text-align: left;
             vertical-align: top;
             overflow-wrap: anywhere;
-            white-space: nowrap;
+            white-space: normal;
+        }
+
+        .aa-message-content .aa-markdown th:last-child,
+        .aa-message-content .aa-markdown td:last-child {
+            border-right: 0;
         }
 
         .aa-message-content .aa-markdown th {
-            background: var(--surface-muted);
+            background: var(--purple-soft);
+            color: var(--purple);
             font-weight: 700;
+        }
+
+        .aa-message-content .aa-markdown tbody tr:nth-child(even) {
+            background: var(--surface-muted);
+        }
+
+        .aa-message-content .aa-markdown tbody tr:last-child td {
+            border-bottom: 0;
         }
 
         .aa-message-content .aa-markdown code {
@@ -170,11 +192,11 @@
                     <span class="nav-text">My Profile</span>
                 </a>
                 <a href="settings.html" class="nav-link"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
-                <a href="../aboutus.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
+                <a href="/Pages/about.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
                 <button class="nav-link logout-button" type="button" data-account-signout>
 
                     <span class="nav-icon logout-icon">
-                        <img src="../Icons/logout.png   " alt="Logout">
+                        <img src="../Icons/logout.png" alt="Logout">
                     </span>
 
                     <span class="nav-text">Logout</span>
@@ -310,9 +332,9 @@
     import {
         collection,
         doc,
-        addDoc,
         getDoc,
         getDocs,
+        setDoc,
         updateDoc,
         deleteDoc,
         query,
@@ -322,10 +344,12 @@
 
     let currentUser = null;
     let currentSessionId = null;
+    let currentSessionPersisted = false;
     let currentMessages = [];
+    let isSendingMessage = false;
     let markdownLibrariesPromise = null;
 
-    const assistantChatUrl = "https://signatures-exit-supervision-trader.trycloudflare.com/chat";
+    const assistantChatUrl = "https://volunteer-mug-opera-scholarships.trycloudflare.com/chat";
     const chatHeaderEl = document.querySelector(".aa-chat-header");
     const chatMessagesEl = document.querySelector(".aa-chat-messages");
     const messageInput = document.getElementById("aa-message-input");
@@ -447,7 +471,11 @@
 
     // 5. START A FRESH CONVERSATION
     function startNewConversation() {
-        currentSessionId = null;
+        if (isSendingMessage) return;
+        currentSessionId = currentUser
+            ? doc(collection(db, "users", currentUser.uid, "assistantSessions")).id
+            : null;
+        currentSessionPersisted = false;
         currentMessages = [];
         chatMessagesEl.innerHTML = defaultGreetingHTML;
         if (messageInput) messageInput.value = "";
@@ -504,10 +532,12 @@
                 row.append(openArea, deleteButton);
 
                 openArea.addEventListener("click", async () => {
+                    if (isSendingMessage) return;
                     const fullSnap = await getDoc(doc(db, "users", currentUser.uid, "assistantSessions", docSnap.id));
                     if (fullSnap.exists()) {
                         const data = fullSnap.data();
                         currentSessionId = docSnap.id;
+                        currentSessionPersisted = true;
                         currentMessages = data.messages || [];
                         chatMessagesEl.innerHTML = defaultGreetingHTML;
                         currentMessages.forEach((m) => {
@@ -519,6 +549,7 @@
 
                 deleteButton.addEventListener("click", async (e) => {
                     e.stopPropagation();
+                    if (isSendingMessage) return;
                     await deleteDoc(doc(db, "users", currentUser.uid, "assistantSessions", docSnap.id));
                     if (currentSessionId === docSnap.id) {
                         startNewConversation();
@@ -732,8 +763,15 @@
     // 8. SEND MESSAGE TO THE LOCAL QWEN GATEWAY
     async function handleSendMessage(customText = null) {
         const userText = (customText !== null ? customText : messageInput.value).trim();
-        if (!userText || !currentUser) return;
+        if (!userText || !currentUser || isSendingMessage) return;
 
+        isSendingMessage = true;
+        if (sendButton) sendButton.disabled = true;
+        if (messageInput) messageInput.disabled = true;
+        const newChatButton = document.getElementById("aa-new-chat-btn");
+        const historyButton = document.getElementById("aa-history-btn");
+        if (newChatButton) newChatButton.disabled = true;
+        if (historyButton) historyButton.disabled = true;
         messageInput.value = "";
         appendMessage("You", userText);
         currentMessages.push({ role: "user", text: userText });
@@ -747,6 +785,34 @@
             } catch {
                 throw new Error("Couldn't verify your login. Please sign in again and try again.");
             }
+
+            const sessionsRef = collection(db, "users", currentUser.uid, "assistantSessions");
+            let sessionId = currentSessionId;
+            let createdNewSession = false;
+            if (!sessionId) {
+                sessionId = doc(sessionsRef).id;
+                currentSessionId = sessionId;
+            }
+            if (!currentSessionPersisted) {
+                const title = userText.length > 45 ? userText.slice(0, 45) + "..." : userText;
+                await setDoc(doc(db, "users", currentUser.uid, "assistantSessions", sessionId), {
+                    title,
+                    messages: [],
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                });
+                currentSessionPersisted = true;
+                createdNewSession = true;
+            }
+            if (
+                typeof sessionId !== "string" ||
+                !sessionId.trim() ||
+                sessionId.length > 128 ||
+                sessionId.includes("/")
+            ) {
+                throw new Error("A valid chat session could not be created. Start a new chat and try again.");
+            }
+
             let response;
             try {
                 response = await fetch(assistantChatUrl, {
@@ -755,7 +821,7 @@
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ message: userText })
+                    body: JSON.stringify({ message: userText, sessionId })
                 });
             } catch {
                 throw new Error("Couldn't connect to Acassistant. Check your connection and try again.");
@@ -794,26 +860,22 @@
             appendMessage("Acasisstant", replyText);
             currentMessages.push({ role: "model", text: replyText });
 
-            const sessionsRef = collection(db, "users", currentUser.uid, "assistantSessions");
-            if (!currentSessionId) {
-                const title = userText.length > 45 ? userText.slice(0, 45) + "..." : userText;
-                const newDoc = await addDoc(sessionsRef, {
-                    title,
-                    messages: currentMessages,
-                    createdAt: new Date(),
-                    updatedAt: new Date()
-                });
-                currentSessionId = newDoc.id;
+            await updateDoc(doc(db, "users", currentUser.uid, "assistantSessions", sessionId), {
+                messages: currentMessages,
+                updatedAt: new Date()
+            });
+            if (createdNewSession) {
                 await pruneAssistantHistory(sessionsRef);
-            } else {
-                await updateDoc(doc(db, "users", currentUser.uid, "assistantSessions", currentSessionId), {
-                    messages: currentMessages,
-                    updatedAt: new Date()
-                });
             }
         } catch (error) {
             typingEl.remove();
             appendMessage("Acasisstant", `⚠️ ${error.message}`);
+        } finally {
+            isSendingMessage = false;
+            if (sendButton) sendButton.disabled = false;
+            if (messageInput) messageInput.disabled = false;
+            if (newChatButton) newChatButton.disabled = false;
+            if (historyButton) historyButton.disabled = false;
         }
     }
 

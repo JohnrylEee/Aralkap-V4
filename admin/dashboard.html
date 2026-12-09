@@ -15,9 +15,10 @@
         <a class="nav-link active" href="dashboard.html" aria-current="page"><span>▦</span>Dashboard</a>
         <a class="nav-link" href="students.html" data-super-admin-only hidden><span>♙</span>Students</a>
         <a class="nav-link" href="announcements.html"><span>▤</span>Announcements</a>
+        <a class="nav-link" href="feedback.html"><span>✉</span>Feedback Management</a>
         <a class="nav-link" href="administrator.html"><span>♙</span>My profile</a>
       </nav>
-      <div class="sidebar-bottom"><span class="role-label" id="role-label">Checking access…</span><button class="signout-button" id="signout-button" type="button">Sign out</button></div>
+      <div class="sidebar-bottom"><span class="role-label" id="role-label">Checking access…</span><button class="signout-button" id="signout-button" type="button">Logout</button></div>
     </aside>
     <main class="main-area">
       <header class="topbar"><button class="menu-button" id="menu-button" aria-label="Toggle navigation">☰</button><div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1></div><button class="button-link" id="refresh-dashboard" type="button" disabled>Refresh dashboard</button><div class="user-chip"><span class="avatar" id="user-avatar">A</span><span id="user-email">Loading account…</span></div></header>
@@ -56,6 +57,7 @@
       </section>
     </main>
   </div>
+  <script src="js/sidebar-navigation.js"></script>
   <script type="module" src="assets/js/dashboard.js"></script>
 </body>
 </html>

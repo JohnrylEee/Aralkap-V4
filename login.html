@@ -22,7 +22,7 @@
             <p>Enter your credentials to continue.</p>
           </div>
 
-          <form id="login-form" action="#PRE-DITO-PHP-FILE" method="POST">
+          <form id="login-form" onsubmit="return false;">
             <label for="login-email">Email address</label>
             <input
                 id="login-email"
@@ -76,7 +76,7 @@
             <p>Enter the email address associated with your account.</p>
           </div>
 
-          <form id="forgot-form">
+          <form id="forgot-form" onsubmit="return false;">
             <label for="forgot-email">Email address</label>
             <input id="forgot-email" type="email" placeholder="you@example.com" autocomplete="email" required>
 

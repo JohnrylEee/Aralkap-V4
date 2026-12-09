@@ -205,6 +205,24 @@ if ((isAppPage || userAvatarImages.length) && sharedScriptUrl) {
 
 const sidebarToggle = document.getElementById("sidebar-toggle");
 
+const studentSidebar = document.getElementById("app-sidebar");
+const currentStudentPath = normalizeNavigationPath(window.location.pathname);
+studentSidebar?.querySelectorAll(".sidebar-nav a, .sidebar-footer a").forEach((link) => {
+  const linkPath = normalizeNavigationPath(new URL(link.href, window.location.href).pathname);
+  const isCurrentPage = linkPath === currentStudentPath;
+  link.classList.toggle("active", isCurrentPage);
+  if (isCurrentPage) {
+    link.setAttribute("aria-current", "page");
+  } else {
+    link.removeAttribute("aria-current");
+  }
+});
+
+function normalizeNavigationPath(pathname) {
+  const normalized = pathname.replace(/\/+$/, "").toLowerCase();
+  return normalized || "/";
+}
+
 if (sidebarToggle) {
   const mobileView = window.matchMedia("(max-width: 700px)");
   const sidebar = document.getElementById("app-sidebar");
