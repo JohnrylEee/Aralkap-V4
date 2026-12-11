@@ -327,6 +327,7 @@
 
 <script type="module">
     import { auth, db } from "../firebase-config.js";
+    import { AI_API_BASE_URL } from "../modules/ai-api-config.js";
     import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
     import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
@@ -349,7 +350,7 @@
     let isSendingMessage = false;
     let markdownLibrariesPromise = null;
 
-    const assistantChatUrl = "https://pages-advertising-respondent-travertine.trycloudflare.com";
+    const assistantChatUrl = `${AI_API_BASE_URL}/chat`;
     const chatHeaderEl = document.querySelector(".aa-chat-header");
     const chatMessagesEl = document.querySelector(".aa-chat-messages");
     const messageInput = document.getElementById("aa-message-input");

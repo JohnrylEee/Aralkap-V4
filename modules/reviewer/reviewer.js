@@ -1,5 +1,6 @@
 import { auth, db } from "../../firebase-config.js";
 import { hasCompleteStudentInformation } from "../student/student-information.js";
+import { AI_API_BASE_URL } from "../ai-api-config.js";
 import {
   onAuthStateChanged,
   reload,
@@ -19,14 +20,6 @@ import {
 
 const MAX_SOURCE_LENGTH = 16000;
 const MAX_SAVED_REVIEWERS = 3;
-const DEFAULT_REVIEWER_GATEWAY_BASE_URL = "http://127.0.0.1:3000";
-const configuredGatewayBaseUrl =
-  typeof window.ARALKAP_GATEWAY_BASE_URL === "string"
-    ? window.ARALKAP_GATEWAY_BASE_URL.trim()
-    : "";
-const REVIEWER_GATEWAY_BASE_URL = (
-  configuredGatewayBaseUrl || DEFAULT_REVIEWER_GATEWAY_BASE_URL
-).replace(/\/+$/, "");
 const form = document.getElementById("reviewer-form");
 const fileInput = document.getElementById("study-file");
 const textInput = document.getElementById("study-text");
@@ -198,7 +191,7 @@ async function requestReviewerGateway(path, payload) {
 
   let response;
   try {
-    response = await fetch(`${REVIEWER_GATEWAY_BASE_URL}${path}`, {
+    response = await fetch(`${AI_API_BASE_URL}${path}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -208,7 +201,7 @@ async function requestReviewerGateway(path, payload) {
     });
   } catch {
     throw new Error(
-      `Could not connect to the local AI gateway at ${REVIEWER_GATEWAY_BASE_URL}. Check that it is running and allows this website origin.`,
+      `Could not connect to the local AI gateway at ${AI_API_BASE_URL}. Check that it is running and allows this website origin.`,
     );
   }
 
