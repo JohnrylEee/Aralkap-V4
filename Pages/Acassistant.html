@@ -764,13 +764,13 @@
         avatar.className = "aa-message-avatar";
         const avatarImage = document.createElement("img");
         if (isUser) {
-            const activeUserAvatar =
-                document.querySelector("[data-user-avatar]")?.getAttribute("src") ||
-                "../Icons/profile_icon_default.webp";
-            avatarImage.src = activeUserAvatar;
-            avatarImage.onerror = () => {
-                avatarImage.onerror = null;
-                avatarImage.src = "../Icons/profile_icon_default.webp";
+        const activeUserAvatar =
+        document.querySelector("[data-user-avatar]")?.getAttribute("src") ||
+        "../Icons/profile_icon_default.webp";
+        avatarImage.src = activeUserAvatar;
+        avatarImage.onerror = () => {
+        avatarImage.onerror = null;
+        avatarImage.src = "../Icons/profile_icon_default.webp";
             };
         } else {
             avatarImage.src = "../Icons/aralkapAI-lightmode.webp";
