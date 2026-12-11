@@ -154,7 +154,6 @@
             text-decoration: underline;
         }
     </style>
-    <link rel="stylesheet" href="../css/glass-feature-pages.css">
 </head>
 <body class="app-page dark-glass-page acassistant-page">
 
@@ -165,7 +164,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar dashboard-sidebar" id="app-sidebar" aria-label="Dashboard sidebar">
         <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"></button>
-        <a class="dashboard-brand" href="dashboard.html" aria-label="AralKap dashboard">
+        <a class="dashboard-brand" href="../dashboard.html" aria-label="AralKap dashboard">
             <img src="../Icons/blue.svg" class="blue-icon" alt="">
             <img src="../Icons/white.svg" class="white-icon" alt="">
             <span>AralKap<small>STUDENT COMPANION</small></span>
@@ -212,7 +211,7 @@
 
         <div class="dashboard-sidebar-footer sidebar-footer">
             <a class="sidebar-profile-link" href="profile.html">
-                <img data-user-avatar data-fallback-avatar="Icons/user.png" src="../Icons/profile_icon_default.webp" alt="">
+                <img data-user-avatar data-fallback-avatar="../Icons/profile_icon_default.webp" src="../Icons/profile_icon_default.webp" alt="">
                 <span class="nav-text">My Profile</span>
             </a>
             <a href="settings.html" class="nav-link">
@@ -761,12 +760,24 @@
             wrapper.style.textAlign = "right";
         }
 
-        const avatar = document.createElement("div");
+                const avatar = document.createElement("div");
         avatar.className = "aa-message-avatar";
         const avatarImage = document.createElement("img");
-        avatarImage.src = isUser ? "../Icons/user.png" : "../Icons/aralkapAI-lightmode.webp";
+        if (isUser) {
+            const activeUserAvatar =
+                document.querySelector("[data-user-avatar]")?.getAttribute("src") ||
+                "../Icons/profile_icon_default.webp";
+            avatarImage.src = activeUserAvatar;
+            avatarImage.onerror = () => {
+                avatarImage.onerror = null;
+                avatarImage.src = "../Icons/profile_icon_default.webp";
+            };
+        } else {
+            avatarImage.src = "../Icons/aralkapAI-lightmode.webp";
+        }
         avatarImage.alt = sender;
         avatar.appendChild(avatarImage);
+
 
         const content = document.createElement("div");
         content.className = "aa-message-content";
