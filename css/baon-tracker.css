@@ -1,10 +1,29 @@
 .baon-tracker-page {
-  --baon-accent: #8964d8;
-  --baon-accent-soft: rgba(137, 100, 216, .12);
-  --baon-green: #16a34a;
-  --baon-blue: #2563eb;
-  --baon-amber: #f59e0b;
-  --baon-purple: #9333ea;
+   --primary: #0E367C;
+  --primary-hover: #092653;
+  --primary-soft: #DCE6F5;
+  --background: #e9eef8;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-muted: rgba(249, 246, 236, 0.78);
+  --heading: #0E367C;
+  --text: #26364D;
+  --muted: #64748B;
+  --border: rgba(233, 225, 185, 0.85);
+  --border-subtle: rgba(14, 54, 124, 0.14);
+
+  --blue-soft: #E4EAF4;
+  --green-soft: #E9E1B9;
+  --orange-soft: #FFF0DF;
+  --purple-soft: #F5E5E5;
+
+  --green: #0E367C;
+  --orange: #F0781C;
+  --purple: #AB3434;
+  --red: #AB3434;
+  --danger: #AB3434;
+
+  --accent: #F0781C;
+  --cream: #E9E1B9;
 }
 
 .baon-tracker-page .main-content {
@@ -38,8 +57,8 @@
 }
 
 .baon-tracker-page .logout-icon img {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
 }
 
@@ -69,14 +88,14 @@
 .baon-tracker-page .content-card {
   border: 1px solid var(--border);
   border-radius: 17px;
-  box-shadow: 0 12px 32px rgba(27, 21, 43, .07);
+  box-shadow: 0 12px 32px rgba(14, 54, 124, .07);
 }
 
 .baon-tracker-page .allowance-card {
   min-height: 340px;
   padding: 25px;
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(166, 133, 235, .2), transparent 19rem),
+    radial-gradient(ellipse at 100% 0%, rgba(14, 54, 124, .2), transparent 19rem),
     var(--surface);
 }
 
@@ -84,7 +103,7 @@
   width: 48px;
   height: 48px;
   margin-bottom: 17px;
-  border: 1px solid rgba(137, 100, 216, .2);
+  border: 1px solid rgba(14, 54, 124, .2);
   border-radius: 14px;
   background: var(--baon-accent-soft);
   color: var(--baon-accent);
@@ -152,7 +171,7 @@
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #9a78e0, #c0a3ff);
+  background: linear-gradient(90deg, #16489E, #0E367C);
   transition: width .25s ease;
 }
 
@@ -217,7 +236,7 @@
   width: 158px;
   height: 158px;
   background: var(--surface-muted);
-  box-shadow: 0 5px 16px rgba(38, 27, 60, .1);
+  box-shadow: 0 5px 16px rgba(14, 54, 124, .1);
   transition: background .25s ease;
 }
 
@@ -293,7 +312,7 @@
 
 .baon-tracker-page .baon-advice {
   padding: 18px 21px;
-  border-color: rgba(137, 100, 216, .18);
+  border-color: rgba(14, 54, 124, .18);
   border-radius: 15px;
   background: var(--baon-accent-soft);
 }
@@ -359,4 +378,113 @@
 
 body.app-page[data-theme="dark"].baon-tracker-page .baon-advice {
   background: var(--surface-muted);
+}
+
+
+body.baon-tracker-page,
+body.acassistant-page {
+  --feature-glass: rgba(255,255,255,.58);
+  --feature-glass-border: rgba(255,255,255,.88);
+  background:
+    radial-gradient(ellipse at 8% 10%, rgba(88,139,215,.18), transparent 34rem),
+    radial-gradient(ellipse at 90% 12%, rgba(233,225,185,.42), transparent 34rem),
+    linear-gradient(135deg,#e8eef9,#dce6f5 52%,#f2f5fa);
+}
+body.baon-tracker-page .baon-period,
+body.baon-tracker-page .baon-summary-card,
+body.baon-tracker-page .baon-feature-overview > *,
+body.baon-tracker-page .baon-dashboard-grid > *,
+body.baon-tracker-page .baon-advice,
+body.acassistant-page .aa-intro-card,
+body.acassistant-page .aa-chat-card {
+  border: 1px solid var(--feature-glass-border);
+  background: linear-gradient(140deg,rgba(255,255,255,.38),rgba(255,255,255,.1)),var(--feature-glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 38px rgba(14,54,124,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+body.baon-tracker-page[data-theme="dark"],
+body.acassistant-page[data-theme="dark"] {
+  --feature-glass: rgba(12,25,50,.58);
+  --feature-glass-border: rgba(220,230,245,.18);
+  background:
+    radial-gradient(ellipse at 12% 10%,rgba(35,83,157,.42),transparent 34rem),
+    radial-gradient(ellipse at 88% 10%,rgba(233,225,185,.1),transparent 34rem),
+    linear-gradient(145deg,#060e1f,#0b1936 52%,#071124);
+}
+
+
+/* Baon Tracker uses the Tasks navy, cream and frost palette */
+body.baon-tracker-page {
+  --primary: #0E367C;
+  --primary-hover: #092653;
+  --primary-soft: #DCE6F5;
+  --heading: #0E367C;
+  --text: #26364D;
+  --muted: #64748B;
+  --border: rgba(233,225,185,.72);
+  --blue-soft: #E4EAF4;
+  --cream: #E9E1B9;
+  --accent: #F0781C;
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(88,139,215,.2), transparent 34rem),
+    radial-gradient(ellipse at 90% 12%, rgba(233,225,185,.52), transparent 34rem),
+    linear-gradient(135deg,#e8eef9,#dce6f5 52%,#f2f5fa);
+}
+body.baon-tracker-page[data-theme="dark"] {
+  --primary: #7FA8F2;
+  --primary-hover: #A5C4FA;
+  --primary-soft: rgba(14,54,124,.48);
+  --heading: #F8FAFF;
+  --text: #DCE4F2;
+  --muted: #9AA9C2;
+  --border: rgba(233,225,185,.16);
+  --blue-soft: rgba(220,230,245,.12);
+  --cream: #E9E1B9;
+  --accent: #F59445;
+}
+
+/* Keep Baon Tracker on the navy theme despite the generic violet app theme. */
+body.app-page.baon-tracker-page:not([data-theme="dark"]) {
+  --primary: #0E367C;
+  --primary-hover: #092653;
+  --primary-soft: #DCE6F5;
+}
+
+body.app-page.baon-tracker-page[data-theme="dark"] {
+  --primary: #7FA8F2;
+  --primary-hover: #A5C4FA;
+  --primary-soft: rgba(14,54,124,.48);
+}
+
+body.app-page.baon-tracker-page .baon-primary-button {
+  background: var(--primary);
+}
+
+body.app-page.baon-tracker-page .baon-primary-button:hover {
+  background: var(--primary-hover);
+}
+/* Place the allowance symbol in the upper-right icon spot. */
+.baon-tracker-page .allowance-card-icon {
+  align-self: flex-end;
+}
+/* Align the allowance label with the icon along the card's top edge. */
+.baon-tracker-page .allowance-card {
+  justify-content: flex-start;
+  padding-top: 32px;
+}
+
+.baon-tracker-page .allowance-card-icon {
+  position: absolute;
+  top: 32px;
+  right: 36px;
+  align-self: auto;
+  margin: 0;
+}
+
+.baon-tracker-page .allowance-card-eyebrow {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  padding-right: 76px;
 }

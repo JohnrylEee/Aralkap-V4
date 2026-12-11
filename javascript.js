@@ -174,13 +174,18 @@ if ((isAppPage || userAvatarImages.length) && sharedScriptUrl) {
           }
         }
 
-        const avatarURL = getProfileAvatarUrl(accountData.avatarId);
+                const avatarURL = getProfileAvatarUrl(accountData.avatarId) || user.photoURL;
         userAvatarImages.forEach((image) => {
+          const fallbackSrc = image.dataset.fallbackAvatar || image.getAttribute("src");
           image.onerror = () => {
             image.onerror = null;
-            image.src = image.dataset.fallbackAvatar;
+            if (fallbackSrc) image.src = fallbackSrc;
           };
-          image.src = avatarURL || image.dataset.fallbackAvatar;
+          if (avatarURL) {
+            image.src = avatarURL;
+          } else if (fallbackSrc) {
+            image.src = fallbackSrc;
+          }
         });
       });
     })
@@ -529,3 +534,237 @@ function initializeFloatingMenus() {
 }
 
 document.addEventListener("DOMContentLoaded", initializeFloatingMenus);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const hero = document.querySelector('.landing-hero');
+  if (!hero) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const heroContent = document.querySelector('.landing-hero-content');
+  if (heroContent) {
+    const heroAnim = heroContent.animate(
+      [
+        { opacity: 0, transform: 'translateY(24px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ],
+      {
+        duration: 900,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'both'
+      }
+    );
+    heroAnim.onfinish = () => heroAnim.cancel();
+  }
+
+  document.querySelectorAll('.hero-float-widget').forEach((widget, i) => {
+    const baseTransform = getComputedStyle(widget).transform;
+    const startTransform =
+      baseTransform && baseTransform !== 'none'
+        ? `${baseTransform} translateY(20px)`
+        : 'translateY(20px)';
+
+    const anim = widget.animate(
+      [
+        { opacity: 0, transform: startTransform },
+        { opacity: 1, transform: baseTransform === 'none' ? 'translateY(0)' : baseTransform }
+      ],
+      {
+        duration: 950,
+        delay: 150 + i * 90,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'both'
+      }
+    );
+
+    anim.onfinish = () => anim.cancel();
+  });
+
+  const scrollTargets = Array.from(
+    document.querySelectorAll(
+      '.solutions-header, .pillar-card, .dashboard-showcase-wrapper, .bento-header, .bento-card, .landing-cta'
+    )
+  );
+
+  const revealElement = (el) => {
+    if (el.dataset.revealed === 'true') return;
+    el.dataset.revealed = 'true';
+
+    const anim = el.animate(
+      [
+        { opacity: 0, transform: 'translateY(28px) scale(0.98)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ],
+      {
+        duration: 750,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      }
+    );
+
+    anim.onfinish = () => {
+      el.style.opacity = '';
+      el.style.animation = '';
+      anim.cancel();
+    };
+  };
+
+  scrollTargets.forEach((el) => {
+    el.style.animation = 'none';
+    el.style.opacity = '0';
+  });
+
+  if (!('IntersectionObserver' in window)) {
+    scrollTargets.forEach(revealElement);
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        revealElement(entry.target);
+        obs.unobserve(entry.target);
+      });
+    },
+    {
+      threshold: 0.08
+    }
+  );
+
+  scrollTargets.forEach((el) => observer.observe(el));
+});
+
+window.askConfirmation = function ({
+    title = "Are you sure?",
+    message = "This action cannot be undone.",
+    confirmText = "Confirm",
+    cancelText = "Cancel",
+    variant = "danger"
+} = {}) {
+    return new Promise((resolve) => {
+        let modal = document.getElementById("ak-confirm-modal");
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "ak-confirm-modal";
+            modal.className = "ak-confirm-modal";
+            modal.hidden = true;
+            modal.innerHTML = `
+                <div class="ak-confirm-card" role="dialog" aria-modal="true" aria-labelledby="ak-confirm-title">
+                    <h3 id="ak-confirm-title"></h3>
+                    <p id="ak-confirm-message"></p>
+                    <div class="ak-confirm-actions">
+                        <button type="button" class="ak-confirm-cancel"></button>
+                        <button type="button" class="ak-confirm-accept"></button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        const titleEl = modal.querySelector("#ak-confirm-title");
+        const messageEl = modal.querySelector("#ak-confirm-message");
+        const cancelBtn = modal.querySelector(".ak-confirm-cancel");
+        const acceptBtn = modal.querySelector(".ak-confirm-accept");
+
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+        cancelBtn.textContent = cancelText;
+        acceptBtn.textContent = confirmText;
+        acceptBtn.classList.toggle("is-primary", variant === "primary");
+
+        modal.hidden = false;
+        acceptBtn.focus();
+
+        const cleanup = (result) => {
+            modal.hidden = true;
+            cancelBtn.removeEventListener("click", onCancel);
+            acceptBtn.removeEventListener("click", onAccept);
+            modal.removeEventListener("click", onBackdrop);
+            document.removeEventListener("keydown", onKeydown);
+            resolve(result);
+        };
+
+        const onCancel = () => cleanup(false);
+        const onAccept = () => cleanup(true);
+        const onBackdrop = (e) => {
+            if (e.target === modal) cleanup(false);
+        };
+        const onKeydown = (e) => {
+            if (e.key === "Escape") cleanup(false);
+        };
+
+        cancelBtn.addEventListener("click", onCancel);
+        acceptBtn.addEventListener("click", onAccept);
+        modal.addEventListener("click", onBackdrop);
+        document.addEventListener("keydown", onKeydown);
+    });
+};
+
+document.addEventListener("click", async (event) => {
+    const logoutBtn = event.target.closest("[data-account-signout], .logout-button, #settings-signout");
+    if (!logoutBtn || logoutBtn.dataset.confirmedSignout === "true") return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const confirmed = await window.askConfirmation({
+        title: "Log out of AralKap?",
+        message: "You will be signed out of your student space on this device.",
+        confirmText: "Log out",
+        cancelText: "Stay signed in",
+        variant: "danger"
+    });
+
+    if (confirmed) {
+        logoutBtn.dataset.confirmedSignout = "true";
+        logoutBtn.click();
+        delete logoutBtn.dataset.confirmedSignout;
+    }
+}, true);
+
+if (document.body.classList.contains("app-page") && sharedScriptUrl) {
+    const loginUrl = new URL("./login.html", sharedScriptUrl).href;
+    const verifyUrl = new URL("./signup.html?signup=verify", sharedScriptUrl).href;
+
+    Promise.all([
+        import(new URL("./firebase-config.js", sharedScriptUrl).href),
+        import("https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js"),
+        import(new URL("./modules/student/student-information.js", sharedScriptUrl).href)
+    ])
+        .then(async ([{ auth }, { onAuthStateChanged, reload }, { hasCompleteStudentInformation }]) => {
+            if (typeof auth.authStateReady === "function") {
+                await auth.authStateReady();
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                if (!user) {
+                    window.location.replace(loginUrl);
+                    return;
+                }
+
+                try {
+                    if (!user.emailVerified) {
+                        await reload(user);
+                    }
+                    const complete = await hasCompleteStudentInformation(user);
+                    if (!user.emailVerified || !complete) {
+                        window.location.replace(verifyUrl);
+                        return;
+                    }
+                    document.body.classList.add("auth-ready");
+                } catch (error) {
+                    console.error("Auth check error:", error);
+                    if (auth.currentUser) {
+                        document.body.classList.add("auth-ready");
+                    } else {
+                        window.location.replace(loginUrl);
+                    }
+                }
+            });
+        })
+        .catch((error) => {
+            console.error("Route guard initialization error:", error);
+            document.body.classList.add("auth-ready");
+        });
+}

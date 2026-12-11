@@ -10,37 +10,77 @@
 <body class="app-page">
     <div class="dashboard-container">
         <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
-        <aside class="sidebar" id="app-sidebar">
-            <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar">☰</button>
-            <div class="brand">
-                <a href="../dashboard.html" class="landing-brand">
-                    <img src="../Icons/blue.svg" class="blue-icon" alt="AralKap Logo">
-                    <img src="../Icons/white.svg" class="white-icon" alt="AralKap Logo">
-                    <h2>AralKap</h2>
-                </a>
-                <p>Your Student Companion</p>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="../dashboard.html" class="nav-link"><span class="dashboard-nav-glyph">&#9632;</span><span class="nav-text">Dashboard</span></a>
-                <a href="tasks.html#task-list-section" class="nav-link"><span class="dashboard-nav-glyph">&#10003;</span><span class="nav-text">Tasks</span></a>
-                <a href="baon-tracker.html" class="nav-link"><span class="dashboard-nav-glyph">&#8369;</span><span class="nav-text">Baon Tracker</span></a>
-                <a href="Acassistant.html" class="nav-link"><span class="dashboard-nav-glyph">&#10022;</span><span class="nav-text">Acassistant</span></a>
-                <a href="reviewer.html" class="nav-link"><span class="dashboard-nav-glyph">&#9641;</span><span class="nav-text">Reviewer</span></a>
-                <a href="notifications.html" class="nav-link"><span class="dashboard-nav-glyph">&#128276;</span><span class="nav-text">Notifications</span><span class="notification-count" data-notification-count aria-live="polite" hidden></span></a>
-            </nav>
-            <div class="sidebar-footer">
-                <a class="sidebar-profile-link" href="profile.html">
-                    <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
-                    <span class="nav-text">My Profile</span>
-                </a>
-                <a href="settings.html" class="nav-link active" aria-current="page"><span class="dashboard-nav-glyph">&#9881;</span><span class="nav-text">Settings</span></a>
-                <a href="/Pages/about.html" class="nav-link"><span class="dashboard-nav-glyph">?</span><span class="nav-text">Help / About</span></a>
-                <button class="nav-link logout-button" type="button">
-                    <span class="nav-icon logout-icon"><img src="../Icons/logout.png" alt=""></span>
-                    <span class="nav-text">Logout</span>
-                </button>
-            </div>
-        </aside>
+        <aside class="sidebar dashboard-sidebar" id="app-sidebar" aria-label="Dashboard sidebar">
+        <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"></button>
+        <a class="dashboard-brand" href="dashboard.html" aria-label="AralKap dashboard">
+            <img src="../Icons/blue.svg" class="blue-icon" alt="">
+            <img src="../Icons/white.svg" class="white-icon" alt="">
+            <span>AralKap<small>STUDENT COMPANION</small></span>
+        </a>
+
+        <nav class="sidebar-nav dashboard-sidebar-nav" aria-label="Main navigation">
+            <a href="../dashboard.html" class="nav-link" aria-current="page">
+                <img src="../Icons/dashboard-lightmode.webp" class="nav-icon icon-lightmode" alt="Dashboard">
+                <img src="../Icons/dashboard-darkmode.webp" class="nav-icon icon-darkmode" alt="Dashboard">
+                <span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="tasks.html#task-list-section" class="nav-link ">
+                <img src="../Icons/todo-lightmode.webp" class="nav-icon icon-lightmode" alt="Tasks">
+                <img src="../Icons/todo.webp" class="nav-icon icon-darkmode" alt="Tasks">
+                <span class="nav-text">My Tasks</span>
+            </a>
+
+            <a href="baon-tracker.html" class="nav-link">
+                <img src="../Icons/baon-lightmode.webp" class="nav-icon icon-lightmode" alt="Baon Tracker">
+                <img src="../Icons/baon-darkmode.webp" class="nav-icon icon-darkmode" alt="Baon Tracker">
+                <span class="nav-text">Baon Tracker</span>
+            </a>
+
+            <a href="Acassistant.html" class="nav-link">
+                <img src="../Icons/aralkapAI-lightmode.webp" class="nav-icon icon-lightmode" alt="Acassistant">
+                <img src="../Icons/aralkapAI-darkmode.webp" class="nav-icon icon-darkmode" alt="Acassistant">
+                <span class="nav-text">Acassistant</span>
+            </a>
+
+            <a href="reviewer.html" class="nav-link">
+                <img src="../Icons/reviewer_blue.webp" class="nav-icon icon-lightmode" alt="Reviewer">
+                <img src="../Icons/reviewer_white.webp" class="nav-icon icon-darkmode" alt="Reviewer">
+                <span class="nav-text">Reviewer</span>
+            </a>
+
+            <a href="notifications.html" class="nav-link">
+                <img src="../Icons/notif-blue.webp" class="nav-icon icon-lightmode" alt="Notifications">
+                <img src="../Icons/notif-white.webp" class="nav-icon icon-darkmode" alt="Notifications">
+                <span class="nav-text">Notifications</span>
+                <span class="notification-count" data-notification-count aria-live="polite" hidden></span>
+            </a>
+        </nav>
+
+        <div class="dashboard-sidebar-footer sidebar-footer">
+            <a class="sidebar-profile-link" href="profile.html">
+                <img data-user-avatar data-fallback-avatar="../Icons/profile_icon_default.webp" src="../Icons/profile_icon_default.webp" alt="">
+                <span class="nav-text">My Profile</span>
+            </a>
+            <a href="settings.html" class="nav-link active">
+                <img src="../Icons/settings-blue.webp" class="nav-icon icon-lightmode" alt="Settings">
+                <img src="../Icons/settings-white.webp" class="nav-icon icon-darkmode" alt="Settings">
+                <span class="nav-text">Settings</span>
+            </a>
+            <a href="about.html" class="nav-link">
+                <img src="../Icons/about_blue.webp" class="nav-icon icon-lightmode" alt="Help / About">
+                <img src="../Icons/about_white.webp" class="nav-icon icon-darkmode" alt="Help / About">
+                <span class="nav-text">Help / About</span>
+            </a>
+            <button type="button" class="nav-link logout-button" data-account-signout>
+                <span class="nav-icon logout-icon">
+                    <img src="../Icons/door-blue.webp" class="icon-lightmode" alt="">
+                    <img src="../Icons/door-white.webp" class="icon-darkmode" alt="">
+                </span>
+                <span class="nav-text">Logout</span>
+            </button>
+        </div>
+    </aside>
 
         <main class="main-content settings-page">
             <label for="sidebar-toggle" class="mobile-sidebar-overlay" aria-hidden="true"></label>
@@ -68,11 +108,13 @@
                         <p>Personalize AralKap and manage your account.</p>
                     </div>
                 </div>
-                <div class="header-actions">
-                    <div class="profile-button" aria-hidden="true">
-                        <img data-user-avatar data-fallback-avatar="../Icons/user.png" src="../Icons/user.png" alt="">
-                    </div>
+               
+                    <div class="header-actions">
+                    <a class="profile-button" href="profile.html" aria-label="My Profile">
+                        <img data-user-avatar data-fallback-avatar="../Icons/profile_icon_default.webp" src="../Icons/profile_icon_default.webp" alt="">
+                    </a>
                 </div>
+             
             </header>
 
             <div class="settings-content">
@@ -95,41 +137,6 @@
                             <span class="theme-option-copy"><strong>Dark mode</strong><small>Comfortable in low light</small></span>
                         </label>
                     </fieldset>
-                </section>
-
-                <section class="ap-card settings-card" aria-labelledby="study-preferences-heading">
-                    <div class="settings-section-heading">
-                        <span class="settings-section-icon" aria-hidden="true">▦</span>
-                        <div>
-                            <h2 id="study-preferences-heading">Study preferences</h2>
-                            <p>Set the defaults used by your task calendar.</p>
-                        </div>
-                    </div>
-                    <form id="study-preferences-form" class="settings-form">
-                        <label>Default calendar view
-                            <select name="defaultCalendarView">
-                                <option value="day">Day</option>
-                                <option value="week" selected>Week</option>
-                                <option value="month">Month</option>
-                            </select>
-                        </label>
-                        <label>First day of week
-                            <select name="firstDayOfWeek">
-                                <option value="sunday">Sunday</option>
-                                <option value="monday" selected>Monday</option>
-                            </select>
-                        </label>
-                        <label>Time format
-                            <select name="timeFormat">
-                                <option value="12h">12-hour</option>
-                                <option value="24h" selected>24-hour</option>
-                            </select>
-                        </label>
-                        <div class="settings-form-actions">
-                            <p class="settings-status" id="study-preferences-status" role="status" aria-live="polite"></p>
-                            <button class="ap-primary-button" type="submit">Save preferences</button>
-                        </div>
-                    </form>
                 </section>
 
                 <section class="ap-card settings-card" aria-labelledby="security-heading">
@@ -190,180 +197,136 @@
     <script type="module" src="../modules/dashboard/user-streak.js"></script>
     <script type="module" src="../modules/notifications/notifications.js"></script>
     <script type="module">
-        import { auth, db } from "../firebase-config.js";
-        import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
-        import {
-            EmailAuthProvider,
-            onAuthStateChanged,
-            reload,
-            reauthenticateWithCredential,
-            sendPasswordResetEmail,
-            signOut,
-            updatePassword,
-        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-        import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { auth, db } from "../firebase-config.js";
+    import { getStudentInformationStatus } from "../modules/student/student-information.js";
+    import {
+        EmailAuthProvider,
+        onAuthStateChanged,
+        reload,
+        reauthenticateWithCredential,
+        sendPasswordResetEmail,
+        signOut,
+        updatePassword,
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
-        const studyForm = document.getElementById("study-preferences-form");
-        const studyStatus = document.getElementById("study-preferences-status");
-        const passwordForm = document.getElementById("change-password-form");
-        const passwordStatus = document.getElementById("password-status");
-        const resetButton = document.getElementById("send-password-reset");
-        let currentUser = null;
+    const passwordForm = document.getElementById("change-password-form");
+    const passwordStatus = document.getElementById("password-status");
+    const resetButton = document.getElementById("send-password-reset");
+    let currentUser = null;
 
-        function setStatus(element, message, isError = false) {
-            element.textContent = message;
-            element.classList.toggle("is-error", isError);
+    function setStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle("is-error", isError);
+    }
+
+    function notify(title, message, type = "info") {
+        window.showAppNotification?.(title, message, type);
+    }
+
+    function loadSettings(user) {
+        document.getElementById("email-verification-status").textContent =
+            user.emailVerified ? user.email || "Your email is verified." : "Your email is not verified.";
+        const verificationBadge = document.getElementById("email-verification-badge");
+        verificationBadge.textContent = user.emailVerified ? "Verified" : "Not verified";
+        verificationBadge.classList.toggle("is-unverified", !user.emailVerified);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            window.location.href = "../login.html";
+            return;
+        }
+        try {
+            await reload(user);
+            const status = await getStudentInformationStatus(user);
+            if (!user.emailVerified || !status.complete) {
+                window.location.href = "../signup.html?signup=verify";
+                return;
+            }
+            currentUser = user;
+            loadSettings(user);
+        } catch (error) {
+            console.error("Unable to load account settings:", error);
+            notify("Settings unavailable", "Your settings could not be loaded. Please try again.", "error");
+        }
+    });
+
+    passwordForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!currentUser || !passwordForm.reportValidity()) return;
+        const formValues = new FormData(passwordForm);
+        const currentPassword = formValues.get("currentPassword");
+        const newPassword = formValues.get("newPassword");
+        const confirmPassword = formValues.get("confirmPassword");
+        if (newPassword !== confirmPassword) {
+            setStatus(passwordStatus, "The new passwords do not match.", true);
+            return;
+        }
+        if (!currentUser.email) {
+            setStatus(passwordStatus, "This account does not have a password sign-in email.", true);
+            return;
         }
 
-        function notify(title, message, type = "info") {
-            window.showAppNotification?.(title, message, type);
+        const submitButton = passwordForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Updating…";
+        setStatus(passwordStatus, "");
+        try {
+            const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+            await reauthenticateWithCredential(currentUser, credential);
+            await updatePassword(currentUser, newPassword);
+            passwordForm.reset();
+            setStatus(passwordStatus, "Your password has been updated.");
+        } catch (error) {
+            console.error("Unable to change the account password:", error);
+            const message = error.code === "auth/wrong-password" || error.code === "auth/invalid-credential"
+                ? "The current password is incorrect."
+                : error.code === "auth/requires-recent-login"
+                    ? "Please sign in again before changing your password."
+                    : "The password could not be updated. Please check your details and try again.";
+            setStatus(passwordStatus, message, true);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Update password";
         }
+    });
 
-        function getStudyFormValues() {
-            return Object.fromEntries(new FormData(studyForm).entries());
+    resetButton.addEventListener("click", async () => {
+        if (!currentUser?.email) {
+            notify("Reset email unavailable", "This account does not have a sign-in email.", "error");
+            return;
         }
-
-        async function loadSettings(user) {
-            const profileSnapshot = await getDoc(doc(db, "users", user.uid));
-            const preferences = profileSnapshot.exists()
-                ? profileSnapshot.data().studyPreferences || {}
-                : {};
-            studyForm.elements.defaultCalendarView.value =
-                ["day", "week", "month"].includes(preferences.defaultCalendarView)
-                    ? preferences.defaultCalendarView
-                    : "week";
-            studyForm.elements.firstDayOfWeek.value =
-                ["sunday", "monday"].includes(preferences.firstDayOfWeek)
-                    ? preferences.firstDayOfWeek
-                    : "monday";
-            studyForm.elements.timeFormat.value =
-                ["12h", "24h"].includes(preferences.timeFormat)
-                    ? preferences.timeFormat
-                    : "24h";
-            document.getElementById("email-verification-status").textContent =
-                user.emailVerified ? user.email || "Your email is verified." : "Your email is not verified.";
-            const verificationBadge = document.getElementById("email-verification-badge");
-            verificationBadge.textContent = user.emailVerified ? "Verified" : "Not verified";
-            verificationBadge.classList.toggle("is-unverified", !user.emailVerified);
+        resetButton.disabled = true;
+        resetButton.textContent = "Sending…";
+        try {
+            await sendPasswordResetEmail(auth, currentUser.email);
+            notify("Reset email sent", `A password reset link was sent to ${currentUser.email}.`, "success");
+        } catch (error) {
+            console.error("Unable to send a password reset email:", error);
+            notify("Could not send reset email", "Please try again in a moment.", "error");
+        } finally {
+            resetButton.disabled = false;
+            resetButton.textContent = "Send reset email";
         }
+    });
 
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
+    const signOutButtons = [
+        document.getElementById("settings-signout"),
+        document.querySelector("[data-account-signout]"),
+        document.querySelector(".logout-button"),
+    ].filter(Boolean);
+    signOutButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+            try {
+                await signOut(auth);
                 window.location.href = "../login.html";
-                return;
-            }
-            try {
-                await reload(user);
-                if (!user.emailVerified || !(await hasCompleteStudentInformation(user))) {
-                    window.location.href = "../signup.html?signup=verify";
-                    return;
-                }
-                currentUser = user;
-                await loadSettings(user);
             } catch (error) {
-                console.error("Unable to load account settings:", error);
-                notify("Settings unavailable", "Your settings could not be loaded. Please try again.", "error");
+                console.error("Unable to sign out:", error);
+                notify("Sign out failed", "Please try again.", "error");
             }
         });
+    });
+</script>
 
-        studyForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            if (!currentUser || !studyForm.reportValidity()) return;
-            const submitButton = studyForm.querySelector('button[type="submit"]');
-            submitButton.disabled = true;
-            submitButton.textContent = "Saving…";
-            setStatus(studyStatus, "");
-            try {
-                await setDoc(
-                    doc(db, "users", currentUser.uid),
-                    { studyPreferences: getStudyFormValues() },
-                    { merge: true },
-                );
-                setStatus(studyStatus, "Your preferences have been saved.");
-            } catch (error) {
-                console.error("Unable to save study preferences:", error);
-                setStatus(studyStatus, "Preferences could not be saved. Please try again.", true);
-            } finally {
-                submitButton.disabled = false;
-                submitButton.textContent = "Save preferences";
-            }
-        });
-
-        passwordForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            if (!currentUser || !passwordForm.reportValidity()) return;
-            const formValues = new FormData(passwordForm);
-            const currentPassword = formValues.get("currentPassword");
-            const newPassword = formValues.get("newPassword");
-            const confirmPassword = formValues.get("confirmPassword");
-            if (newPassword !== confirmPassword) {
-                setStatus(passwordStatus, "The new passwords do not match.", true);
-                return;
-            }
-            if (!currentUser.email) {
-                setStatus(passwordStatus, "This account does not have a password sign-in email.", true);
-                return;
-            }
-
-            const submitButton = passwordForm.querySelector('button[type="submit"]');
-            submitButton.disabled = true;
-            submitButton.textContent = "Updating…";
-            setStatus(passwordStatus, "");
-            try {
-                const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
-                await reauthenticateWithCredential(currentUser, credential);
-                await updatePassword(currentUser, newPassword);
-                passwordForm.reset();
-                setStatus(passwordStatus, "Your password has been updated.");
-            } catch (error) {
-                console.error("Unable to change the account password:", error);
-                const message = error.code === "auth/wrong-password" || error.code === "auth/invalid-credential"
-                    ? "The current password is incorrect."
-                    : error.code === "auth/requires-recent-login"
-                        ? "Please sign in again before changing your password."
-                        : "The password could not be updated. Please check your details and try again.";
-                setStatus(passwordStatus, message, true);
-            } finally {
-                submitButton.disabled = false;
-                submitButton.textContent = "Update password";
-            }
-        });
-
-        resetButton.addEventListener("click", async () => {
-            if (!currentUser?.email) {
-                notify("Reset email unavailable", "This account does not have a sign-in email.", "error");
-                return;
-            }
-            resetButton.disabled = true;
-            resetButton.textContent = "Sending…";
-            try {
-                await sendPasswordResetEmail(auth, currentUser.email);
-                notify("Reset email sent", `A password reset link was sent to ${currentUser.email}.`, "success");
-            } catch (error) {
-                console.error("Unable to send a password reset email:", error);
-                notify("Could not send reset email", "Please try again in a moment.", "error");
-            } finally {
-                resetButton.disabled = false;
-                resetButton.textContent = "Send reset email";
-            }
-        });
-
-        const signOutButtons = [
-            document.getElementById("settings-signout"),
-            document.querySelector("[data-account-signout]"),
-            document.querySelector(".logout-button"),
-        ].filter(Boolean);
-        signOutButtons.forEach((button) => {
-            button.addEventListener("click", async () => {
-                try {
-                    await signOut(auth);
-                    window.location.href = "../login.html";
-                } catch (error) {
-                    console.error("Unable to sign out:", error);
-                    notify("Sign out failed", "Please try again.", "error");
-                }
-            });
-        });
-    </script>
 </body>
 </html>
