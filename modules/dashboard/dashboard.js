@@ -1,6 +1,13 @@
 import { auth, db } from "../../firebase-config.js";
 import { hasCompleteStudentInformation } from "../student/student-information.js";
 import {
+  getActiveAllowanceTotal,
+  isAllowanceActive,
+  isInCurrentPeriod,
+  sumAmounts,
+  summarizeExpenses,
+} from "../baon/transaction-summary.mjs";
+import {
   onAuthStateChanged,
   reload,
   signOut,
@@ -9,25 +16,26 @@ import {
   collection,
   doc,
   getDoc,
-  getDocs,
+  onSnapshot,
   orderBy,
   query,
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const today = localDateKey(new Date());
-const currentMonth = today.slice(0, 7);
 const currency = new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP",
 });
 let currentUser = null;
 let dashboardTasks = [];
+let dashboardUnsubscribers = [];
 
 const elements = {
   welcome: document.getElementById("dashboard-welcome-heading"),
   date: document.getElementById("dashboard-current-date"),
   todo: document.getElementById("dashboard-todo-list"),
+  todoStatus: document.getElementById("dashboard-todo-status"),
   todoLabel: document.getElementById("dashboard-todo-progress-label"),
   todoCount: document.getElementById("dashboard-todo-progress-count"),
   todoBar: document.getElementById("dashboard-todo-progress-bar"),
@@ -35,8 +43,10 @@ const elements = {
   allowance: document.getElementById("dashboard-money-allowance"),
   expenses: document.getElementById("dashboard-money-expenses"),
   savings: document.getElementById("dashboard-money-savings"),
+  moneyPeriod: document.getElementById("dashboard-money-period"),
   budgetLabel: document.getElementById("dashboard-budget-label"),
   budgetBar: document.getElementById("dashboard-budget-bar"),
+  financeStatus: document.getElementById("dashboard-pera-status"),
   reviewers: document.getElementById("dashboard-reviewer-list"),
   streak: document.getElementById("dashboard-streak-count"),
   assistantForm: document.getElementById("dashboard-assistant-form"),
@@ -64,13 +74,17 @@ document.querySelectorAll("[data-account-signout]").forEach((button) => {
   });
 });
 
-elements.date.textContent = new Intl.DateTimeFormat(undefined, {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-}).format(new Date());
+if (elements.date) {
+  elements.date.textContent = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+}
 
 onAuthStateChanged(auth, async (user) => {
+  stopDashboardListeners();
+  currentUser = null;
   if (!user) {
     window.location.href = "login.html";
     return;
@@ -87,9 +101,10 @@ onAuthStateChanged(auth, async (user) => {
       window.location.replace("signup.html?signup=verify");
       return;
     }
+    if (auth.currentUser?.uid !== user.uid) return;
     currentUser = user;
     elements.welcome.textContent = `Welcome back, ${user.displayName || "Student"}`;
-    await loadDashboard();
+    loadDashboard();
   } catch (error) {
     console.error("Unable to initialize the dashboard:", error);
     showAppError("Dashboard unavailable", error.message);
@@ -101,6 +116,11 @@ window.addEventListener("aralkap:streak-updated", (event) => {
   if (Number.isFinite(streak)) elements.streak.textContent = String(streak);
 });
 
+window.addEventListener("pagehide", stopDashboardListeners);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && currentUser) loadDashboard();
+});
+
 elements.assistantForm.addEventListener("submit", (event) => {
   event.preventDefault();
   openAssistant(elements.assistantInput.value);
@@ -110,57 +130,61 @@ document.querySelectorAll("[data-assistant-prompt]").forEach((button) => {
   button.addEventListener("click", () => openAssistant(button.dataset.assistantPrompt));
 });
 
-async function loadDashboard() {
-  const results = await Promise.allSettled([
-    loadTasks(),
-    loadTransactions(),
-    loadReviewers(),
-    loadAccountDetails(),
-  ]);
-  const panels = ["tasks", "transactions", "reviewers", "account"];
-  results.forEach((result, index) => {
-    if (result.status === "rejected") {
-      console.error(`Unable to load dashboard ${panels[index]}:`, result.reason);
-      showPanelError(panels[index], result.reason);
-    }
-  });
-}
-
-async function loadTasks() {
+function loadDashboard() {
+  stopDashboardListeners();
   const taskQuery = query(
     collection(db, "users", currentUser.uid, "tasks"),
     orderBy("dueDate", "asc"),
   );
-  const snapshot = await getDocs(taskQuery);
-  dashboardTasks = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-  renderTodo();
-}
-
-async function loadTransactions() {
   const transactionQuery = query(
     collection(db, "users", currentUser.uid, "transactions"),
     orderBy("date", "desc"),
   );
-  const snapshot = await getDocs(transactionQuery);
-  const transactions = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-  renderFinance(transactions);
+  const reviewerCollection = collection(db, "users", currentUser.uid, "reviewers");
+
+  listenToPanel("tasks", taskQuery, (snapshot) => {
+    dashboardTasks = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    renderTodo();
+  });
+  listenToPanel("transactions", transactionQuery, (snapshot) => {
+    const transactions = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    renderFinance(transactions);
+  });
+  listenToPanel("reviewers", reviewerCollection, (snapshot) => {
+    const reviewers = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    renderReviewers(reviewers);
+  });
+  loadAccountDetails().catch((error) => showPanelError("account", error));
 }
 
-async function loadReviewers() {
-  const reviewerQuery = query(
-    collection(db, "users", currentUser.uid, "reviewers"),
-    orderBy("createdAt", "desc"),
-  );
-  const snapshot = await getDocs(reviewerQuery);
-  const reviewers = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-  renderReviewers(reviewers);
+function listenToPanel(panel, reference, onData) {
+  try {
+    dashboardUnsubscribers.push(
+      onSnapshot(
+        reference,
+        (snapshot) => {
+          onData(snapshot);
+        },
+        (error) => showPanelError(panel, error),
+      ),
+    );
+  } catch (error) {
+    showPanelError(panel, error);
+  }
+}
+
+function stopDashboardListeners() {
+  dashboardUnsubscribers.forEach((unsubscribe) => unsubscribe());
+  dashboardUnsubscribers = [];
 }
 
 async function loadAccountDetails() {
+  const user = currentUser;
   const [profile, streak] = await Promise.all([
-    getDoc(doc(db, "users", currentUser.uid)),
-    getDoc(doc(db, "users", currentUser.uid, "activity", "streak")),
+    getDoc(doc(db, "users", user.uid)),
+    getDoc(doc(db, "users", user.uid, "activity", "streak")),
   ]);
+  if (currentUser?.uid !== user.uid) return;
   const fullName = profile.exists() ? profile.data().fullName : "";
   if (fullName) elements.welcome.textContent = `Welcome back, ${fullName}`;
   if (streak.exists()) {
@@ -170,6 +194,7 @@ async function loadAccountDetails() {
 }
 
 function renderTodo() {
+  elements.todoStatus.hidden = true;
   const todaysTasks = dashboardTasks.filter((task) => task.dueDate === today);
   const completed = todaysTasks.filter(isCompleted).length;
   const percentage = todaysTasks.length
@@ -230,40 +255,47 @@ function renderTodoRow(task) {
   labels.append(priorityBadge(task.priority));
   if (task.dueTime) labels.append(createElement("span", "dashboard-due-label", `Due ${formatTime(task.dueTime)}`));
   else labels.append(createElement("span", "dashboard-due-label", task.category || "Task"));
+  labels.append(
+    createElement(
+      `span`,
+      `dashboard-status-pill${isCompleted(task) ? " is-complete" : ""}`,
+      isCompleted(task) ? "Completed" : "To Do",
+    ),
+  );
   row.append(checkbox, copy, labels);
   return row;
 }
 
 function renderFinance(transactions) {
-  const activeAllowance = transactions
-    .filter((transaction) => isAllowanceActive(transaction))
-    .reduce((total, transaction) => total + safeAmount(transaction.amount), 0);
-  const monthExpenses = transactions
-    .filter((transaction) =>
-      transaction.type === "Expenses" &&
-      transaction.status !== "cancelled" &&
-      transaction.date?.startsWith(currentMonth),
-    )
-    .reduce((total, transaction) => total + safeAmount(transaction.amount), 0);
-  const monthAllowanceReceived = transactions
-    .filter((transaction) =>
+  elements.financeStatus.hidden = true;
+  const now = new Date();
+  const activeAllowance = getActiveAllowanceTotal(transactions, now);
+  const monthExpenses = summarizeExpenses(transactions, "This Month", now).totalExpenses;
+  const monthAllowanceReceived = sumAmounts(
+    transactions.filter((transaction) =>
       transaction.type === "Allowance" &&
-      transaction.date?.startsWith(currentMonth),
-    )
-    .reduce((total, transaction) => total + safeAmount(transaction.amount), 0);
-  const monthSavings = transactions
-    .filter((transaction) =>
+      isInCurrentPeriod(transaction.date, "This Month", now),
+    ),
+  );
+  const monthSavings = sumAmounts(
+    transactions.filter((transaction) =>
       transaction.type === "Savings" &&
       transaction.status !== "cancelled" &&
-      transaction.date?.startsWith(currentMonth),
-    )
-    .reduce((total, transaction) => total + safeAmount(transaction.amount), 0);
+      isInCurrentPeriod(transaction.date, "This Month", now),
+    ),
+  );
+  const hasActiveAllowance = transactions.some((transaction) =>
+    isAllowanceActive(transaction, now),
+  );
   const remaining = Math.max(0, activeAllowance - monthExpenses);
   const used = activeAllowance > 0
     ? Math.min(100, Math.round((monthExpenses / activeAllowance) * 100))
     : 0;
 
-  elements.remaining.textContent = currency.format(remaining);
+  elements.remaining.textContent = hasActiveAllowance ? currency.format(remaining) : "No allowance";
+  elements.moneyPeriod.textContent = hasActiveAllowance
+    ? "Current active allowance minus this month’s expenses"
+    : "Add an allowance to see your remaining baon.";
   elements.allowance.textContent = currency.format(monthAllowanceReceived);
   elements.expenses.textContent = currency.format(monthExpenses);
   elements.savings.textContent = currency.format(monthSavings);
@@ -272,10 +304,10 @@ function renderFinance(transactions) {
     : "No active allowance";
   elements.budgetBar.style.width = `${used}%`;
   updateProgressbar(elements.budgetBar, used);
-
 }
 
 function renderReviewers(reviewers) {
+  reviewers.sort((left, right) => reviewerDateValue(right.createdAt) - reviewerDateValue(left.createdAt));
   if (!reviewers.length) {
     elements.reviewers.replaceChildren(
       emptyState("No saved reviewers yet", "Create a reviewer from your learning materials to keep studying here.", "Generate a reviewer", "Pages/reviewer.html"),
@@ -290,72 +322,21 @@ function renderReviewers(reviewers) {
       copy.append(createElement("strong", "dashboard-reviewer-title", reviewer.title || "Study reviewer"));
       const subject = [reviewer.subjectName || reviewer.subject, reviewer.topicTitle].filter(Boolean).join(" · ");
       if (subject) copy.append(createElement("small", "dashboard-reviewer-subject", subject));
-      const sections = getReviewerSectionCount(reviewer);
-      const understood = new Set(Array.isArray(reviewer.progress?.understood) ? reviewer.progress.understood : []);
-      const progress = sections ? Math.min(100, Math.round(understood.size / sections * 100)) : 0;
-      const progressRow = createElement("div", "dashboard-reviewer-progress");
-      const track = createElement("div", "dashboard-progress-track");
-      const bar = document.createElement("span");
-      bar.style.width = `${progress}%`;
-      track.append(bar);
-      progressRow.append(
-        track,
-        createElement("small", "", sections ? `${progress}% understood` : "No sections"),
-      );
-      copy.append(progressRow);
-      copy.append(
-        createElement(
-          "small",
-          "dashboard-reviewer-meta",
-          `Last studied: ${formatTimestamp(reviewer.progress?.lastStudiedAt)}`,
-        ),
-      );
-      const link = createElement("a", "dashboard-continue-link", "Continue");
+      const createdDate = formatReviewerDate(reviewer.createdAt);
+      if (createdDate) {
+        copy.append(createElement("small", "dashboard-reviewer-meta", `Created ${createdDate}`));
+      }
+      const link = createElement("a", "dashboard-continue-link", "Open");
       link.href = `Pages/reviewer.html?reviewer=${encodeURIComponent(reviewer.id)}`;
-      link.setAttribute("aria-label", `Continue studying ${reviewer.title || "reviewer"}`);
+      link.setAttribute("aria-label", `Open ${reviewer.title || "reviewer"}`);
       item.append(copy, link);
       return item;
     }),
   );
 }
 
-function getReviewerSectionCount(reviewer) {
-  let count = 0;
-  if (reviewer.learningObjectives?.length) count += 1;
-  if (reviewer.overview || reviewer.summary) count += 1;
-  if (reviewer.terms?.length) count += 1;
-  count += reviewer.sections?.length || 0;
-  if (reviewer.examples?.length) count += 1;
-  if (reviewer.comparisons?.length) count += 1;
-  if (reviewer.importantPoints?.length || reviewer.keyPoints?.length) count += 1;
-  if (reviewer.commonMistakes?.length) count += 1;
-  if (reviewer.quickSummary?.length) count += 1;
-  if (reviewer.practiceQuestions?.length) count += 1;
-  if (reviewer.flashcards?.length) count += 1;
-  if (reviewer.supplementaryNotes?.length) count += 1;
-  return count || 1;
-}
-
-function isAllowanceActive(transaction) {
-  if (transaction.type !== "Allowance") return false;
-  if (!transaction.cycle || !transaction.cycleEndDate) {
-    return transaction.date?.startsWith(currentMonth) || false;
-  }
-  return Boolean(
-    transaction.date &&
-    transaction.cycleEndDate &&
-    today >= transaction.date &&
-    today < transaction.cycleEndDate,
-  );
-}
-
 function isCompleted(task) {
   return task.completed === true || task.status === "Completed";
-}
-
-function safeAmount(value) {
-  const amount = Number(value);
-  return Number.isFinite(amount) ? amount : 0;
 }
 
 function localDateKey(date) {
@@ -372,10 +353,26 @@ function formatTime(timeString) {
     .format(new Date(2000, 0, 1, hour, minute));
 }
 
-function formatTimestamp(timestamp) {
-  const date = timestamp?.toDate ? timestamp.toDate() : timestamp instanceof Date ? timestamp : null;
-  if (!date || Number.isNaN(date.getTime())) return "Not studied yet";
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+function reviewerDateValue(timestamp) {
+  const date = toDate(timestamp);
+  return date ? date.getTime() : 0;
+}
+
+function formatReviewerDate(timestamp) {
+  const date = toDate(timestamp);
+  if (!date) return "";
+  return date.toLocaleDateString();
+}
+
+function toDate(value) {
+  const date = value?.toDate
+    ? value.toDate()
+    : value instanceof Date
+      ? value
+      : typeof value === "string" || typeof value === "number"
+        ? new Date(value)
+        : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
 }
 
 function priorityBadge(priority = "Medium") {
@@ -426,12 +423,22 @@ function openAssistant(message) {
 function showPanelError(panel, error) {
   const copy = "This section could not be loaded. Please refresh to try again.";
   if (panel === "tasks") {
+    elements.todoLabel.textContent = "Could not load today’s progress";
+    elements.todoCount.textContent = "";
+    elements.todoBar.style.width = "0%";
+    updateProgressbar(elements.todoBar, 0);
     elements.todo.replaceChildren(createElement("p", "dashboard-status", copy));
   } else if (panel === "transactions") {
     elements.remaining.textContent = "Unavailable";
+    elements.moneyPeriod.textContent = "Unable to calculate your current balance.";
     elements.allowance.textContent = "—";
     elements.expenses.textContent = "—";
     elements.savings.textContent = "—";
+    elements.budgetLabel.textContent = "Unavailable";
+    elements.budgetBar.style.width = "0%";
+    updateProgressbar(elements.budgetBar, 0);
+    elements.financeStatus.textContent = copy;
+    elements.financeStatus.hidden = false;
   } else if (panel === "reviewers") {
     elements.reviewers.replaceChildren(createElement("p", "dashboard-status", copy));
   } else if (panel === "account") {
