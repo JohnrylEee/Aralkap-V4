@@ -36,7 +36,7 @@
           <div class="panel-heading">
             <div>
               <h2 id="student-directory-heading">Student directory</h2>
-              <p>Profiles from Firestore users/{uid}. Only the requested profile fields are displayed.</p>
+              <p>Student profiles are retrieved through a server-authorized directory service.</p>
             </div>
             <button class="button-secondary" id="refresh-students" type="button">Refresh</button>
           </div>
@@ -84,7 +84,7 @@
               <button class="button-secondary" id="next-page" type="button">Next</button>
             </div>
           </div>
-          <p class="security-note">This directory reads full Firestore profile documents after authorization, but displays only the fields listed above. It is not a Firebase Authentication account directory.</p>
+          <p class="security-note">The server returns only the approved directory fields. Student profiles remain private to their owners in Firestore.</p>
         </section>
       </section>
     </main>
