@@ -2,6 +2,10 @@ import { auth, db } from "../../firebase-config.js";
 import { hasCompleteStudentInformation } from "../student/student-information.js";
 import { AI_API_BASE_URL } from "../ai-api-config.js";
 import {
+  calculateReadingProgress,
+  isReadingProgressInput,
+} from "./progress-tracking.mjs";
+import {
   onAuthStateChanged,
   reload,
   signOut,
@@ -18,7 +22,9 @@ import {
   writeBatch,
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-const MAX_SOURCE_LENGTH = 16000;
+const MAX_SOURCE_LENGTH = 8000;
+const SOURCE_LIMIT_MESSAGE =
+  "Study text exceeds the 8,000-character limit. Shorten it before generating.";
 const MAX_SAVED_REVIEWERS = 3;
 const form = document.getElementById("reviewer-form");
 const fileInput = document.getElementById("study-file");
@@ -27,12 +33,33 @@ const titleInput = document.getElementById("reviewer-title");
 const subjectInput = document.getElementById("reviewer-subject");
 const status = document.getElementById("reviewer-status");
 const generateButton = document.getElementById("generate-reviewer");
+const cancelButton = document.createElement("button");
+cancelButton.type = "button";
+cancelButton.className = "feature-primary-button";
+cancelButton.textContent = "Cancel generation";
+cancelButton.hidden = true;
+generateButton.after(cancelButton);
 const savedList = document.getElementById("saved-reviewers");
 const savedCount = document.getElementById("reviewer-count");
 const output = document.getElementById("study-output");
 let currentUser = null;
 let currentStudySet = null;
 let readProgressHandler = null;
+let readingProgressInputHandler = null;
+let readingScrollPending = false;
+let readingScrollIntentTimeout = null;
+let readingScrollbarPointerId = null;
+let generationInProgress = false;
+let activeReviewerJob = null;
+const readingProgressInputEvents = [
+  "wheel",
+  "touchmove",
+  "keydown",
+  "pointerdown",
+  "pointermove",
+  "pointerup",
+  "pointercancel",
+];
 
 document.querySelectorAll("[data-account-signout]").forEach((button) => {
   button.addEventListener("click", async () => {
@@ -75,6 +102,14 @@ function setStatus(text, isError = false) {
   status.classList.toggle("is-error", isError);
 }
 
+function clearPendingReadingScroll() {
+  readingScrollPending = false;
+  if (readingScrollIntentTimeout !== null) {
+    window.clearTimeout(readingScrollIntentTimeout);
+    readingScrollIntentTimeout = null;
+  }
+}
+
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files?.[0];
   if (!file) return;
@@ -85,7 +120,11 @@ fileInput.addEventListener("change", async () => {
   }
   setStatus("Reading your file…");
   try {
-    textInput.value = await extractText(file);
+    const extractedText = await extractText(file);
+    if (extractedText.length > MAX_SOURCE_LENGTH) {
+      throw new Error(SOURCE_LIMIT_MESSAGE);
+    }
+    textInput.value = extractedText;
     if (!titleInput.value.trim())
       titleInput.value = file.name.replace(/\.[^.]+$/, "");
     setStatus(
@@ -103,7 +142,7 @@ fileInput.addEventListener("change", async () => {
 async function extractText(file) {
   const extension = file.name.split(".").pop().toLowerCase();
   if (["txt", "md", "csv"].includes(extension))
-    return (await file.text()).slice(0, MAX_SOURCE_LENGTH);
+    return file.text();
 
   if (extension === "pdf") {
     const pdfjs = await import(
@@ -121,9 +160,8 @@ async function extractText(file) {
       pages.push(
         `[Page ${pageNumber}]\n${content.items.map((item) => item.str || "").join(" ")}`,
       );
-      if (pages.join("\n\n").length >= MAX_SOURCE_LENGTH) break;
     }
-    return pages.join("\n\n").slice(0, MAX_SOURCE_LENGTH);
+    return pages.join("\n\n");
   }
 
   if (extension === "docx" || extension === "pptx") {
@@ -169,15 +207,14 @@ async function extractText(file) {
       blocks.push(
         extension === "pptx" ? `[Slide ${index + 1}]\n${text}` : text,
       );
-      if (blocks.join("\n\n").length >= MAX_SOURCE_LENGTH) break;
     }
-    return blocks.join("\n\n").slice(0, MAX_SOURCE_LENGTH);
+    return blocks.join("\n\n");
   }
 
   throw new Error("Use a PDF, DOCX, PPTX, TXT, Markdown, or CSV file.");
 }
 
-async function requestReviewerGateway(path, payload) {
+async function requestReviewerGateway(path, payload, method = "POST") {
   if (!currentUser) {
     throw new Error("Sign in again to use Reviewer AI.");
   }
@@ -192,12 +229,12 @@ async function requestReviewerGateway(path, payload) {
   let response;
   try {
     response = await fetch(`${AI_API_BASE_URL}${path}`, {
-      method: "POST",
+      method,
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload),
+      ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
     });
   } catch {
     throw new Error(
@@ -206,11 +243,13 @@ async function requestReviewerGateway(path, payload) {
   }
 
   let result = null;
-  try {
-    result = await response.json();
-  } catch {
-    if (response.ok) {
-      throw new Error("The AI gateway returned an unreadable response.");
+  if (response.status !== 204) {
+    try {
+      result = await response.json();
+    } catch {
+      if (response.ok && method !== "DELETE") {
+        throw new Error("The AI gateway returned an unreadable response.");
+      }
     }
   }
 
@@ -256,9 +295,30 @@ function serializeComparisonsForFirestore(comparisons) {
 }
 
 async function generateStudySet(notes) {
-  const result = await requestReviewerGateway("/reviewer/generate", {
-    sourceText: notes.slice(0, MAX_SOURCE_LENGTH),
+  const jobResponse = await requestReviewerGateway("/reviewer/jobs", {
+    sourceText: notes,
   });
+  if (
+    !isRecord(jobResponse) ||
+    typeof jobResponse.jobId !== "string" ||
+    !jobResponse.jobId.trim()
+  ) {
+    throw new Error("The Reviewer service did not return a valid generation job.");
+  }
+
+  const job = {
+    jobId: jobResponse.jobId,
+    cancelRequested: false,
+    cancelled: false,
+    cancelPromise: null,
+  };
+  activeReviewerJob = job;
+  cancelButton.hidden = false;
+  setStatus("Reviewer generation is queued. This may take a little while…");
+
+  const result = await waitForReviewerJob(job);
+  if (job.cancelled) return null;
+
   if (
     !isRecord(result) ||
     typeof result.summary !== "string" ||
@@ -405,20 +465,97 @@ async function generateStudySet(notes) {
   return result;
 }
 
+async function waitForReviewerJob(job) {
+  const jobPath = `/reviewer/jobs/${encodeURIComponent(job.jobId)}`;
+
+  while (!job.cancelled) {
+    await new Promise((resolve) => window.setTimeout(resolve, 2000));
+    if (job.cancelRequested && (await job.cancelPromise)) return null;
+    if (job.cancelled) return null;
+
+    const response = await requestReviewerGateway(jobPath, undefined, "GET");
+    if (job.cancelRequested && (await job.cancelPromise)) return null;
+    if (job.cancelled) return null;
+    if (!isRecord(response) || typeof response.status !== "string") {
+      throw new Error("The Reviewer service returned an invalid job status.");
+    }
+
+    switch (response.status.toLowerCase()) {
+      case "queued":
+        setStatus("Reviewer generation is queued…");
+        break;
+      case "running":
+        setStatus("Generating your reviewer…");
+        break;
+      case "completed":
+        return response.result;
+      case "failed":
+        throw new Error(
+          typeof response.error === "string" && response.error.trim()
+            ? response.error
+            : "Reviewer generation failed. Please try again.",
+        );
+      case "cancelled":
+        job.cancelled = true;
+        setStatus("Reviewer generation was cancelled.");
+        return null;
+      default:
+        throw new Error("The Reviewer service returned an unknown job status.");
+    }
+  }
+
+  return null;
+}
+
+cancelButton.addEventListener("click", () => {
+  const job = activeReviewerJob;
+  if (!job || job.cancelRequested || job.cancelled) return;
+
+  job.cancelRequested = true;
+  cancelButton.disabled = true;
+  setStatus("Cancelling reviewer generation…");
+  job.cancelPromise = requestReviewerGateway(
+    `/reviewer/jobs/${encodeURIComponent(job.jobId)}`,
+    undefined,
+    "DELETE",
+  ).then(
+    () => {
+      job.cancelled = true;
+      setStatus("Reviewer generation was cancelled.");
+      return true;
+    },
+    (error) => {
+      job.cancelRequested = false;
+      cancelButton.disabled = false;
+      setStatus(
+        `Could not cancel reviewer generation: ${error.message || "Please try again."}`,
+        true,
+      );
+      return false;
+    },
+  );
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!currentUser) return;
+  if (!currentUser || generationInProgress) return;
+  if (textInput.value.length > MAX_SOURCE_LENGTH) {
+    setStatus(SOURCE_LIMIT_MESSAGE, true);
+    return;
+  }
   const notes = textInput.value.trim();
   if (notes.length < 100) {
     setStatus("Add at least 100 characters of study text first.", true);
     return;
   }
+  generationInProgress = true;
   generateButton.disabled = true;
-  setStatus("Organizing your source into a study reviewer…");
+  setStatus("Submitting your source for reviewer generation…");
   let reviewerSaved = false;
   let reviewerLimitApplied = false;
   try {
-    const studySet = await generateStudySet(notes.slice(0, MAX_SOURCE_LENGTH));
+    const studySet = await generateStudySet(notes);
+    if (!studySet) return;
     const title =
       titleInput.value.trim() || fileInput.files?.[0]?.name || "Study reviewer";
     const subjectName = subjectInput.value.trim() || studySet.subjectName || "";
@@ -473,6 +610,10 @@ form.addEventListener("submit", async (event) => {
       true,
     );
   } finally {
+    activeReviewerJob = null;
+    generationInProgress = false;
+    cancelButton.hidden = true;
+    cancelButton.disabled = false;
     generateButton.disabled = false;
   }
 });
@@ -800,12 +941,105 @@ function renderStudySet(studySet) {
   });
 
   if (readProgressHandler) window.removeEventListener("scroll", readProgressHandler);
+  if (readingProgressInputHandler) {
+    readingProgressInputEvents.forEach((eventName) =>
+      window.removeEventListener(eventName, readingProgressInputHandler),
+    );
+  }
+  if (readingScrollIntentTimeout !== null) {
+    window.clearTimeout(readingScrollIntentTimeout);
+    readingScrollIntentTimeout = null;
+  }
+  readingScrollPending = false;
+  readingScrollbarPointerId = null;
+  readingProgressInputHandler = (event) => {
+    let isScrollbarDrag = false;
+    if (event.type === "pointerdown") {
+      const documentWidth = document.documentElement.clientWidth;
+      if (
+        event.button !== 0 ||
+        window.innerWidth <= documentWidth ||
+        event.clientX < documentWidth
+      ) {
+        return;
+      }
+      readingScrollbarPointerId = event.pointerId;
+      isScrollbarDrag = true;
+    } else if (event.type === "pointermove") {
+      if (
+        readingScrollbarPointerId !== event.pointerId ||
+        event.buttons !== 1
+      ) {
+        readingScrollbarPointerId = null;
+        return;
+      }
+      isScrollbarDrag = true;
+    } else if (
+      event.type === "pointerup" ||
+      event.type === "pointercancel"
+    ) {
+      if (readingScrollbarPointerId === event.pointerId) {
+        readingScrollbarPointerId = null;
+      }
+      return;
+    }
+
+    const target = event.target;
+    const isElementTarget = target instanceof Element;
+    if (
+      !isReadingProgressInput({
+        eventType: event.type,
+        key: event.key,
+        isAssistantPanel:
+          isElementTarget && Boolean(target.closest(".reviewer-assistant-panel")),
+        isInteractiveControl:
+          isElementTarget &&
+          Boolean(
+            target.closest(
+              ".reviewer-section-actions, button, a, input, select, textarea, [contenteditable='true']",
+            ),
+          ),
+        isReaderContent:
+          isElementTarget &&
+          Boolean(target.closest(".reviewer-section, .reviewer-cover")),
+        isScrollbarDrag,
+      })
+    ) {
+      return;
+    }
+
+    readingScrollPending = true;
+    if (readingScrollIntentTimeout !== null) {
+      window.clearTimeout(readingScrollIntentTimeout);
+    }
+    readingScrollIntentTimeout = window.setTimeout(() => {
+      readingScrollPending = false;
+      readingScrollIntentTimeout = null;
+    }, 100);
+  };
+  readingProgressInputEvents.forEach((eventName) =>
+    window.addEventListener(eventName, readingProgressInputHandler, {
+      passive: true,
+    }),
+  );
   readProgressHandler = () => {
-    const bounds = output.getBoundingClientRect();
-    const total = bounds.height - window.innerHeight;
-    const readPercent = total <= 0
-      ? (bounds.top < window.innerHeight ? 100 : 0)
-      : Math.max(0, Math.min(100, Math.round((-bounds.top / total) * 100)));
+    if (!readingScrollPending) return;
+    readingScrollPending = false;
+    if (readingScrollIntentTimeout !== null) {
+      window.clearTimeout(readingScrollIntentTimeout);
+      readingScrollIntentTimeout = null;
+    }
+
+    const firstSection = sectionElements[0];
+    const lastSection = sectionElements[sectionElements.length - 1];
+    if (!firstSection || !lastSection) return;
+    const firstTop = firstSection.getBoundingClientRect().top;
+    const lastBottom = lastSection.getBoundingClientRect().bottom;
+    const readPercent = calculateReadingProgress(
+      firstTop,
+      lastBottom,
+      window.innerHeight,
+    );
     readingBar.style.width = `${readPercent}%`;
     readingProgressBar.style.width = `${readPercent}%`;
     readingTrack.setAttribute("aria-valuenow", String(readPercent));
@@ -1094,16 +1328,21 @@ function buildAssistantPanel() {
   input.required = true;
   const submit = createElement("button", "feature-primary-button", "Ask");
   submit.type = "submit";
+  const suggestions = createElement("div", "reviewer-suggested-questions");
+  suggestions.setAttribute("role", "group");
+  suggestions.setAttribute("aria-label", "Suggested questions");
   const answer = createElement("p", "reviewer-answer");
   form.append(input, submit);
-  panel.append(context, form, answer);
+  panel.append(context, form, suggestions, answer);
   panel._context = context;
   panel._form = form;
   panel._input = input;
+  panel._suggestions = suggestions;
   panel._answer = answer;
   panel._submit = submit;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    clearPendingReadingScroll();
     const question = input.value.trim();
     if (!question || !currentStudySet) return;
     submit.disabled = true;
@@ -1116,11 +1355,13 @@ function buildAssistantPanel() {
         context: sourceContext.slice(0, isWholeReviewer ? 8000 : 5000),
         sectionTitle: (panel.dataset.sectionTitle || "").slice(0, 200),
       });
+      clearPendingReadingScroll();
       if (typeof response?.answer !== "string" || !response.answer.trim()) {
         throw new Error("Acassistant returned an empty answer. Try again.");
       }
       answer.textContent = response.answer;
     } catch (error) {
+      clearPendingReadingScroll();
       answer.textContent = error.message || "Could not get an answer from Acassistant.";
     } finally {
       submit.disabled = false;
@@ -1129,15 +1370,120 @@ function buildAssistantPanel() {
   return panel;
 }
 
+function getSuggestedQuestions(studySet, sectionTitle, sectionContext = "") {
+  const cleanLabel = (value) =>
+    typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, 80) : "";
+  const reviewerTitle =
+    cleanLabel(studySet.title) ||
+    cleanLabel(studySet.topicTitle) ||
+    cleanLabel(studySet.subjectName) ||
+    "this reviewer";
+  const topic =
+    cleanLabel(studySet.topicTitle) ||
+    cleanLabel(studySet.subjectName) ||
+    reviewerTitle;
+  const selectedSection =
+    sectionTitle && sectionTitle !== "Entire reviewer"
+      ? cleanLabel(sectionTitle)
+      : "";
+  const focus = selectedSection || topic;
+  const contextText = `${selectedSection}\n${sectionContext}`.toLowerCase();
+  const isMentionedInContext = (concept) => {
+    const escapedConcept = concept
+      .toLowerCase()
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|[^a-z0-9])${escapedConcept}(?=$|[^a-z0-9])`, "i").test(
+      contextText,
+    );
+  };
+  const concepts = [
+    ...(Array.isArray(studySet.terms)
+      ? studySet.terms.map((term) => term?.term)
+      : []),
+    ...(Array.isArray(studySet.comparisons)
+      ? studySet.comparisons.flatMap((comparison) => [
+          comparison?.title,
+          ...(Array.isArray(comparison?.columns) ? comparison.columns : []),
+        ])
+      : []),
+    ...(Array.isArray(studySet.examples)
+      ? studySet.examples.map((example) => example?.title)
+      : []),
+    ...(Array.isArray(studySet.sections)
+      ? studySet.sections.map((section) => section?.heading)
+      : []),
+    ...(Array.isArray(studySet.keyPoints) ? studySet.keyPoints : []),
+  ]
+    .map(cleanLabel)
+    .filter((concept) => concept && concept.toLowerCase() !== focus.toLowerCase())
+    .filter((concept, index, list) =>
+      list.findIndex((item) => item.toLowerCase() === concept.toLowerCase()) === index,
+    );
+  const contextConcepts = concepts.filter((concept) =>
+    isMentionedInContext(concept),
+  );
+  const relatedConcept = contextConcepts[0] ||
+    (selectedSection
+      ? topic.toLowerCase() !== focus.toLowerCase() && topic
+      : concepts[0]) ||
+    "";
+  const difficultTerm = Array.isArray(studySet.terms)
+    ? studySet.terms
+        .map((term) => cleanLabel(term?.term))
+        .find(
+          (term) =>
+            term &&
+            term.toLowerCase() !== focus.toLowerCase() &&
+            isMentionedInContext(term),
+        ) || ""
+    : "";
+
+  return [
+    `Explain "${focus}" from "${reviewerTitle}" simply.`,
+    `Give me a real-world example of "${focus}" in "${topic}".`,
+    difficultTerm
+      ? `Explain the difficult term "${difficultTerm}" in "${focus}".`
+      : `Explain any difficult terms in "${focus}".`,
+    `What are the key points about "${focus}"?`,
+    relatedConcept
+      ? `Compare "${focus}" with "${relatedConcept}".`
+      : `Compare the related concepts covered in "${focus}".`,
+    `Quiz me about "${focus}" from "${reviewerTitle}".`,
+  ];
+}
+
+function renderSuggestedQuestions(panel, sectionTitle, sectionContext) {
+  if (!currentStudySet || !panel._suggestions) return;
+  panel._suggestions.replaceChildren();
+  getSuggestedQuestions(currentStudySet, sectionTitle, sectionContext).forEach(
+    (question) => {
+      const suggestion = createElement(
+        "button",
+        "reviewer-action-button reviewer-suggested-question",
+        question,
+      );
+      suggestion.type = "button";
+      suggestion.addEventListener("click", () => {
+        clearPendingReadingScroll();
+        panel._input.value = question;
+        panel._input.focus();
+      });
+      panel._suggestions.append(suggestion);
+    },
+  );
+}
+
 function openAssistantPanel(heading, content = "") {
   const panel = output.querySelector(".reviewer-assistant-panel");
   if (!panel) return;
+  clearPendingReadingScroll();
   panel.hidden = false;
   panel._context.textContent = `Section context: ${heading}`;
   panel.dataset.sourceContext = content;
   panel.dataset.sectionTitle = heading;
   panel.dataset.contextType =
     heading === "Entire reviewer" ? "reviewer" : "section";
+  renderSuggestedQuestions(panel, heading, content);
   panel._answer.textContent = "";
   panel._input.value = "";
   panel.scrollIntoView({ behavior: "smooth", block: "center" });

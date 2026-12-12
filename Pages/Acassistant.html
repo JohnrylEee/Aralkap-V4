@@ -357,6 +357,7 @@
 
 <script type="module">
     import { auth, db } from "../firebase-config.js";
+    import { AI_API_BASE_URL } from "../modules/ai-api-config.js";
     import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
     import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
@@ -379,7 +380,7 @@
     let isSendingMessage = false;
     let markdownLibrariesPromise = null;
 
-    const assistantChatUrl = "https://volunteer-mug-opera-scholarships.trycloudflare.com/chat";
+    const assistantChatUrl = `${AI_API_BASE_URL}/chat`;
     const chatHeaderEl = document.querySelector(".aa-chat-header");
     const chatMessagesEl = document.querySelector(".aa-chat-messages");
     const messageInput = document.getElementById("aa-message-input");
@@ -802,7 +803,7 @@
         return wrapper;
     }
 
-    // 8. SEND MESSAGE TO THE LOCAL QWEN GATEWAY
+    // 8. SEND MESSAGE TO THE ACASSISTANT API
     async function handleSendMessage(customText = null) {
         const userText = (customText !== null ? customText : messageInput.value).trim();
         if (!userText || !currentUser || isSendingMessage) return;
@@ -866,17 +867,25 @@
                     body: JSON.stringify({ message: userText, sessionId })
                 });
             } catch {
-                throw new Error("Couldn't connect to Acassistant. Check your connection and try again.");
+                throw new Error(
+                    `Couldn't reach the Acassistant API at ${AI_API_BASE_URL}. This may be a DNS, network, or CORS issue. Check the API address and try again.`
+                );
             }
 
             if (response.status === 401) {
                 throw new Error("Your login has expired or is invalid. Please sign in again.");
             }
+            if (response.status === 403) {
+                throw new Error("Your account is not authorized to use Acassistant.");
+            }
             if (response.status === 429) {
                 throw new Error("Acassistant has reached its request limit. Please wait a moment and try again.");
             }
-            if (response.status === 502 || response.status === 503) {
+            if (response.status === 502 || response.status === 503 || response.status === 504) {
                 throw new Error("The Acassistant AI backend is unavailable right now. Please try again shortly.");
+            }
+            if (response.status === 404) {
+                throw new Error("The Acassistant API endpoint was not found. Please contact support.");
             }
             if (!response.ok) {
                 throw new Error(`Acassistant request failed (HTTP ${response.status}). Please try again.`);

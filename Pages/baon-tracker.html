@@ -321,6 +321,12 @@
     <script type="module">
     import { auth, db } from "../firebase-config.js";
     import { hasCompleteStudentInformation } from "../modules/student/student-information.js";
+    import {
+        getActiveAllowanceTotal,
+        isAllowanceActive,
+        isInCurrentPeriod,
+        summarizeExpenses
+    } from "../modules/baon/transaction-summary.mjs";
     import { onAuthStateChanged, reload, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
     import {
         collection,
@@ -438,37 +444,6 @@
         });
     }
 
-    function isInCurrentPeriod(dateStr, period) {
-        if (!dateStr) return false;
-        const txDate = new Date(dateStr + "T00:00:00");
-        const now = new Date();
-
-        if (period === "This Year") {
-            return txDate.getFullYear() === now.getFullYear();
-        }
-
-        if (period === "This Month") {
-            return (
-                txDate.getFullYear() === now.getFullYear() &&
-                txDate.getMonth() === now.getMonth()
-            );
-        }
-
-        if (period === "This Week") {
-            const startOfWeek = new Date(now);
-            startOfWeek.setHours(0, 0, 0, 0);
-            startOfWeek.setDate(now.getDate() - now.getDay());
-
-            const endOfWeek = new Date(startOfWeek);
-            endOfWeek.setDate(startOfWeek.getDate() + 6);
-            endOfWeek.setHours(23, 59, 59, 999);
-
-            return txDate >= startOfWeek && txDate <= endOfWeek;
-        }
-
-        return true;
-    }
-
     async function loadTransactions() {
         if (!currentUser) return;
         const txRef = collection(db, "users", currentUser.uid, "transactions");
@@ -484,40 +459,6 @@
         renderGroupedHistory();
     }
 
-    function isAllowanceActive(transaction, today = new Date()) {
-        if (transaction.type !== "Allowance") return false;
-        if (!transaction.cycle || !transaction.cycleEndDate) return isInCurrentPeriod(transaction.date, "This Month");
-        const start = new Date(`${transaction.date}T00:00:00`);
-        const end = new Date(`${transaction.cycleEndDate}T00:00:00`);
-        today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        return today >= start && today < end;
-    }
-
-    function getActiveAllowanceTotal() {
-        return allTransactions
-            .filter((tx) => isAllowanceActive(tx))
-            .reduce((total, tx) => total + Number(tx.amount || 0), 0);
-    }
-
-    function summarizeExpenses(period) {
-        const categories = { Food: 0, Transportation: 0, School: 0, Others: 0 };
-        let totalExpenses = 0;
-
-        allTransactions
-            .filter((tx) =>
-                tx.type === "Expenses" &&
-                tx.status !== "cancelled" &&
-                isInCurrentPeriod(tx.date, period)
-            )
-            .forEach((tx) => {
-                const amount = Number(tx.amount || 0);
-                totalExpenses += amount;
-                categories[tx.category in categories ? tx.category : "Others"] += amount;
-            });
-
-        return { totalExpenses, categories };
-    }
-
     function localDateString(date) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -529,9 +470,9 @@
         const selectedPeriod = periodSelect ? periodSelect.value : "This Month";
         if (monthLabel) monthLabel.textContent = selectedPeriod;
 
-        const totalAllowance = getActiveAllowanceTotal();
+        const totalAllowance = getActiveAllowanceTotal(allTransactions);
         const activeAllowances = allTransactions.filter((tx) => isAllowanceActive(tx));
-        const { totalExpenses, categories } = summarizeExpenses(selectedPeriod);
+        const { totalExpenses, categories } = summarizeExpenses(allTransactions, selectedPeriod);
         const allowanceBalance = Math.max(0, totalAllowance - totalExpenses);
         const spentPercentage = totalAllowance
             ? Math.min(100, Math.round((totalExpenses / totalAllowance) * 100))
@@ -732,7 +673,8 @@
             const selectedPeriod = periodSelect ? periodSelect.value : "This Month";
             const availableBalance = Math.max(
                 0,
-                getActiveAllowanceTotal() - summarizeExpenses(selectedPeriod).totalExpenses
+                getActiveAllowanceTotal(allTransactions) -
+                summarizeExpenses(allTransactions, selectedPeriod).totalExpenses
             );
             if (amount > availableBalance && !window.confirm(
                 `This expense is greater than your available allowance (${formatCurrency(availableBalance)}). Save it anyway?`

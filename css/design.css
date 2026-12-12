@@ -5438,6 +5438,22 @@ body.app-page[data-theme="dark"] #profile-edit-modal input::placeholder {
   font: inherit;
 }
 
+.reviewer-suggested-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.reviewer-suggested-question {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+
 .reviewer-answer {
   margin: 12px 0 0;
   color: var(--text);
