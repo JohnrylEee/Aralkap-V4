@@ -1,10 +1,11 @@
-import { auth, db } from "../../firebase-config.js";
+import { auth } from "../../firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-functions.js";
 import { normalizeYearLevel } from "../../modules/student/student-information.js";
 
 const $ = (id) => document.getElementById(id);
 const PAGE_SIZE = 25;
+const listStudents = httpsCallable(getFunctions(undefined, "us-central1"), "listStudents");
 const pageNotice = $("page-notice");
 const directoryPanel = $("student-directory-panel");
 const studentRows = $("student-rows");
@@ -80,26 +81,46 @@ async function loadStudents() {
   $("student-summary").textContent = "Loading student profiles…";
 
   try {
-    const snapshot = await getDocs(collection(db, "users"));
-    students = snapshot.docs
-      .map((item) => normalizeStudentProfile(item.id, item.data()))
-      .filter((student) => student.isStudentProfile);
+    const loadedStudents = [];
+    const seenPageTokens = new Set();
+    let pageToken = null;
+    let pageNumber = 0;
+    do {
+      if (pageToken && seenPageTokens.has(pageToken)) {
+        throw new Error("The student directory returned a repeated pagination token.");
+      }
+      if (pageToken) seenPageTokens.add(pageToken);
+
+      const response = await listStudents({ pageSize: 100, pageToken });
+      const result = response.data;
+      if (!Array.isArray(result?.students)
+          || (result.nextPageToken != null && typeof result.nextPageToken !== "string")) {
+        throw new Error("The student directory returned an invalid response.");
+      }
+
+      loadedStudents.push(...result.students.map(normalizeStudentProfile));
+      pageNumber += 1;
+      $("student-summary").textContent =
+        `Loading student profiles… (${loadedStudents.length.toLocaleString()} loaded, page ${pageNumber})`;
+      pageToken = result.nextPageToken || null;
+    } while (pageToken);
+
+    students = loadedStudents;
     updateFilterOptions();
     currentPage = 1;
     renderStudents();
   } catch (error) {
     console.error("Could not load student profiles", error);
     students = [];
-    studentRows.replaceChildren(makeMessageRow(
-      error.code === "permission-denied"
-        ? "Firestore rules denied access to student profiles."
-        : "Student profiles could not be loaded.",
-    ));
+    studentRows.replaceChildren(makeMessageRow("Student profiles could not be loaded."));
     $("student-summary").textContent = "Student directory unavailable.";
     pagination.hidden = true;
-    studentError.textContent = error.code === "permission-denied"
-      ? "The current Firestore rules do not yet allow Super Admin directory reads. The proposed users/{uid} rule must be approved and published before this page can load profiles."
-      : `Could not load student profiles: ${error.message || "Check the connection and try again."}`;
+    const errorCode = error.code?.replace(/^functions\//, "");
+    studentError.textContent = errorCode === "permission-denied"
+      ? "The server denied access. Only an authorized Super Admin can view the student directory."
+      : errorCode === "unauthenticated"
+        ? "Your sign-in session has expired. Sign in again to view the student directory."
+        : `Could not load student profiles: ${error.message || "Check the connection and try again."}`;
     studentError.hidden = false;
   } finally {
     studentRows.setAttribute("aria-busy", "false");
@@ -107,39 +128,21 @@ async function loadStudents() {
   }
 }
 
-function normalizeStudentProfile(uid, data) {
-  const fullName = firstText(data.fullName, data.name);
-  const email = firstText(data.email);
-  const course = firstText(data.course, data.program, data.courseName, data.courseStrand, data.strand);
-  const rawYearLevel = firstText(data.yearLevel, data.collegeLevel, data.year);
-  const yearLevel = normalizeYearLevel(rawYearLevel) || rawYearLevel;
-  const college = firstText(data.college, data.school, data.university, data.collegeName);
-  const gender = firstText(data.gender, data.sex);
-  const age = Number(data.age ?? data.studentAge);
-  const completionFromFields = Boolean(
-    fullName &&
-    gender &&
-    Number.isFinite(age) &&
-    age >= 1 &&
-    age <= 120 &&
-    college &&
-    course &&
-    normalizeYearLevel(rawYearLevel),
-  );
-  const isComplete = data.studentInformationComplete === true || completionFromFields;
-  const isStudentProfile = data.studentInformationComplete === true ||
-    Boolean(course || yearLevel || college || gender || data.age != null || data.studentAge != null);
-
+function normalizeStudentProfile(data) {
+  if (!data || typeof data !== "object"
+      || !["complete", "incomplete"].includes(data.profileStatus)
+      || typeof data.registrationDate !== "string" && data.registrationDate !== null) {
+    throw new Error("The student directory returned an invalid profile.");
+  }
+  const yearLevel = firstText(data.yearLevel);
   return {
-    id: uid,
-    fullName: fullName || "Name unavailable",
-    email: email || "—",
-    course: course || "—",
-    yearLevel: yearLevel || "—",
-    registrationDate: formatDate(data.createdAt),
-    registrationMillis: timestampMillis(data.createdAt),
-    isComplete,
-    isStudentProfile,
+    fullName: firstText(data.fullName) || "Name unavailable",
+    email: firstText(data.email) || "—",
+    course: firstText(data.course) || "—",
+    yearLevel: normalizeYearLevel(yearLevel) || yearLevel || "—",
+    registrationDate: formatDate(data.registrationDate),
+    registrationMillis: timestampMillis(data.registrationDate),
+    isComplete: data.profileStatus === "complete",
   };
 }
 

@@ -17,6 +17,10 @@ const {
   buildTaskReminderEmail,
   sendClaimedTaskReminder,
 } = require('./task-reminder-email');
+const {
+  createListStudentsHandler,
+  requireSuperAdmin: requireSuperAdminWithDependencies,
+} = require('./student-directory');
 
 initializeApp();
 const auth = getAuth();
@@ -32,6 +36,10 @@ const taskReminderLedger = createTaskReminderLedger({
   FieldValue,
   Timestamp,
 });
+
+async function requireSuperAdmin(request) {
+  return requireSuperAdminWithDependencies(request, { auth, HttpsError });
+}
 
 exports.getStudentCount = onCall({ region: 'us-central1' }, async (request) => {
   if (!request.auth) {
@@ -129,67 +137,14 @@ exports.assignDefaultStudentRole = functionsV1.auth.user().onCreate(async (user)
   await auth.setCustomUserClaims(user.uid, { ...(current.customClaims || {}), role: 'student' });
 });
 
-async function requireSuperAdmin(request) {
-  if (!request.auth) {
-    throw new HttpsError('unauthenticated', 'Sign in with a Super Admin account first.');
-  }
-  const caller = await auth.getUser(request.auth.uid);
-  if (caller.customClaims?.role !== 'super_admin') {
-    throw new HttpsError('permission-denied', 'Super Admin access is required.');
-  }
-  return caller;
-}
-
 function validString(value, maxLength) {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength;
 }
 
-exports.listStudents = onCall({ region: 'us-central1' }, async (request) => {
-  if (!request.auth) {
-    throw new HttpsError('unauthenticated', 'Sign in with an administrator account first.');
-  }
-  const caller = await auth.getUser(request.auth.uid);
-  if (!roles.has(caller.customClaims?.role)) {
-    throw new HttpsError('permission-denied', 'Administrator access is required.');
-  }
-
-  const { pageSize = 50, pageToken } = request.data || {};
-  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100
-      || (pageToken != null && (typeof pageToken !== 'string' || pageToken.length > 4096))) {
-    throw new HttpsError('invalid-argument', 'Provide a page size from 1 to 100 and a valid page token.');
-  }
-
-  const page = await auth.listUsers(pageSize, pageToken || undefined);
-  const studentAccounts = page.users.filter((user) => {
-    const role = user.customClaims?.role;
-    return role === 'student' || role == null;
-  });
-  const profiles = studentAccounts.length
-    ? await db.getAll(...studentAccounts.map((user) => db.doc(`users/${user.uid}`)))
-    : [];
-  const students = studentAccounts.flatMap((user, index) => {
-    const profileSnapshot = profiles[index];
-    if (!profileSnapshot.exists) return [];
-    const profile = profileSnapshot.data();
-    const fullName = [profile.fullName, profile.name]
-      .find((value) => typeof value === 'string' && value.trim()) || '';
-    const course = [profile.course, profile.courseName, profile.program, profile.courseStrand]
-      .find((value) => typeof value === 'string' && value.trim()) || '';
-    const yearLevel = [profile.yearLevel, profile.collegeLevel, profile.year]
-      .find((value) => typeof value === 'string' && value.trim()) || '';
-    return [{
-      uid: user.uid,
-      fullName,
-      email: user.email || '',
-      course,
-      yearLevel,
-      createdAt: user.metadata.creationTime || null,
-      profileComplete: profile.studentInformationComplete === true,
-    }];
-  });
-
-  return { students, nextPageToken: page.pageToken || null };
-});
+exports.listStudents = onCall(
+  { region: 'us-central1' },
+  createListStudentsHandler({ auth, db, HttpsError }),
+);
 
 async function ensureAdministratorProfile(user) {
   if (!validString(user.email, 254)) {
