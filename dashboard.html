@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f8f7fb">
     <title>AralKap | Dashboard</title>
     <link rel="stylesheet" href="css/design.css">
-    <link rel="stylesheet" href="css/design-dashboard.css">
+    <link rel="stylesheet" href="css/enhancedCSS.css">
 </head>
 <body class="dashboard-page app-page">
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
@@ -114,16 +114,16 @@
                     <div>
                         <h2 id="dashboard-todo-title">To-do</h2> 
                     </div>
-                    <a class="dashboard-button dashboard-button-primary" href="Pages/tasks.html?create=todo">+ Add today’s to-do</a>
+                    <a class="dashboard-button dashboard-button-primary" href="Pages/tasks.html?create=todo">+ Add a task</a>
                 </div>
                 <div class="dashboard-todo-progress">
-                    <div class="dashboard-progress-copy"><strong id="dashboard-todo-progress-label">Loading today’s progress…</strong><span id="dashboard-todo-progress-count"></span></div>
-                    <div class="dashboard-progress-track" role="progressbar" aria-label="Today's tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="dashboard-progress-copy"><strong id="dashboard-todo-progress-label">Loading tasks…</strong><span id="dashboard-todo-progress-count"></span></div>
+                    <div class="dashboard-progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <span id="dashboard-todo-progress-bar"></span>
                     </div>
                 </div>
                 <div id="dashboard-todo-list" class="dashboard-todo-list" aria-live="polite">
-                    <p class="dashboard-loading">Loading today’s to-do list…</p>
+                    <p class="dashboard-loading">Loading tasks…</p>
                 </div>
                 <p id="dashboard-todo-status" class="dashboard-status" role="status" hidden></p>
             </section>

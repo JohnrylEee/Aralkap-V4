@@ -4299,6 +4299,8 @@ body.app-page[data-theme="dark"] .ap-account-status.is-verified span {
     z-index: 1001;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     transform: translateX(-100%);
     transition: transform 0.25s ease;
     padding: 15px !important;
@@ -6918,6 +6920,15 @@ body.app-page.dashboard-page[data-theme="dark"] .money-tip p { color: var(--text
   background: var(--green);
 }
 
+.ap-account-status.is-verified {
+  color: #188038;
+  background: rgba(24, 128, 56, 0.12);
+}
+
+.ap-account-status.is-verified span {
+  background: #188038;
+}
+
 .ap-profile-actions {
   display: flex;
   flex-wrap: wrap;
@@ -7079,6 +7090,12 @@ body.app-page.dashboard-page[data-theme="dark"] .money-tip p { color: var(--text
   background: var(--primary-soft);
   color: var(--primary);
   font-size: 20px;
+}
+
+.ap-card-heading-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .ap-information-item {
@@ -7244,6 +7261,12 @@ body.app-page.dashboard-page[data-theme="dark"] .money-tip p { color: var(--text
   background: var(--primary-soft);
   color: var(--primary);
   font-size: 21px;
+}
+
+.settings-section-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .settings-section-heading h2 {
@@ -7549,8 +7572,25 @@ body.app-page[data-theme="dark"] .sidebar-profile-link img[data-user-avatar] {
   height: 25px;
 }
 
-body.app-page[data-theme="dark"] .profile-button img[data-user-avatar] { width: 24px; height: 24px; }
+body.app-page[data-theme="dark"] .profile-button img[data-user-avatar] {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  filter: none;
+}
 body.app-page[data-theme="dark"] .sidebar-profile-link img[data-user-avatar] { width: 25px; height: 25px; }
+
+body.app-page .header-actions .profile-button > img[data-user-avatar] {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  flex: 0 0 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
 
 /* Show exactly one logout icon for the active theme. */
 .logout-icon img.icon-lightmode { display: block !important; }
@@ -8075,7 +8115,10 @@ body.app-page:not(.dashboard-page) .main-content.feature-page .help-intro {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background:transparent;
+  background: rgba(5, 14, 31, .46);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
 }
 
 .ak-confirm-modal[hidden] {
@@ -8158,6 +8201,419 @@ body.app-page.auth-ready {
   visibility: visible;
   opacity: 1;
   transition: opacity 0.15s ease;
+}
+
+.task-page #task-list-section {
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: linear-gradient(145deg, var(--surface), var(--surface-muted));
+  box-shadow: 0 14px 38px rgba(14, 54, 124, .07);
+}
+
+.task-page #task-list {
+  display: grid;
+  gap: 12px;
+}
+
+.task-page .firebase-task-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--primary);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+
+.task-page .firebase-task-item:hover {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  transform: translateY(-1px);
+}
+
+.task-page .firebase-task-item.is-complete {
+  opacity: .76;
+}
+
+.task-page .firebase-task-main {
+  display: grid;
+  grid-template-columns: 20px 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.task-page .firebase-task-main .dashboard-task-check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.task-page .task-category-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 13px;
+  background: var(--primary-soft);
+}
+
+.task-page .task-category-icon img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.task-page .firebase-task-copy {
+  min-width: 0;
+}
+
+.task-page .firebase-task-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.task-page .firebase-task-copy h4 {
+  min-width: 0;
+  color: var(--heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.task-page .firebase-task-item.is-complete .firebase-task-copy h4 {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.task-page .task-list-status,
+.task-page .firebase-task-meta span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.task-page .task-list-status {
+  border-color: rgba(14, 54, 124, .16);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.task-page .firebase-task-item.is-complete .task-list-status {
+  border-color: rgba(14, 54, 124, .12);
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.task-page .task-list-status.is-completed {
+  border-color: rgba(22, 128, 78, .22);
+  background: #e7f5ec;
+  color: #176b40;
+}
+
+.task-page .task-list-status.is-missed {
+  border-color: rgba(171, 52, 52, .22);
+  background: var(--purple-soft);
+  color: var(--danger);
+}
+
+body.app-page[data-theme="dark"] .task-page .task-list-status.is-completed {
+  border-color: rgba(117, 209, 164, .28);
+  background: rgba(35, 103, 69, .3);
+  color: #8be0b1;
+}
+
+body.app-page[data-theme="dark"] .task-page .task-list-status.is-missed {
+  border-color: rgba(255, 146, 146, .28);
+  background: rgba(111, 46, 46, .32);
+  color: #ffaaaa;
+}
+
+.task-page .firebase-task-copy > p {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.task-page .firebase-task-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.task-page .firebase-task-meta .task-priority-label {
+  border-color: rgba(240, 120, 28, .22);
+  background: var(--orange-soft);
+  color: var(--text);
+}
+
+.task-page .task-item-actions {
+  align-items: center;
+  gap: 8px;
+}
+
+.task-page .task-item-actions button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-color: var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.task-page .task-item-actions button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.task-page .task-item-actions .delete-task-btn {
+  color: var(--danger);
+}
+
+.task-page #task-empty-state {
+  min-height: 270px;
+  margin-top: 14px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .2);
+}
+
+.task-page .empty-task-icon {
+  width: 68px;
+  height: 68px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--primary-soft);
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .task-page .firebase-task-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .task-page .task-item-actions {
+    justify-content: flex-end;
+    padding-left: 76px;
+  }
+}
+
+@media (max-width: 430px) {
+  .task-page .firebase-task-main {
+    grid-template-columns: 18px 36px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .task-page .task-category-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .task-page .task-category-icon img {
+    width: 23px;
+    height: 23px;
+  }
+
+  .task-page .task-item-actions {
+    padding-left: 64px;
+  }
+}
+
+@media (max-width: 700px) {
+  body.dashboard-page.app-page:not([data-theme="dark"]) .dashboard-sidebar {
+    background: rgba(255, 255, 255, .94);
+  }
+
+  body.dashboard-page.app-page[data-theme="dark"] .dashboard-sidebar {
+    background: rgba(9, 20, 42, .94);
+  }
+
+  body.dashboard-page.app-page .dashboard-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  body.dashboard-page.app-page .dashboard-sidebar-nav > .nav-link {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+.dashboard-page #dashboard-todo-list {
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 5px;
+  scrollbar-color: rgba(14, 54, 124, .35) transparent;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 700px) {
+  .dashboard-page #dashboard-todo-list {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 700px) {
+  body.app-page .sidebar,
+  body.app-page .sidebar-toggle:checked ~ .sidebar {
+    background: #F4F7FC !important;
+    opacity: 1 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  body.app-page .sidebar .sidebar-collapse-button {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    left: calc(100% - 44px) !important;
+    right: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    z-index: 1102;
+  }
+
+  body.app-page .sidebar .brand {
+    flex: 0 0 auto;
+  }
+
+  body.app-page .sidebar .sidebar-nav {
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  body.app-page .sidebar-nav {
+    flex-wrap: nowrap;
+  }
+
+  body.app-page .sidebar-footer {
+    flex: 0 0 auto;
+    margin-top: 10px !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  body.app-page[data-theme="dark"] .sidebar,
+  body.app-page[data-theme="dark"] .sidebar-toggle:checked ~ .sidebar {
+    background: #0B1428 !important;
+  }
+}
+@media (max-width: 700px) {
+  body.app-page .menu-anchor,
+  body.app-page .menu-trigger,
+  body.app-page .mobile-menu-button,
+  body.app-page .dashboard-mobile-menu {
+    display: none !important;
+  }
+
+  body.app-page .sidebar,
+  body.dashboard-page.app-page .dashboard-sidebar {
+    display: flex !important;
+    position: fixed !important;
+    top: max(16px, env(safe-area-inset-top)) !important;
+    left: 16px !important;
+    bottom: auto !important;
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    z-index: 1102 !important;
+    transition: width 0.25s ease, height 0.25s ease !important;
+  }
+
+  body.app-page .sidebar .sidebar-collapse-button {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .dashboard-brand,
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .brand,
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .sidebar-nav,
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .sidebar-footer {
+    display: none !important;
+  }
+
+  body.app-page .sidebar-toggle:checked ~ .sidebar,
+  body.app-page .sidebar:has(.sidebar-collapse-button[aria-expanded="true"]),
+  body.dashboard-page.app-page .dashboard-sidebar:has(.sidebar-collapse-button[aria-expanded="true"]) {
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 280px !important;
+    max-width: 85vw !important;
+    height: 100dvh !important;
+    padding: 16px !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  body.app-page .sidebar-toggle:checked ~ .sidebar .sidebar-collapse-button,
+  body.app-page .sidebar:has(.sidebar-collapse-button[aria-expanded="true"]) .sidebar-collapse-button {
+    position: absolute !important;
+    top: 15px !important;
+    right: 14px !important;
+    left: auto !important;
+    width: 35px !important;
+    height: 35px !important;
+  }
+
+  body.app-page .sidebar-toggle:checked ~ .sidebar :is(.dashboard-brand, .brand, .sidebar-nav, .sidebar-footer),
+  body.app-page .sidebar:has(.sidebar-collapse-button[aria-expanded="true"]) :is(.dashboard-brand, .brand, .sidebar-nav, .sidebar-footer) {
+    display: flex !important;
+  }
+
+  body.app-page .header-leading {
+    padding-left: 56px !important;
+  }
 }
 
 /*END*/

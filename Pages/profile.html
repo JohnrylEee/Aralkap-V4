@@ -7,6 +7,7 @@
     <title>My Profile | AralKap</title>
     <link rel="stylesheet" href="../css/design.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/enhancedCSS.css">
 </head>
 <body class="app-page">
 
@@ -17,7 +18,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar dashboard-sidebar" id="app-sidebar" aria-label="Dashboard sidebar">
         <button type="button" class="sidebar-collapse-button" aria-label="Collapse sidebar" aria-expanded="false" aria-controls="app-sidebar"></button>
-        <a class="dashboard-brand" href="dashboard.html" aria-label="AralKap dashboard">
+        <a class="dashboard-brand" href="../dashboard.html" aria-label="AralKap dashboard">
             <img src="../Icons/blue.svg" class="blue-icon" alt="">
             <img src="../Icons/white.svg" class="white-icon" alt="">
             <span>AralKap<small>STUDENT COMPANION</small></span>
@@ -166,7 +167,7 @@
                         <h2>Personal information</h2>
                         <p>Your personal details and contact information.</p>
                     </div>
-                    <span class="ap-card-heading-icon" aria-hidden="true">◎</span>
+                    <span class="ap-card-heading-icon"><img src="../Icons/profile_icon_default.webp" alt="" aria-hidden="true"></span>
                 </div>
                 <div class="ap-information-list">
                     <div class="ap-information-item"><span>Full name</span><strong data-profile-field="fullName">—</strong></div>
@@ -182,7 +183,7 @@
                         <h2>Student information</h2>
                         <p>Your college and academic program.</p>
                     </div>
-                    <span class="ap-card-heading-icon" aria-hidden="true">▤</span>
+                    <span class="ap-card-heading-icon"><img src="../Icons/reviewer_blue.webp" class="icon-lightmode" alt=""><img src="../Icons/reviewer_white.webp" class="icon-darkmode" alt=""></span>
                 </div>
                 <div class="ap-information-list">
                     <div class="ap-information-item"><span>College / university</span><strong data-profile-field="college">—</strong></div>
@@ -322,15 +323,16 @@
 
     function applyAvatar(avatarId = currentProfile.avatarId) {
         const fallback = "../Icons/profile_icon_default.webp";
-        const avatarURL = getProfileAvatarUrl(avatarId);
+        const presetAvatarURL = getProfileAvatarUrl(avatarId);
+        const avatarURL = presetAvatarURL || currentProfile.photoURL || currentUser?.photoURL || fallback;
         document.querySelectorAll("[data-user-avatar]").forEach((image) => {
             image.onerror = () => {
                 image.onerror = null;
                 image.src = fallback;
             };
-            image.src = avatarURL || fallback;
+            image.src = avatarURL;
         });
-        renderAvatarOptions(avatarURL ? avatarId : null);
+        renderAvatarOptions(presetAvatarURL ? avatarId : null);
     }
 
     async function loadProfile() {
@@ -348,6 +350,12 @@
             academicDetails || currentProfile.college || "Student account";
         document.querySelector('[data-profile-field="email"]').textContent =
             currentUser.email || "Not provided";
+        const statusBadge = document.querySelector(".ap-account-status");
+        if (statusBadge) {
+            const isVerified = Boolean(currentUser.emailVerified);
+            statusBadge.classList.toggle("is-verified", isVerified);
+            statusBadge.lastChild.textContent = isVerified ? "Email verified" : "Email not verified";
+        }
         document.querySelector('[data-profile-field="gender"]').textContent =
             currentProfile.gender || "Not provided";
         document.querySelector('[data-profile-field="age"]').textContent =
@@ -394,13 +402,6 @@
         } finally {
             renderAvatarOptions(currentProfile.avatarId);
         }
-
-            const statusBadge = document.querySelector(".ap-account-status");
-    if (statusBadge) {
-        const isVerified = Boolean(currentUser.emailVerified);
-        statusBadge.classList.toggle("is-verified", isVerified);
-        statusBadge.lastChild.textContent = isVerified ? "Email verified" : "Email not verified";
-    }
 
     }
 

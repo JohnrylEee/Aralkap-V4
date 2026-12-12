@@ -64,11 +64,13 @@ document.querySelectorAll("[data-account-signout]").forEach((button) => {
   });
 });
 
-elements.date.textContent = new Intl.DateTimeFormat(undefined, {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-}).format(new Date());
+if (elements.date) {
+  elements.date.textContent = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+}
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -88,7 +90,9 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
     currentUser = user;
-    elements.welcome.textContent = `Welcome back, ${user.displayName || "Student"}`;
+    if (elements.welcome) {
+      elements.welcome.textContent = `Welcome back, ${user.displayName || "Student"}`;
+    }
     await loadDashboard();
   } catch (error) {
     console.error("Unable to initialize the dashboard:", error);
@@ -98,12 +102,14 @@ onAuthStateChanged(auth, async (user) => {
 
 window.addEventListener("aralkap:streak-updated", (event) => {
   const streak = Number(event.detail?.currentStreak);
-  if (Number.isFinite(streak)) elements.streak.textContent = String(streak);
+  if (Number.isFinite(streak) && elements.streak) {
+    elements.streak.textContent = String(streak);
+  }
 });
 
-elements.assistantForm.addEventListener("submit", (event) => {
+elements.assistantForm?.addEventListener("submit", (event) => {
   event.preventDefault();
-  openAssistant(elements.assistantInput.value);
+  openAssistant(elements.assistantInput?.value || "");
 });
 
 document.querySelectorAll("[data-assistant-prompt]").forEach((button) => {
@@ -162,31 +168,53 @@ async function loadAccountDetails() {
     getDoc(doc(db, "users", currentUser.uid, "activity", "streak")),
   ]);
   const fullName = profile.exists() ? profile.data().fullName : "";
-  if (fullName) elements.welcome.textContent = `Welcome back, ${fullName}`;
-  if (streak.exists()) {
+  if (fullName && elements.welcome) {
+    elements.welcome.textContent = `Welcome back, ${fullName}`;
+  }
+  if (streak.exists() && elements.streak) {
     const currentStreak = Number(streak.data().currentStreak || 0);
     elements.streak.textContent = String(currentStreak);
   }
 }
 
 function renderTodo() {
-  const todaysTasks = dashboardTasks.filter((task) => task.dueDate === today);
-  const completed = todaysTasks.filter(isCompleted).length;
-  const percentage = todaysTasks.length
-    ? Math.round((completed / todaysTasks.length) * 100)
-    : 0;
-  elements.todoLabel.textContent = todaysTasks.length
-    ? `${completed} of ${todaysTasks.length} tasks completed`
-    : "A clear day starts with a plan";
-  elements.todoCount.textContent = todaysTasks.length ? `${percentage}%` : "";
-  elements.todoBar.style.width = `${percentage}%`;
-  updateProgressbar(elements.todoBar, percentage);
+  const orderedTasks = [...dashboardTasks].sort((first, second) => {
+    const dateOrder = String(first.dueDate || "9999-12-31").localeCompare(
+      String(second.dueDate || "9999-12-31"),
+    );
+    if (dateOrder) return dateOrder;
 
-  if (!todaysTasks.length) {
+    const timeOrder = String(first.dueTime || "23:59").localeCompare(
+      String(second.dueTime || "23:59"),
+    );
+    if (timeOrder) return timeOrder;
+
+    return String(first.title || "").localeCompare(String(second.title || ""));
+  });
+  const completed = orderedTasks.filter(isCompleted).length;
+  const percentage = orderedTasks.length
+    ? Math.round((completed / orderedTasks.length) * 100)
+    : 0;
+  if (elements.todoLabel) {
+    elements.todoLabel.textContent = orderedTasks.length
+      ? `${completed} of ${orderedTasks.length} tasks completed`
+      : "Add a task to build your plan";
+  }
+  if (elements.todoCount) {
+    elements.todoCount.textContent = orderedTasks.length ? `${percentage}%` : "";
+  }
+  if (elements.todoBar) {
+    elements.todoBar.style.width = `${percentage}%`;
+    updateProgressbar(elements.todoBar, percentage);
+  }
+
+  if (!elements.todo) return;
+
+  if (!orderedTasks.length) {
     elements.todo.replaceChildren(
       emptyState(
-        "No to-dos for today",
-        "Add a task due today and it will appear here automatically.",
+        "No tasks yet",
+        "Add a task and it will appear here automatically.",
         "Create a to-do",
         "Pages/tasks.html?create=todo",
       ),
@@ -194,43 +222,30 @@ function renderTodo() {
     return;
   }
 
-  elements.todo.replaceChildren(...todaysTasks.map(renderTodoRow));
+  elements.todo.replaceChildren(...orderedTasks.map(renderTodoRow));
 }
 
 function renderTodoRow(task) {
-  const row = createElement("article", `dashboard-todo-row${isCompleted(task) ? " is-complete" : ""}`);
-  const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  checkbox.className = "dashboard-task-check";
-  checkbox.checked = isCompleted(task);
-  checkbox.setAttribute("aria-label", `Mark ${task.title || "task"} complete`);
-  checkbox.addEventListener("change", async () => {
-    const completed = checkbox.checked;
-    checkbox.disabled = true;
-    try {
-      await updateDoc(doc(db, "users", currentUser.uid, "tasks", task.id), {
-        completed,
-        status: completed ? "Completed" : "To Do",
-      });
-      task.completed = completed;
-      task.status = completed ? "Completed" : "To Do";
-      renderTodo();
-    } catch (error) {
-      checkbox.checked = !completed;
-      checkbox.disabled = false;
-      console.error("Unable to update task completion:", error);
-      showStatus("dashboard-todo-status", "Could not update this task. Please try again.");
-    }
-  });
-
+  const row = createElement("a", `dashboard-todo-row${isCompleted(task) ? " is-complete" : ""}`);
+  row.href = "Pages/tasks.html";
+  row.setAttribute("aria-label", `Open tasks page for ${task.title || "untitled task"}`);
   const copy = createElement("div", "dashboard-todo-copy");
   copy.append(createElement("strong", "", task.title || "Untitled task"));
   if (task.description) copy.append(createElement("p", "", task.description));
   const labels = createElement("div", "dashboard-task-labels");
   labels.append(priorityBadge(task.priority));
-  if (task.dueTime) labels.append(createElement("span", "dashboard-due-label", `Due ${formatTime(task.dueTime)}`));
-  else labels.append(createElement("span", "dashboard-due-label", task.category || "Task"));
-  row.append(checkbox, copy, labels);
+  if (task.dueDate) {
+    labels.append(createElement("span", "dashboard-due-label", `Due ${formatDueDate(task.dueDate)}`));
+  }
+  if (task.dueTime) labels.append(createElement("span", "dashboard-due-label", formatTime(task.dueTime)));
+  if (task.category) labels.append(createElement("span", "dashboard-due-label", task.category));
+  const isMissing = !isCompleted(task) && Boolean(task.dueDate) && task.dueDate < today;
+  labels.append(createElement(
+    "span",
+    `dashboard-todo-status-pill ${isCompleted(task) ? "is-complete" : isMissing ? "is-missing" : ""}`,
+    isCompleted(task) ? "Completed" : isMissing ? "Missing" : "To Do",
+  ));
+  row.append(copy, labels);
   return row;
 }
 
@@ -263,19 +278,24 @@ function renderFinance(transactions) {
     ? Math.min(100, Math.round((monthExpenses / activeAllowance) * 100))
     : 0;
 
-  elements.remaining.textContent = currency.format(remaining);
-  elements.allowance.textContent = currency.format(monthAllowanceReceived);
-  elements.expenses.textContent = currency.format(monthExpenses);
-  elements.savings.textContent = currency.format(monthSavings);
-  elements.budgetLabel.textContent = activeAllowance
-    ? `${used}%`
-    : "No active allowance";
-  elements.budgetBar.style.width = `${used}%`;
-  updateProgressbar(elements.budgetBar, used);
-
+  if (elements.remaining) elements.remaining.textContent = currency.format(remaining);
+  if (elements.allowance) elements.allowance.textContent = currency.format(monthAllowanceReceived);
+  if (elements.expenses) elements.expenses.textContent = currency.format(monthExpenses);
+  if (elements.savings) elements.savings.textContent = currency.format(monthSavings);
+  if (elements.budgetLabel) {
+    elements.budgetLabel.textContent = activeAllowance
+      ? `${used}%`
+      : "No active allowance";
+  }
+  if (elements.budgetBar) {
+    elements.budgetBar.style.width = `${used}%`;
+    updateProgressbar(elements.budgetBar, used);
+  }
 }
 
 function renderReviewers(reviewers) {
+  if (!elements.reviewers) return;
+
   if (!reviewers.length) {
     elements.reviewers.replaceChildren(
       emptyState("No saved reviewers yet", "Create a reviewer from your learning materials to keep studying here.", "Generate a reviewer", "Pages/reviewer.html"),
@@ -372,6 +392,13 @@ function formatTime(timeString) {
     .format(new Date(2000, 0, 1, hour, minute));
 }
 
+function formatDueDate(dateString) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+  if (!match) return dateString;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(date);
+}
+
 function formatTimestamp(timestamp) {
   const date = timestamp?.toDate ? timestamp.toDate() : timestamp instanceof Date ? timestamp : null;
   if (!date || Number.isNaN(date.getTime())) return "Not studied yet";
@@ -404,14 +431,14 @@ function emptyState(title, message, linkText, href) {
 }
 
 function updateProgressbar(bar, value) {
-  const track = bar.closest('[role="progressbar"]');
+  const track = bar?.closest('[role="progressbar"]');
   if (track) track.setAttribute("aria-valuenow", String(value));
 }
 
 function openAssistant(message) {
   const prompt = message.trim();
   if (!prompt) {
-    elements.assistantInput.focus();
+    elements.assistantInput?.focus();
     return;
   }
   try {
@@ -425,16 +452,16 @@ function openAssistant(message) {
 
 function showPanelError(panel, error) {
   const copy = "This section could not be loaded. Please refresh to try again.";
-  if (panel === "tasks") {
+  if (panel === "tasks" && elements.todo) {
     elements.todo.replaceChildren(createElement("p", "dashboard-status", copy));
   } else if (panel === "transactions") {
-    elements.remaining.textContent = "Unavailable";
-    elements.allowance.textContent = "—";
-    elements.expenses.textContent = "—";
-    elements.savings.textContent = "—";
-  } else if (panel === "reviewers") {
+    if (elements.remaining) elements.remaining.textContent = "Unavailable";
+    if (elements.allowance) elements.allowance.textContent = "—";
+    if (elements.expenses) elements.expenses.textContent = "—";
+    if (elements.savings) elements.savings.textContent = "—";
+  } else if (panel === "reviewers" && elements.reviewers) {
     elements.reviewers.replaceChildren(createElement("p", "dashboard-status", copy));
-  } else if (panel === "account") {
+  } else if (panel === "account" && elements.streak) {
     elements.streak.textContent = "—";
   }
   console.error(`Dashboard ${panel} error details:`, error);
@@ -442,6 +469,7 @@ function showPanelError(panel, error) {
 
 function showStatus(id, text) {
   const status = document.getElementById(id);
+  if (!status) return;
   status.textContent = text;
   status.hidden = false;
   window.setTimeout(() => {

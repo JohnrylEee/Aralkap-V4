@@ -213,6 +213,12 @@
   font-size: 15px;
 }
 
+.baon-tracker-page .transaction-heading .heading-icon img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
 .baon-tracker-page .spending-card .section-heading h2 {
   margin: 0;
   font-size: 17px;
@@ -268,19 +274,19 @@
 }
 
 .baon-tracker-page .food-dot {
-  background: var(--baon-blue);
+  background: #F0781C;
 }
 
 .baon-tracker-page .transport-dot {
-  background: var(--baon-green);
+  background: #0E367C;
 }
 
 .baon-tracker-page .school-dot {
-  background: var(--baon-amber);
+  background: #AB3434;
 }
 
 .baon-tracker-page .other-dot {
-  background: var(--baon-purple);
+  background: #64748B;
 }
 
 .baon-tracker-page .transaction-card {
@@ -308,6 +314,258 @@
 
 .baon-tracker-page .transaction-empty {
   min-height: 190px;
+}
+
+.baon-tracker-page .transaction-history-list {
+  max-height: min(520px, 62vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 5px;
+  scrollbar-color: rgba(14, 54, 124, .38) transparent;
+  scrollbar-width: thin;
+}
+
+.baon-tracker-page .transaction-history-list[hidden] {
+  display: none;
+}
+
+.baon-tracker-page .transaction-history-list::-webkit-scrollbar {
+  width: 7px;
+}
+
+.baon-tracker-page .transaction-history-list::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(14, 54, 124, .32);
+}
+
+.baon-tracker-page .firebase-history-group {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--surface), var(--surface-muted));
+}
+
+.baon-tracker-page .transaction-month-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.baon-tracker-page .transaction-month-title {
+  color: var(--heading);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.baon-tracker-page .transaction-month-allowance {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.baon-tracker-page .transaction-period-badge,
+.baon-tracker-page .transaction-cancelled-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.baon-tracker-page .transaction-period-badge.is-active {
+  border-color: rgba(14, 54, 124, .18);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.baon-tracker-page .transaction-month-items {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.baon-tracker-page .transaction-entry {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 13px;
+  background: var(--surface);
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.baon-tracker-page .transaction-entry:hover {
+  border-color: var(--border);
+  background: var(--surface-muted);
+}
+
+.baon-tracker-page .transaction-entry-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.baon-tracker-page .transaction-entry.is-income .transaction-entry-icon {
+  border-color: rgba(22, 128, 78, .18);
+  background: #e7f5ec;
+  color: #176b40;
+}
+
+.baon-tracker-page .transaction-entry.is-expense .transaction-entry-icon {
+  color: #F0781C;
+}
+
+.baon-tracker-page .transaction-entry-copy {
+  min-width: 0;
+}
+
+.baon-tracker-page .transaction-entry-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  min-width: 0;
+}
+
+.baon-tracker-page .transaction-entry-title > strong {
+  min-width: 0;
+  color: var(--heading);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.baon-tracker-page .transaction-entry-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.baon-tracker-page .transaction-entry-meta > * {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.baon-tracker-page .transaction-entry-meta > * + *::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--border);
+}
+
+.baon-tracker-page .transaction-entry-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.baon-tracker-page .transaction-cancelled-badge {
+  min-height: 20px;
+  padding: 3px 7px;
+  border-color: rgba(171, 52, 52, .18);
+  background: var(--purple-soft);
+  color: var(--danger);
+  font-size: 9px;
+}
+
+.baon-tracker-page .transaction-entry-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.baon-tracker-page .transaction-entry-amount {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.baon-tracker-page .transaction-entry.is-income .transaction-entry-amount {
+  color: #176b40;
+}
+
+.baon-tracker-page .transaction-entry.is-cancelled .transaction-entry-amount {
+  opacity: .55;
+  text-decoration: line-through;
+}
+
+.baon-tracker-page .transaction-entry-actions button {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: var(--surface-muted);
+  color: var(--primary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.baon-tracker-page .transaction-entry-actions .delete-tx-btn {
+  color: var(--danger);
+}
+
+.baon-tracker-page .transaction-entry-actions button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+body.app-page.baon-tracker-page[data-theme="dark"] .transaction-entry.is-income .transaction-entry-icon {
+  border-color: rgba(117, 209, 164, .22);
+  background: rgba(35, 103, 69, .28);
+  color: #8be0b1;
+}
+
+body.app-page.baon-tracker-page[data-theme="dark"] .transaction-entry.is-income .transaction-entry-amount {
+  color: #8be0b1;
+}
+
+body.app-page.baon-tracker-page[data-theme="dark"] .transaction-entry.is-expense .transaction-entry-icon {
+  border-color: rgba(255, 146, 146, .2);
+  background: rgba(111, 46, 46, .28);
+  color: #F0781C;
+}
+
+body.app-page.baon-tracker-page[data-theme="dark"] .transaction-entry.is-expense .transaction-entry-amount {
+  color: #ffaaaa;
+}
+
+body.app-page.baon-tracker-page[data-theme="dark"] .transaction-cancelled-badge {
+  border-color: rgba(255, 146, 146, .2);
+  background: rgba(111, 46, 46, .28);
+  color: #ffaaaa;
 }
 
 .baon-tracker-page .baon-advice {
@@ -357,6 +615,28 @@
   .baon-tracker-page .spending-card,
   .baon-tracker-page .transaction-card {
     padding: 17px;
+  }
+
+  .baon-tracker-page .firebase-history-group {
+    padding: 12px;
+  }
+
+  .baon-tracker-page .transaction-entry {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .baon-tracker-page .transaction-entry-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .baon-tracker-page .transaction-entry-actions {
+    grid-column: 2;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .baon-tracker-page .spending-content {

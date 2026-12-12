@@ -235,6 +235,42 @@ if (sidebarToggle) {
     ".sidebar-collapse-button, .dashboard-mobile-menu",
   );
   const mobileMenuButton = document.querySelector(".dashboard-mobile-menu");
+  let lockedPageScrollY = 0;
+  let savedBodyScrollStyles = null;
+  let savedRootScrollStyles = null;
+  let ignoreBrandClickUntil = 0;
+
+  function setMobileScrollLock(locked) {
+    if (locked && mobileView.matches && !savedBodyScrollStyles) {
+      lockedPageScrollY = window.scrollY;
+      savedBodyScrollStyles = {
+        position: document.body.style.position,
+        top: document.body.style.top,
+        left: document.body.style.left,
+        right: document.body.style.right,
+        width: document.body.style.width,
+        overflow: document.body.style.overflow,
+      };
+      savedRootScrollStyles = {
+        overflow: document.documentElement.style.overflow,
+        overscrollBehavior: document.documentElement.style.overscrollBehavior,
+      };
+      document.documentElement.style.overflow = "hidden";
+      document.documentElement.style.overscrollBehavior = "none";
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${lockedPageScrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
+      document.body.style.overflow = "hidden";
+    } else if (!locked && savedBodyScrollStyles) {
+      Object.assign(document.body.style, savedBodyScrollStyles);
+      Object.assign(document.documentElement.style, savedRootScrollStyles);
+      savedBodyScrollStyles = null;
+      savedRootScrollStyles = null;
+      window.scrollTo(0, lockedPageScrollY);
+    }
+  }
 
   function updateSidebarButtons() {
     sidebarButtons.forEach((button) => {
@@ -252,6 +288,7 @@ if (sidebarToggle) {
     sidebarToggle.checked = mobileView.matches
       ? false
       : localStorage.getItem("sidebarCollapsed") === "true";
+    setMobileScrollLock(false);
     document.documentElement.classList.add("sidebar-ready");
     updateSidebarButtons();
   }
@@ -259,6 +296,7 @@ if (sidebarToggle) {
   syncSidebar();
 
   sidebarToggle.addEventListener("change", () => {
+    setMobileScrollLock(sidebarToggle.checked);
     if (!mobileView.matches) {
       localStorage.setItem("sidebarCollapsed", String(sidebarToggle.checked));
     } else if (!sidebarToggle.checked) {
@@ -267,9 +305,16 @@ if (sidebarToggle) {
     updateSidebarButtons();
   });
 
+  mobileView.addEventListener("change", syncSidebar);
+
   sidebarButtons.forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       const isOpening = !sidebarToggle.checked;
+      if (isOpening && mobileView.matches) {
+        ignoreBrandClickUntil = Date.now() + 350;
+      }
       sidebarToggle.checked = isOpening;
       sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
 
@@ -284,7 +329,15 @@ if (sidebarToggle) {
   });
 
   sidebar?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
+    link.addEventListener("click", (event) => {
+      if (
+        mobileView.matches &&
+        Date.now() < ignoreBrandClickUntil &&
+        link.matches(".dashboard-brand, .brand a")
+      ) {
+        event.preventDefault();
+        return;
+      }
       if (mobileView.matches && sidebarToggle.checked) {
         sidebarToggle.checked = false;
         sidebarToggle.dispatchEvent(new Event("change", { bubbles: true }));
@@ -299,9 +352,9 @@ if (sidebarToggle) {
       mobileMenuButton?.focus();
     }
   });
-
-  mobileView.addEventListener("change", syncSidebar);
 }
+
+
 
 function initializeAuthenticationViews() {
   const authPage = document.querySelector(".auth-page");
@@ -680,23 +733,18 @@ window.askConfirmation = function ({
             modal.hidden = true;
             cancelBtn.removeEventListener("click", onCancel);
             acceptBtn.removeEventListener("click", onAccept);
-            modal.removeEventListener("click", onBackdrop);
             document.removeEventListener("keydown", onKeydown);
             resolve(result);
         };
 
         const onCancel = () => cleanup(false);
         const onAccept = () => cleanup(true);
-        const onBackdrop = (e) => {
-            if (e.target === modal) cleanup(false);
-        };
         const onKeydown = (e) => {
             if (e.key === "Escape") cleanup(false);
         };
 
         cancelBtn.addEventListener("click", onCancel);
         acceptBtn.addEventListener("click", onAccept);
-        modal.addEventListener("click", onBackdrop);
         document.addEventListener("keydown", onKeydown);
     });
 };
@@ -708,6 +756,7 @@ document.addEventListener("click", async (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
 
+  
     const confirmed = await window.askConfirmation({
         title: "Log out of AralKap?",
         message: "You will be signed out of your student space on this device.",

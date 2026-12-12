@@ -508,14 +508,16 @@ body.dashboard-page.app-page:not([data-theme="dark"]) .sidebar {
 
 .dashboard-todo-row {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 13px;
   padding: 13px 15px;
   border: 1px solid var(--glass-border-cream);
   border-radius: 14px;
   background: var(--surface-muted);
+  color: inherit;
   box-shadow: var(--glass-highlight);
+  text-decoration: none;
   transition: background-color .15s ease, border-color .15s ease;
 }
 
@@ -559,6 +561,11 @@ body.dashboard-page.app-page:not([data-theme="dark"]) .sidebar {
   font-size: 12px;
   font-weight: 650;
   text-overflow: ellipsis;
+}
+
+.dashboard-todo-row:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .dashboard-todo-copy p,
@@ -623,6 +630,28 @@ body.dashboard-page.app-page:not([data-theme="dark"]) .sidebar {
 .dashboard-due-label {
   color: var(--text);
   font-size: 10px;
+}
+
+.dashboard-todo-status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dashboard-todo-status-pill.is-complete {
+  background: rgba(34, 137, 89, .12);
+  color: #16804F;
+}
+
+.dashboard-todo-status-pill.is-missing {
+  background: rgba(171, 52, 52, .12);
+  color: #AB3434;
 }
 
 .dashboard-completed-label,
@@ -2129,13 +2158,13 @@ body.app-page[data-theme="dark"] .notification-category--maintenance {
   }
 
   .dashboard-todo-row {
-    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 12px;
   }
 
   .dashboard-todo-row .dashboard-task-labels {
-    grid-column: 2;
+    grid-column: 1;
     justify-content: flex-start;
   }
 
@@ -2256,7 +2285,8 @@ body.app-page[data-theme="dark"] .notification-category--maintenance {
     padding: 10px 12px;
   }
 
-  body.app-page:not(.dashboard-page) .sidebar-toggle:checked ~ .sidebar .sidebar-collapse-button {
+  body.app-page:not(.dashboard-page) .sidebar-toggle:checked ~ .sidebar .sidebar-collapse-button,
+  body.dashboard-page.app-page .sidebar-toggle:checked ~ .dashboard-sidebar .sidebar-collapse-button {
     left: auto;
     right: 12px;
     transform: none;
@@ -2535,3 +2565,87 @@ body.dashboard-page.app-page .sidebar-profile-link {
   font-size: 12px;
   line-height: 1.35;
 }
+
+@media (max-width: 700px) {
+  body.app-page .menu-anchor,
+  body.app-page .menu-trigger,
+  body.app-page .mobile-menu-button,
+  body.app-page .dashboard-mobile-menu {
+    display: none !important;
+  }
+
+  body.app-page .sidebar,
+  body.dashboard-page.app-page .dashboard-sidebar,
+  body.app-page:not(.dashboard-page) .sidebar {
+    display: flex !important;
+    position: fixed !important;
+    top: max(16px, env(safe-area-inset-top)) !important;
+    left: 16px !important;
+    bottom: auto !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    z-index: 1102 !important;
+    transition: width 0.25s ease, height 0.25s ease !important;
+  }
+
+  body.app-page .sidebar .sidebar-collapse-button {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .dashboard-brand,
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .brand,
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .sidebar-nav,
+  body.app-page .sidebar:not(:has(.sidebar-collapse-button[aria-expanded="true"])) .sidebar-footer {
+    display: none !important;
+  }
+
+  body.app-page .sidebar-toggle:checked ~ .sidebar,
+  body.app-page:not(.dashboard-page) .sidebar-toggle:checked ~ .sidebar,
+  body.app-page .sidebar:has(.sidebar-collapse-button[aria-expanded="true"]),
+  body.dashboard-page.app-page .dashboard-sidebar:has(.sidebar-collapse-button[aria-expanded="true"]) {
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 280px !important;
+    max-width: 85vw !important;
+    height: 100dvh !important;
+    padding: 16px !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  body.app-page .sidebar-toggle:checked ~ .sidebar .sidebar-collapse-button,
+  body.app-page:not(.dashboard-page) .sidebar-toggle:checked ~ .sidebar .sidebar-collapse-button,
+  body.app-page .sidebar:has(.sidebar-collapse-button[aria-expanded="true"]) .sidebar-collapse-button {
+    position: absolute !important;
+    top: 15px !important;
+    right: 14px !important;
+    left: auto !important;
+    width: 35px !important;
+    height: 35px !important;
+  }
+
+  body.app-page .sidebar-toggle:checked ~ .sidebar :is(.dashboard-brand, .brand, .sidebar-nav, .sidebar-footer),
+  body.app-page:not(.dashboard-page) .sidebar-toggle:checked ~ .sidebar :is(.dashboard-brand, .brand, .sidebar-nav, .sidebar-footer),
+  body.app-page .sidebar:has(.sidebar-collapse-button[aria-expanded="true"]) :is(.dashboard-brand, .brand, .sidebar-nav, .sidebar-footer) {
+    display: flex !important;
+  }
+
+  body.app-page .header-leading {
+    padding-left: 56px !important;
+  }
+}
+
+/* END */

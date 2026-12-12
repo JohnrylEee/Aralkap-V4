@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../css/design.css">
     <link rel="stylesheet" href="../css/dashboard.css">
     <link rel="stylesheet" href="../css/baon-tracker.css">
+    <link rel="stylesheet" href="../css/enhancedCSS.css">
 </head>
 <body class="app-page dark-glass-page baon-tracker-page">
 
@@ -174,14 +175,15 @@
 
             <div class="section-heading transaction-heading">
                 <div>
-                    <span class="heading-icon">▤</span>
+                    <span class="heading-icon"><img src="../Icons/expense_blue.webp" class="icon-lightmode" alt=""><img src="../Icons/expense_white.webp" class="icon-darkmode" alt=""></span>
                     <h2>Recent Transactions</h2>
                 </div>
 
             </div>
 
             <div class="transaction-filters">
-                <button class="transaction-tab active" type="button" data-transaction-type="Allowance">
+                <button class="transaction-tab active" type="button" data-transaction-type="All">All</button>
+                <button class="transaction-tab" type="button" data-transaction-type="Allowance">
                     Allowance
                 </button>
 
@@ -202,6 +204,8 @@
                 </p>
 
             </div>
+
+            <div class="transaction-history-list" id="transaction-history-list" hidden></div>
 
         </section>
 
@@ -332,7 +336,7 @@
 
     let currentUser = null;
     let allTransactions = [];
-    let activeTypeFilter = "Allowance";
+    let activeTypeFilter = "All";
     let activeEntryType = "Allowance";
     let isSavingTransaction = false;
     const baonForm = document.getElementById("baon-form");
@@ -344,8 +348,8 @@
     const modalTitle = document.getElementById("baon-modal-title");
     const modalDescription = document.getElementById("baon-modal-description");
     const saveButton = baonForm.querySelector('button[type="submit"]');
-    const transactionCard = document.querySelector(".transaction-card");
     const emptyStateEl = document.querySelector(".transaction-empty");
+    const transactionHistoryList = document.getElementById("transaction-history-list");
     const periodSelect = document.querySelector(".baon-period select");
     const monthLabel = document.querySelector(".spending-card .month-label");
     const currencyFormatter = new Intl.NumberFormat("en-PH", {
@@ -555,27 +559,27 @@
             amountElement.textContent = formatCurrency(amount);
             amountElement.title = formatCurrency(amount);
         });
-        const colors = Object.fromEntries(
-            Object.keys(categories).map((category) => {
-                const marker = document.querySelector(
-                    `[data-spending-category="${category}"] .category-dot`,
-                );
-                return [
-                    category,
-                    marker ? getComputedStyle(marker).backgroundColor : "#0E367C",
-                ];
-            }),
-        );
+        const colors = {
+            Transportation: "#0E367C",
+            Food: "#F0781C",
+            School: "#AB3434",
+            Others: "#64748B",
+        };
         let endAngle = 0;
-        const slices = Object.entries(categories).map(([category, amount]) => {
-            const nextAngle = totalExpenses ? endAngle + amount / totalExpenses * 100 : 0;
-            const slice = `${colors[category]} ${endAngle}% ${nextAngle}%`;
-            endAngle = nextAngle;
-            return slice;
-        });
-        document.getElementById("spending-chart").style.background = totalExpenses
+        const slices = Object.entries(categories)
+            .filter(([, amount]) => amount > 0)
+            .map(([category, amount], index, entries) => {
+                const nextAngle = index === entries.length - 1
+                    ? 360
+                    : endAngle + amount / totalExpenses * 360;
+                const slice = `${colors[category]} ${endAngle}deg ${nextAngle}deg`;
+                endAngle = nextAngle;
+                return slice;
+            });
+        const spendingChart = document.getElementById("spending-chart");
+        spendingChart.style.background = totalExpenses > 0
             ? `conic-gradient(${slices.join(", ")})`
-            : "";
+            : "#E2E8F0";
 
         await updateDoc(doc(db, "users", currentUser.uid), {
             totalAllowance,
@@ -584,25 +588,34 @@
         });
     }
 
+    function escapeHtml(value) {
+        const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+        return String(value ?? "").replace(/[&<>"']/g, (character) => escapes[character]);
+    }
+
     function renderGroupedHistory() {
         const filtered = allTransactions.filter((tx) => {
-            return tx.type === activeTypeFilter;
+            return activeTypeFilter === "All" || tx.type === activeTypeFilter;
         });
 
-        transactionCard.querySelectorAll(".firebase-history-group").forEach((el) => el.remove());
+        transactionHistoryList.replaceChildren();
 
         if (filtered.length === 0) {
             emptyStateEl.style.display = "";
+            transactionHistoryList.hidden = true;
             emptyStateEl.querySelector("h3").textContent =
-                `No ${activeTypeFilter.toLowerCase()} entries yet`;
+                activeTypeFilter === "All" ? "No transactions yet" : `No ${activeTypeFilter.toLowerCase()} entries yet`;
             emptyStateEl.querySelector("p").textContent =
-                activeTypeFilter === "Allowance"
+                activeTypeFilter === "All"
+                    ? "Your allowances and expenses will appear here."
+                    : activeTypeFilter === "Allowance"
                     ? "Allowance deposits will appear here."
                     : "Your expenses will appear here.";
             return;
         }
 
         emptyStateEl.style.display = "none";
+        transactionHistoryList.hidden = false;
 
         const groups = {};
         filtered.forEach((tx) => {
@@ -624,25 +637,21 @@
 
             const isCurrentMonth = isInCurrentPeriod(txs[0].date, "This Month");
             const statusBadge = isCurrentMonth
-                ? `<span style="font-size:0.75rem; padding:2px 8px; border-radius:999px; background:var(--green-soft); color:var(--green); font-weight:600;">Active</span>`
-                : `<span style="font-size:0.75rem; padding:2px 8px; border-radius:999px; background:rgba(128,128,128,0.15); opacity:0.8; font-weight:600;">Past History</span>`;
+                ? `<span class="transaction-period-badge is-active">Active</span>`
+                : `<span class="transaction-period-badge">Past history</span>`;
 
             const groupWrapper = document.createElement("div");
             groupWrapper.className = "firebase-history-group";
-            groupWrapper.style.cssText =
-                "margin-top:1.25rem; padding:1rem; border-radius:14px; border:1px solid rgba(128,128,128,0.22);";
 
             groupWrapper.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding-bottom:0.75rem; border-bottom:1px solid rgba(128,128,128,0.15);">
+                <div class="transaction-month-heading">
                     <div>
-                        <strong style="font-size:1.05rem;">📅 ${monthTitle}</strong>
-                        <div style="font-size:0.85rem; opacity:0.8; margin-top:2px;">
-                            Allowance: <strong>${allowanceNames}</strong>
-                        </div>
+                        <strong class="transaction-month-title">${monthTitle}</strong>
+                        <p class="transaction-month-allowance">Allowance: ${escapeHtml(allowanceNames)}</p>
                     </div>
                     ${statusBadge}
                 </div>
-                <div class="group-items" style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.75rem;"></div>
+                <div class="group-items transaction-month-items"></div>
             `;
 
             const itemsContainer = groupWrapper.querySelector(".group-items");
@@ -650,78 +659,58 @@
             txs.forEach((tx) => {
                 const isIncome = tx.type === "Allowance";
                 const isCancelled = tx.type === "Expenses" && tx.status === "cancelled";
-                const amountColor = isIncome ? "#188038" : tx.type === "Savings" ? "#1a73e8" : "#d93025";
                 const sign = isIncome ? "+" : "-";
 
                 const item = document.createElement("div");
-                item.style.cssText =
-                    "display:flex; justify-content:space-between; align-items:center; padding:0.7rem 0.85rem; border-radius:10px; background:rgba(128,128,128,0.05); gap:1rem;";
+                item.className = `transaction-entry${isIncome ? " is-income" : " is-expense"}${isCancelled ? " is-cancelled" : ""}`;
 
                 item.innerHTML = `
-                    <div>
-                        <strong style="display:block; font-size:0.95rem;">${tx.name}</strong>
-                        <small style="opacity:0.75;">
-                            ${tx.type} · 📁 ${tx.category} · ${tx.date}${tx.cycle ? ` · ${tx.cycle} allowance until ${tx.cycleEndDate}` : ""}
-                            ${tx.note ? `· 📝 ${tx.note}` : ""}
-                            ${isCancelled ? " · Cancelled" : ""}
-                        </small>
+                    <span class="transaction-entry-icon" aria-hidden="true">${isIncome ? "↓" : "↑"}</span>
+                    <div class="transaction-entry-copy">
+                        <div class="transaction-entry-title">
+                            <strong>${escapeHtml(tx.name || "Transaction")}</strong>
+                            ${isCancelled ? `<span class="transaction-cancelled-badge">Cancelled</span>` : ""}
+                        </div>
+                        <div class="transaction-entry-meta">
+                            <span>${escapeHtml(tx.category || tx.type)}</span>
+                            <time datetime="${escapeHtml(tx.date || "")}">${escapeHtml(tx.date || "")}</time>
+                            ${tx.cycle ? `<span>${escapeHtml(tx.cycle)} allowance until ${escapeHtml(tx.cycleEndDate || "")}</span>` : ""}
+                        </div>
+                        ${tx.note ? `<p class="transaction-entry-note">${escapeHtml(tx.note)}</p>` : ""}
                     </div>
-                    <div style="display:flex; align-items:center; gap:0.85rem;">
-                        <strong style="color:${amountColor}; font-size:0.95rem;${isCancelled ? " text-decoration:line-through; opacity:0.6;" : ""}">
-                            ${sign}₱${Number(tx.amount).toFixed(2)}
-                        </strong>
-                        ${tx.type === "Expenses"
-                            ? `<button type="button" class="cancel-expense-btn" style="background:none; border:none; color:${isCancelled ? "#188038" : "#d93025"}; cursor:pointer; font-weight:600; font-size:0.85rem;">${isCancelled ? "Restore" : "Cancel"}</button>`
-                            : `<button type="button" class="delete-tx-btn" style="background:none; border:none; color:#d93025; cursor:pointer; font-weight:600; font-size:0.85rem;">Delete</button>`}
+                    <div class="transaction-entry-actions">
+                        <strong class="transaction-entry-amount">${sign}${formatCurrency(Number(tx.amount || 0))}</strong>
+                        <button type="button" class="delete-tx-btn">Delete</button>
                     </div>
                 `;
 
-                const cancelExpenseButton = item.querySelector(".cancel-expense-btn");
-                if (cancelExpenseButton) {
-                    cancelExpenseButton.setAttribute(
-                        "aria-label",
-                        `${isCancelled ? "Restore" : "Cancel"} expense: ${tx.name}`
-                    );
-                    cancelExpenseButton.addEventListener("click", async () => {
-                        if (!isCancelled && !window.confirm(`Cancel this ₱${Number(tx.amount).toFixed(2)} expense? It will no longer count toward your spending totals.`)) {
-                            return;
-                        }
-                        cancelExpenseButton.disabled = true;
-                        try {
-                            await updateDoc(doc(db, "users", currentUser.uid, "transactions", tx.id), {
-                                status: isCancelled ? "active" : "cancelled",
-                                cancelledAt: isCancelled ? null : serverTimestamp()
-                            });
-                            await loadTransactions();
-                        } catch (error) {
-                            cancelExpenseButton.disabled = false;
-                            alert(`Error ${isCancelled ? "restoring" : "cancelling"} expense: ${error.message}`);
-                        }
-                    });
-                }
-
                 const deleteButton = item.querySelector(".delete-tx-btn");
-                    if (deleteButton) {
-                        deleteButton.addEventListener("click", async () => {
-                            const confirmed = await window.askConfirmation({
-                                title: "Delete allowance entry?",
-                                message: `Remove "${tx.name}" (${formatCurrency(Number(tx.amount || 0))}) from your Baon Tracker? This will recalculate your remaining balance.`,
-                                confirmText: "Delete entry",
-                                cancelText: "Keep entry"
-                            });
-                            if (!confirmed) return;
+                deleteButton.setAttribute("aria-label", `Delete ${tx.type.toLowerCase()}: ${tx.name || "transaction"}`);
+                deleteButton.addEventListener("click", async () => {
+                    const confirmed = await window.askConfirmation({
+                        title: `Delete ${tx.type === "Expenses" ? "expense" : "allowance"}?`,
+                        message: `Remove "${tx.name || "Transaction"}" (${formatCurrency(Number(tx.amount || 0))}) from your Baon Tracker? This cannot be undone.`,
+                        confirmText: "Delete",
+                        cancelText: "Keep transaction",
+                        variant: "primary"
+                    });
+                    if (!confirmed) return;
 
-                            deleteButton.disabled = true;
-                            await deleteDoc(doc(db, "users", currentUser.uid, "transactions", tx.id));
-                            await loadTransactions();
-                        });
+                    deleteButton.disabled = true;
+                    try {
+                        await deleteDoc(doc(db, "users", currentUser.uid, "transactions", tx.id));
+                        await loadTransactions();
+                    } catch (error) {
+                        deleteButton.disabled = false;
+                        alert(`Error deleting transaction: ${error.message}`);
                     }
+                });
 
 
                 itemsContainer.appendChild(item);
             });
 
-            transactionCard.appendChild(groupWrapper);
+            transactionHistoryList.appendChild(groupWrapper);
         });
     }
 
